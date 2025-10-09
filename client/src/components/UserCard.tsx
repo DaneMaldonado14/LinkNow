@@ -1,0 +1,113 @@
+import { MapPin, Heart } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+
+interface UserCardProps {
+  id: string;
+  name: string;
+  age: number;
+  distance: number;
+  photo?: string;
+  bio?: string;
+  interests?: string[];
+  isOnline?: boolean;
+  onClick?: () => void;
+}
+
+export default function UserCard({ 
+  id, 
+  name, 
+  age, 
+  distance, 
+  photo, 
+  bio, 
+  interests = [],
+  isOnline = false,
+  onClick 
+}: UserCardProps) {
+  const [isLiked, setIsLiked] = useState(false);
+
+  const handleLike = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsLiked(!isLiked);
+    console.log(`${isLiked ? 'Unliked' : 'Liked'} ${name}`);
+  };
+
+  const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+
+  return (
+    <div
+      onClick={onClick}
+      data-testid={`card-user-${id}`}
+      className="relative rounded-2xl overflow-hidden bg-card border border-card-border shadow-lg hover-elevate active-elevate-2 cursor-pointer group"
+    >
+      <div className="aspect-[3/4] relative">
+        {photo ? (
+          <img 
+            src={photo} 
+            alt={name} 
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center">
+            <span className="text-6xl font-bold text-foreground/40">{initials}</span>
+          </div>
+        )}
+        
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+        
+        <div className="absolute top-3 right-3">
+          <button
+            onClick={handleLike}
+            data-testid={`button-like-${id}`}
+            className={`p-2 rounded-full backdrop-blur-sm transition-all ${
+              isLiked 
+                ? 'bg-primary text-primary-foreground' 
+                : 'bg-background/20 text-white hover:bg-background/40'
+            }`}
+          >
+            <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
+          </button>
+        </div>
+
+        <div className="absolute top-3 left-3">
+          <Badge variant="secondary" className="bg-primary/90 text-primary-foreground border-0 backdrop-blur-sm">
+            <MapPin className="w-3 h-3 mr-1" />
+            {distance}ft
+          </Badge>
+        </div>
+
+        {isOnline && (
+          <div className="absolute top-3 left-20">
+            <Badge variant="secondary" className="bg-chart-3/90 text-white border-0 backdrop-blur-sm">
+              Online
+            </Badge>
+          </div>
+        )}
+
+        <div className="absolute bottom-0 left-0 right-0 p-4">
+          <h3 className="text-xl font-bold text-white mb-1">
+            {name}, {age}
+          </h3>
+          {bio && (
+            <p className="text-sm text-white/90 line-clamp-2 mb-2">{bio}</p>
+          )}
+          {interests.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {interests.slice(0, 3).map((interest, idx) => (
+                <Badge 
+                  key={idx} 
+                  variant="outline" 
+                  className="text-xs bg-background/20 text-white border-white/30 backdrop-blur-sm"
+                >
+                  {interest}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

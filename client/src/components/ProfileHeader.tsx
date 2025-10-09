@@ -1,0 +1,179 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Settings, MapPin, Instagram, Linkedin, Twitter } from "lucide-react";
+import { SiGithub } from "react-icons/si";
+
+interface ProfileHeaderProps {
+  name: string;
+  age: number;
+  photo?: string;
+  bio: string;
+  location?: string;
+  interests: string[];
+  connections: number;
+  isOnline?: boolean;
+  isOwnProfile?: boolean;
+  onEditProfile?: () => void;
+  onSettings?: () => void;
+  socialLinks?: {
+    instagram?: string;
+    linkedin?: string;
+    twitter?: string;
+    github?: string;
+  };
+}
+
+export default function ProfileHeader({
+  name,
+  age,
+  photo,
+  bio,
+  location,
+  interests,
+  connections,
+  isOnline = false,
+  isOwnProfile = false,
+  onEditProfile,
+  onSettings,
+  socialLinks = {}
+}: ProfileHeaderProps) {
+  const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+
+  return (
+    <div className="relative">
+      <div className="h-32 bg-gradient-to-r from-primary via-chart-2 to-primary relative overflow-hidden">
+        <div className="absolute inset-0 bg-black/20" />
+      </div>
+
+      <div className="px-4 pb-4">
+        <div className="flex items-end justify-between -mt-16 mb-4">
+          <div className="relative">
+            <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
+              <AvatarImage src={photo} alt={name} />
+              <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            {isOnline && (
+              <div className="absolute bottom-2 right-2 w-6 h-6 bg-chart-3 rounded-full border-4 border-background" />
+            )}
+          </div>
+
+          {isOwnProfile && (
+            <div className="flex gap-2 mb-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  onEditProfile?.();
+                  console.log('Edit profile clicked');
+                }}
+                data-testid="button-edit-profile"
+              >
+                Edit Profile
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  onSettings?.();
+                  console.log('Settings clicked');
+                }}
+                data-testid="button-settings"
+              >
+                <Settings className="w-5 h-5" />
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">
+              {name}, {age}
+            </h1>
+            {location && (
+              <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                <MapPin className="w-4 h-4" />
+                {location}
+              </p>
+            )}
+          </div>
+
+          <p className="text-sm text-foreground leading-relaxed">{bio}</p>
+
+          <div className="flex items-center gap-4">
+            <div>
+              <p className="text-lg font-bold text-foreground">{connections}</p>
+              <p className="text-xs text-muted-foreground">Connections</p>
+            </div>
+          </div>
+
+          {interests.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {interests.map((interest, idx) => (
+                <Badge 
+                  key={idx} 
+                  variant="secondary"
+                  className="bg-primary/10 text-primary border-primary/20"
+                >
+                  {interest}
+                </Badge>
+              ))}
+            </div>
+          )}
+
+          {Object.keys(socialLinks).length > 0 && (
+            <div className="flex gap-3 pt-2">
+              {socialLinks.instagram && (
+                <a
+                  href={socialLinks.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"
+                  data-testid="link-instagram"
+                >
+                  <Instagram className="w-5 h-5 text-foreground" />
+                </a>
+              )}
+              {socialLinks.linkedin && (
+                <a
+                  href={socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"
+                  data-testid="link-linkedin"
+                >
+                  <Linkedin className="w-5 h-5 text-foreground" />
+                </a>
+              )}
+              {socialLinks.twitter && (
+                <a
+                  href={socialLinks.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"
+                  data-testid="link-twitter"
+                >
+                  <Twitter className="w-5 h-5 text-foreground" />
+                </a>
+              )}
+              {socialLinks.github && (
+                <a
+                  href={socialLinks.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"
+                  data-testid="link-github"
+                >
+                  <SiGithub className="w-5 h-5 text-foreground" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,113 @@
+import { MapPin, Navigation } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+interface NearbyUser {
+  id: string;
+  name: string;
+  photo?: string;
+  distance: number;
+  latitude: number;
+  longitude: number;
+}
+
+interface ProximityMapProps {
+  currentLocation: { latitude: number; longitude: number };
+  nearbyUsers: NearbyUser[];
+  onUserClick?: (userId: string) => void;
+  onRecenter?: () => void;
+}
+
+export default function ProximityMap({
+  currentLocation,
+  nearbyUsers,
+  onUserClick,
+  onRecenter
+}: ProximityMapProps) {
+  return (
+    <div className="relative w-full h-full bg-gradient-to-br from-background via-card to-background rounded-2xl overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,217,255,0.1),transparent_50%)]" />
+      
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
+        <Badge variant="secondary" className="bg-card/90 backdrop-blur-sm">
+          <MapPin className="w-3 h-3 mr-1" />
+          {nearbyUsers.length} nearby
+        </Badge>
+      </div>
+
+      <div className="absolute bottom-4 right-4 z-10">
+        <Button
+          size="icon"
+          variant="secondary"
+          onClick={() => {
+            onRecenter?.();
+            console.log('Recentered map');
+          }}
+          data-testid="button-recenter-map"
+          className="rounded-full shadow-lg backdrop-blur-sm bg-card/90"
+        >
+          <Navigation className="w-5 h-5" />
+        </Button>
+      </div>
+
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="relative">
+          <div className="absolute inset-0 bg-primary/20 rounded-full blur-3xl animate-pulse" 
+               style={{ width: '400px', height: '400px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} 
+          />
+          
+          <div 
+            className="absolute w-3 h-3 bg-primary rounded-full shadow-lg"
+            style={{ transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }}
+            data-testid="marker-current-location"
+          >
+            <div className="absolute inset-0 bg-primary rounded-full animate-ping opacity-75" />
+          </div>
+
+          {nearbyUsers.map((user, idx) => {
+            const angle = (idx / nearbyUsers.length) * 2 * Math.PI;
+            const radius = 60 + (user.distance / 500) * 80;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+
+            return (
+              <button
+                key={user.id}
+                onClick={() => {
+                  onUserClick?.(user.id);
+                  console.log(`Clicked user ${user.name}`);
+                }}
+                data-testid={`marker-user-${user.id}`}
+                className="absolute w-10 h-10 rounded-full border-2 border-primary bg-card overflow-hidden hover:scale-110 transition-transform shadow-lg"
+                style={{
+                  transform: `translate(${x}px, ${y}px) translate(-50%, -50%)`,
+                  top: '50%',
+                  left: '50%'
+                }}
+              >
+                {user.photo ? (
+                  <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-xs font-bold">
+                    {user.name.split(' ').map(n => n[0]).join('')}
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="absolute inset-0 pointer-events-none">
+        <svg className="w-full h-full opacity-10">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-primary"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
+      </div>
+    </div>
+  );
+}
