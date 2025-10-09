@@ -3,18 +3,60 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, User, Bell, MapPin, Shield, LogOut } from "lucide-react";
-import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "@/hooks/useLocation";
 
 interface SettingsProps {
   onBack: () => void;
 }
 
 export default function Settings({ onBack }: SettingsProps) {
-  const [locationEnabled, setLocationEnabled] = useState(true);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [messageNotifications, setMessageNotifications] = useState(true);
-  const [connectionRequests, setConnectionRequests] = useState(true);
-  const [nearbyUsers, setNearbyUsers] = useState(true);
+  const { toast } = useToast();
+
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ["/api/profile"],
+  });
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (updates: any) => {
+      const res = await apiRequest("PATCH", "/api/profile", updates);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Settings Updated",
+        description: "Your preferences have been saved",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update settings",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
+  };
+
+  if (isLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading settings...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const profileData = profile as any;
 
   return (
     <div className="h-screen overflow-y-auto bg-background pb-20">
@@ -46,18 +88,10 @@ export default function Settings({ onBack }: SettingsProps) {
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => console.log('Edit profile')}
+              onClick={onBack}
               data-testid="button-edit-profile-settings"
             >
               Edit Profile
-            </Button>
-            <Button
-              variant="secondary"
-              className="w-full justify-start"
-              onClick={() => console.log('Change password')}
-              data-testid="button-change-password"
-            >
-              Change Password
             </Button>
           </CardContent>
         </Card>
@@ -77,10 +111,9 @@ export default function Settings({ onBack }: SettingsProps) {
               </div>
               <Switch
                 id="location-enabled"
-                checked={locationEnabled}
+                checked={profileData?.locationEnabled ?? false}
                 onCheckedChange={(checked) => {
-                  setLocationEnabled(checked);
-                  console.log('Location enabled:', checked);
+                  updateProfileMutation.mutate({ locationEnabled: checked });
                 }}
                 data-testid="switch-location"
               />
@@ -108,10 +141,9 @@ export default function Settings({ onBack }: SettingsProps) {
               </div>
               <Switch
                 id="notifications-enabled"
-                checked={notificationsEnabled}
+                checked={profileData?.notificationsEnabled ?? true}
                 onCheckedChange={(checked) => {
-                  setNotificationsEnabled(checked);
-                  console.log('Notifications enabled:', checked);
+                  updateProfileMutation.mutate({ notificationsEnabled: checked });
                 }}
                 data-testid="switch-notifications"
               />
@@ -120,10 +152,9 @@ export default function Settings({ onBack }: SettingsProps) {
               <Label htmlFor="message-notifications" className="text-foreground">Messages</Label>
               <Switch
                 id="message-notifications"
-                checked={messageNotifications}
+                checked={profileData?.messageNotificationsEnabled ?? true}
                 onCheckedChange={(checked) => {
-                  setMessageNotifications(checked);
-                  console.log('Message notifications:', checked);
+                  updateProfileMutation.mutate({ messageNotificationsEnabled: checked });
                 }}
                 data-testid="switch-messages"
               />
@@ -132,10 +163,9 @@ export default function Settings({ onBack }: SettingsProps) {
               <Label htmlFor="connection-requests" className="text-foreground">Connection Requests</Label>
               <Switch
                 id="connection-requests"
-                checked={connectionRequests}
+                checked={profileData?.connectionNotificationsEnabled ?? true}
                 onCheckedChange={(checked) => {
-                  setConnectionRequests(checked);
-                  console.log('Connection requests:', checked);
+                  updateProfileMutation.mutate({ connectionNotificationsEnabled: checked });
                 }}
                 data-testid="switch-connections"
               />
@@ -144,10 +174,9 @@ export default function Settings({ onBack }: SettingsProps) {
               <Label htmlFor="nearby-users" className="text-foreground">Nearby Users</Label>
               <Switch
                 id="nearby-users"
-                checked={nearbyUsers}
+                checked={profileData?.nearbyNotificationsEnabled ?? true}
                 onCheckedChange={(checked) => {
-                  setNearbyUsers(checked);
-                  console.log('Nearby users:', checked);
+                  updateProfileMutation.mutate({ nearbyNotificationsEnabled: checked });
                 }}
                 data-testid="switch-nearby"
               />
@@ -166,7 +195,7 @@ export default function Settings({ onBack }: SettingsProps) {
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => console.log('Blocked users')}
+              onClick={() => toast({ title: "Coming Soon", description: "Blocked users feature is coming soon" })}
               data-testid="button-blocked-users"
             >
               Blocked Users
@@ -174,7 +203,7 @@ export default function Settings({ onBack }: SettingsProps) {
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => console.log('Privacy settings')}
+              onClick={() => toast({ title: "Coming Soon", description: "Privacy settings coming soon" })}
               data-testid="button-privacy"
             >
               Privacy Settings
@@ -187,7 +216,7 @@ export default function Settings({ onBack }: SettingsProps) {
             <Button
               variant="destructive"
               className="w-full"
-              onClick={() => console.log('Logout')}
+              onClick={handleLogout}
               data-testid="button-logout"
             >
               <LogOut className="w-5 h-5 mr-2" />

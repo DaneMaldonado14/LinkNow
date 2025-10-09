@@ -1,38 +1,512 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  users,
+  profiles,
+  locations,
+  connections,
+  messages,
+  type User,
+  type UpsertUser,
+  type Profile,
+  type InsertProfile,
+  type UpdateProfile,
+  type Location,
+  type InsertLocation,
+  type Connection,
+  type InsertConnection,
+  type Message,
+  type InsertMessage,
+  type UserWithProfile,
+  type ConnectionWithUser,
+  type ConversationPreview,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and, or, sql, desc, asc } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations (Required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Profile operations
+  getProfile(userId: string): Promise<Profile | undefined>;
+  createProfile(profile: InsertProfile): Promise<Profile>;
+  updateProfile(profile: UpdateProfile): Promise<Profile | undefined>;
+  getUserWithProfile(userId: string): Promise<UserWithProfile | undefined>;
+  
+  // Location operations
+  updateLocation(location: InsertLocation): Promise<Location>;
+  getLastLocation(userId: string): Promise<Location | undefined>;
+  getNearbyUsers(latitude: number, longitude: number, maxDistanceFeet: number): Promise<UserWithProfile[]>;
+  
+  // Connection operations
+  createConnection(connection: InsertConnection): Promise<Connection>;
+  updateConnectionStatus(id: number, status: 'pending' | 'accepted' | 'declined' | 'blocked'): Promise<Connection | undefined>;
+  getConnectionsBetweenUsers(userId1: string, userId2: string): Promise<Connection | undefined>;
+  getAcceptedConnections(userId: string): Promise<ConnectionWithUser[]>;
+  getPendingReceivedConnections(userId: string): Promise<ConnectionWithUser[]>;
+  getPendingSentConnections(userId: string): Promise<ConnectionWithUser[]>;
+  getMutualConnectionsCount(userId1: string, userId2: string): Promise<number>;
+  
+  // Message operations
+  sendMessage(message: InsertMessage): Promise<Message>;
+  getMessagesBetweenUsers(userId1: string, userId2: string, limit?: number): Promise<Message[]>;
+  markMessagesAsRead(senderId: string, receiverId: string): Promise<void>;
+  getConversations(userId: string): Promise<ConversationPreview[]>;
+  getUnreadCount(userId: string): Promise<number>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Profile operations
+  async getProfile(userId: string): Promise<Profile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.userId, userId));
+    return profile;
+  }
+
+  async createProfile(profileData: InsertProfile): Promise<Profile> {
+    const [profile] = await db
+      .insert(profiles)
+      .values(profileData)
+      .returning();
+    return profile;
+  }
+
+  async updateProfile(profileData: UpdateProfile): Promise<Profile | undefined> {
+    const [profile] = await db
+      .update(profiles)
+      .set({ ...profileData, updatedAt: new Date() })
+      .where(eq(profiles.userId, profileData.userId))
+      .returning();
+    return profile;
+  }
+
+  async getUserWithProfile(userId: string): Promise<UserWithProfile | undefined> {
+    const user = await this.getUser(userId);
+    if (!user) return undefined;
+
+    const profile = await this.getProfile(userId);
+    const lastLocation = await this.getLastLocation(userId);
+    
+    // Check if user is online (has location update in last 2 minutes)
+    const isOnline = lastLocation 
+      ? (new Date().getTime() - new Date(lastLocation.timestamp).getTime()) < 2 * 60 * 1000
+      : false;
+
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      profileImageUrl: user.profileImageUrl,
+      profile: profile || null,
+      isOnline,
+      lastSeen: lastLocation?.timestamp,
+    };
+  }
+
+  // Location operations
+  async updateLocation(locationData: InsertLocation): Promise<Location> {
+    const [location] = await db
+      .insert(locations)
+      .values(locationData)
+      .returning();
+    return location;
+  }
+
+  async getLastLocation(userId: string): Promise<Location | undefined> {
+    const [location] = await db
+      .select()
+      .from(locations)
+      .where(eq(locations.userId, userId))
+      .orderBy(desc(locations.timestamp))
+      .limit(1);
+    return location;
+  }
+
+  async getNearbyUsers(
+    latitude: number,
+    longitude: number,
+    maxDistanceFeet: number
+  ): Promise<UserWithProfile[]> {
+    // Calculate distance using Haversine formula
+    // Earth's radius in feet
+    const earthRadiusFeet = 20902230;
+    
+    const nearbyLocations = await db
+      .select({
+        userId: locations.userId,
+        latitude: locations.latitude,
+        longitude: locations.longitude,
+        timestamp: locations.timestamp,
+      })
+      .from(locations)
+      .where(
+        sql`${locations.timestamp} >= NOW() - INTERVAL '2 minutes'`
+      );
+
+    const usersWithDistance: Array<UserWithProfile & { distance: number }> = [];
+
+    for (const loc of nearbyLocations) {
+      // Calculate distance using Haversine formula
+      const dLat = ((loc.latitude - latitude) * Math.PI) / 180;
+      const dLon = ((loc.longitude - longitude) * Math.PI) / 180;
+      const lat1 = (latitude * Math.PI) / 180;
+      const lat2 = (loc.latitude * Math.PI) / 180;
+
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const distance = earthRadiusFeet * c;
+
+      if (distance <= maxDistanceFeet) {
+        const userWithProfile = await this.getUserWithProfile(loc.userId);
+        if (userWithProfile && userWithProfile.profile) {
+          usersWithDistance.push({
+            ...userWithProfile,
+            distance: Math.round(distance),
+          });
+        }
+      }
+    }
+
+    return usersWithDistance;
+  }
+
+  // Connection operations
+  async createConnection(connectionData: InsertConnection): Promise<Connection> {
+    const [connection] = await db
+      .insert(connections)
+      .values(connectionData)
+      .returning();
+    return connection;
+  }
+
+  async updateConnectionStatus(
+    id: number,
+    status: 'pending' | 'accepted' | 'declined' | 'blocked'
+  ): Promise<Connection | undefined> {
+    const [connection] = await db
+      .update(connections)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(connections.id, id))
+      .returning();
+    return connection;
+  }
+
+  async getConnectionsBetweenUsers(
+    userId1: string,
+    userId2: string
+  ): Promise<Connection | undefined> {
+    const [connection] = await db
+      .select()
+      .from(connections)
+      .where(
+        or(
+          and(
+            eq(connections.requesterId, userId1),
+            eq(connections.receiverId, userId2)
+          ),
+          and(
+            eq(connections.requesterId, userId2),
+            eq(connections.receiverId, userId1)
+          )
+        )
+      );
+    return connection;
+  }
+
+  async getAcceptedConnections(userId: string): Promise<ConnectionWithUser[]> {
+    const userConnections = await db
+      .select()
+      .from(connections)
+      .where(
+        and(
+          or(
+            eq(connections.requesterId, userId),
+            eq(connections.receiverId, userId)
+          ),
+          eq(connections.status, 'accepted')
+        )
+      );
+
+    const connectionsWithUsers: ConnectionWithUser[] = [];
+    for (const conn of userConnections) {
+      const otherUserId = conn.requesterId === userId ? conn.receiverId : conn.requesterId;
+      const userWithProfile = await this.getUserWithProfile(otherUserId);
+      if (userWithProfile) {
+        connectionsWithUsers.push({
+          ...conn,
+          user: userWithProfile,
+        });
+      }
+    }
+
+    return connectionsWithUsers;
+  }
+
+  async getPendingReceivedConnections(userId: string): Promise<ConnectionWithUser[]> {
+    const pendingConnections = await db
+      .select()
+      .from(connections)
+      .where(
+        and(
+          eq(connections.receiverId, userId),
+          eq(connections.status, 'pending')
+        )
+      );
+
+    const connectionsWithUsers: ConnectionWithUser[] = [];
+    for (const conn of pendingConnections) {
+      const userWithProfile = await this.getUserWithProfile(conn.requesterId);
+      if (userWithProfile) {
+        connectionsWithUsers.push({
+          ...conn,
+          user: userWithProfile,
+        });
+      }
+    }
+
+    return connectionsWithUsers;
+  }
+
+  async getPendingSentConnections(userId: string): Promise<ConnectionWithUser[]> {
+    const pendingConnections = await db
+      .select()
+      .from(connections)
+      .where(
+        and(
+          eq(connections.requesterId, userId),
+          eq(connections.status, 'pending')
+        )
+      );
+
+    const connectionsWithUsers: ConnectionWithUser[] = [];
+    for (const conn of pendingConnections) {
+      const userWithProfile = await this.getUserWithProfile(conn.receiverId);
+      if (userWithProfile) {
+        connectionsWithUsers.push({
+          ...conn,
+          user: userWithProfile,
+        });
+      }
+    }
+
+    return connectionsWithUsers;
+  }
+
+  async getMutualConnectionsCount(userId1: string, userId2: string): Promise<number> {
+    // Get all connections for user1
+    const user1Connections = await db
+      .select({ userId: connections.requesterId, otherUserId: connections.receiverId })
+      .from(connections)
+      .where(
+        and(
+          or(
+            eq(connections.requesterId, userId1),
+            eq(connections.receiverId, userId1)
+          ),
+          eq(connections.status, 'accepted')
+        )
+      );
+
+    // Get IDs of all user1's connections
+    const user1ConnectedIds = new Set(
+      user1Connections.map(c => 
+        c.userId === userId1 ? c.otherUserId : c.userId
+      )
+    );
+
+    // Get all connections for user2
+    const user2Connections = await db
+      .select({ userId: connections.requesterId, otherUserId: connections.receiverId })
+      .from(connections)
+      .where(
+        and(
+          or(
+            eq(connections.requesterId, userId2),
+            eq(connections.receiverId, userId2)
+          ),
+          eq(connections.status, 'accepted')
+        )
+      );
+
+    // Get IDs of all user2's connections
+    const user2ConnectedIds = new Set(
+      user2Connections.map(c => 
+        c.userId === userId2 ? c.otherUserId : c.userId
+      )
+    );
+
+    // Count mutual connections
+    let mutualCount = 0;
+    for (const id of Array.from(user1ConnectedIds)) {
+      if (user2ConnectedIds.has(id)) {
+        mutualCount++;
+      }
+    }
+
+    return mutualCount;
+  }
+
+  // Message operations
+  async sendMessage(messageData: InsertMessage): Promise<Message> {
+    const [message] = await db
+      .insert(messages)
+      .values(messageData)
+      .returning();
+    return message;
+  }
+
+  async getMessagesBetweenUsers(
+    userId1: string,
+    userId2: string,
+    limit: number = 50
+  ): Promise<Message[]> {
+    const messageList = await db
+      .select()
+      .from(messages)
+      .where(
+        or(
+          and(
+            eq(messages.senderId, userId1),
+            eq(messages.receiverId, userId2)
+          ),
+          and(
+            eq(messages.senderId, userId2),
+            eq(messages.receiverId, userId1)
+          )
+        )
+      )
+      .orderBy(desc(messages.createdAt))
+      .limit(limit);
+
+    return messageList.reverse();
+  }
+
+  async markMessagesAsRead(senderId: string, receiverId: string): Promise<void> {
+    await db
+      .update(messages)
+      .set({ read: true })
+      .where(
+        and(
+          eq(messages.senderId, senderId),
+          eq(messages.receiverId, receiverId),
+          eq(messages.read, false)
+        )
+      );
+  }
+
+  async getConversations(userId: string): Promise<ConversationPreview[]> {
+    // Get all unique users the current user has messaged with
+    const sentMessages = await db
+      .select({ otherUserId: messages.receiverId })
+      .from(messages)
+      .where(eq(messages.senderId, userId))
+      .groupBy(messages.receiverId);
+
+    const receivedMessages = await db
+      .select({ otherUserId: messages.senderId })
+      .from(messages)
+      .where(eq(messages.receiverId, userId))
+      .groupBy(messages.senderId);
+
+    const otherUserIds = new Set([
+      ...sentMessages.map(m => m.otherUserId),
+      ...receivedMessages.map(m => m.otherUserId),
+    ]);
+
+    const conversations: ConversationPreview[] = [];
+
+    for (const otherUserId of Array.from(otherUserIds)) {
+      const [lastMessage] = await db
+        .select()
+        .from(messages)
+        .where(
+          or(
+            and(
+              eq(messages.senderId, userId),
+              eq(messages.receiverId, otherUserId)
+            ),
+            and(
+              eq(messages.senderId, otherUserId),
+              eq(messages.receiverId, userId)
+            )
+          )
+        )
+        .orderBy(desc(messages.createdAt))
+        .limit(1);
+
+      if (!lastMessage) continue;
+
+      const [{ count }] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(messages)
+        .where(
+          and(
+            eq(messages.senderId, otherUserId),
+            eq(messages.receiverId, userId),
+            eq(messages.read, false)
+          )
+        );
+
+      const otherUser = await this.getUserWithProfile(otherUserId);
+      if (!otherUser || !otherUser.profile) continue;
+
+      conversations.push({
+        userId: otherUserId,
+        userName: otherUser.profile.name,
+        userPhoto: otherUser.profile.photo || '',
+        lastMessage: lastMessage.content,
+        lastMessageTime: lastMessage.createdAt,
+        unreadCount: count,
+        isOnline: otherUser.isOnline || false,
+      });
+    }
+
+    // Sort by most recent message
+    conversations.sort((a, b) => 
+      new Date(b.lastMessageTime).getTime() - new Date(a.lastMessageTime).getTime()
+    );
+
+    return conversations;
+  }
+
+  async getUnreadCount(userId: string): Promise<number> {
+    const [{ count }] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.receiverId, userId),
+          eq(messages.read, false)
+        )
+      );
+    return count;
+  }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

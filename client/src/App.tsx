@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Welcome from "@/pages/Welcome";
-import LocationPermission from "@/pages/LocationPermission";
+import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "@/hooks/useLocation";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import Landing from "@/pages/Landing";
 import CreateProfile from "@/pages/CreateProfile";
 import Discover from "@/pages/Discover";
 import Messages from "@/pages/Messages";
@@ -13,31 +16,73 @@ import Connections from "@/pages/Connections";
 import Profile from "@/pages/Profile";
 import UserProfile from "@/pages/UserProfile";
 import Settings from "@/pages/Settings";
+import Analytics from "@/pages/Analytics";
 import BottomNav from "@/components/BottomNav";
 
 type ViewState = 
   | { type: 'main'; tab: 'discover' | 'messages' | 'connections' | 'profile' }
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'userProfile'; userId: string }
-  | { type: 'settings' };
+  | { type: 'settings' }
+  | { type: 'analytics' };
 
 function Router() {
-  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
-  const [onboardingStep, setOnboardingStep] = useState(1);
+  const { user, isLoading, isAuthenticated } = useAuth();
+  const { toast } = useToast();
   const [viewState, setViewState] = useState<ViewState>({ type: 'main', tab: 'discover' });
 
-  if (!hasCompletedOnboarding) {
-    if (onboardingStep === 1) {
-      return <Welcome onComplete={() => setOnboardingStep(2)} />;
-    }
-    if (onboardingStep === 2) {
-      return <LocationPermission onComplete={() => setOnboardingStep(3)} />;
-    }
-    if (onboardingStep === 3) {
-      return <CreateProfile onComplete={() => setHasCompletedOnboarding(true)} />;
-    }
+  // Initialize location tracking for authenticated users
+  useLocation();
+
+  const currentUser = user as any;
+
+  // Handle unauthorized errors globally
+  useEffect(() => {
+    const handleError = (error: any) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Session Expired",
+          description: "Please log in again",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      }
+    };
+
+    window.addEventListener('unhandledrejection', (event) => {
+      handleError(event.reason);
+    });
+
+    return () => {
+      window.removeEventListener('unhandledrejection', handleError);
+    };
+  }, [toast]);
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
   }
 
+  // Show landing page if not authenticated
+  if (!isAuthenticated) {
+    return <Landing />;
+  }
+
+  // Show profile creation if user doesn't have a profile
+  if (!currentUser?.profile) {
+    return <CreateProfile onComplete={() => window.location.reload()} />;
+  }
+
+  // Handle different view states
   if (viewState.type === 'chat') {
     return (
       <ChatRoom 
@@ -54,18 +99,11 @@ function Router() {
         userId={viewState.userId}
         onBack={() => setViewState({ type: 'main', tab: 'discover' })}
         onMessage={() => {
-          const mockUsers: Record<string, string> = {
-            '1': 'Sarah Johnson',
-            '2': 'Mike Chen',
-            '3': 'Emma Davis',
-            '4': 'John Smith',
-            '5': 'Lisa Martinez',
-            '6': 'Alex Kim'
-          };
+          // We'll get the user name from the UserProfile component
           setViewState({ 
             type: 'chat', 
             userId: viewState.userId,
-            userName: mockUsers[viewState.userId] || 'User'
+            userName: 'User' // Placeholder, will be updated by the profile data
           });
         }}
       />
@@ -75,6 +113,14 @@ function Router() {
   if (viewState.type === 'settings') {
     return (
       <Settings 
+        onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+      />
+    );
+  }
+
+  if (viewState.type === 'analytics') {
+    return (
+      <Analytics 
         onBack={() => setViewState({ type: 'main', tab: 'profile' })}
       />
     );
@@ -103,13 +149,14 @@ function Router() {
       {activeTab === 'profile' && (
         <Profile 
           onSettings={() => setViewState({ type: 'settings' })}
+          onAnalytics={() => setViewState({ type: 'analytics' })}
         />
       )}
       
       <BottomNav
         activeTab={activeTab}
         onTabChange={(tab) => setViewState({ type: 'main', tab })}
-        unreadMessages={3}
+        unreadMessages={0}
       />
     </div>
   );
@@ -119,8 +166,8 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
         <Router />
+        <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
   );

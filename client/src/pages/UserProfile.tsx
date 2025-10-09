@@ -1,10 +1,12 @@
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowLeft, MapPin, MessageCircle, UserPlus, UserCheck, Instagram, Linkedin, Twitter } from "lucide-react";
 import { SiGithub } from "react-icons/si";
-import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { UserWithProfile, Connection } from "@shared/schema";
 
 interface UserProfileProps {
   userId: string;
@@ -13,105 +15,81 @@ interface UserProfileProps {
 }
 
 export default function UserProfile({ userId, onBack, onMessage }: UserProfileProps) {
-  const [isConnected, setIsConnected] = useState(false);
-  const [connectionPending, setConnectionPending] = useState(false);
+  const { toast } = useToast();
 
-  const mockUsers: Record<string, any> = {
-    '1': {
-      name: 'Sarah Johnson',
-      age: 28,
-      photo: '',
-      bio: 'Product designer passionate about creating beautiful and functional experiences. Coffee addict ☕ Always up for networking at tech events!',
-      location: 'San Francisco, CA',
-      interests: ['Design', 'Coffee', 'Travel', 'Photography', 'Tech Events'],
-      connections: 234,
-      distance: 125,
-      isOnline: true,
-      mutualConnections: 12,
-      socialLinks: {
-        instagram: 'https://instagram.com',
-        linkedin: 'https://linkedin.com',
-        twitter: 'https://twitter.com'
-      }
-    },
-    '2': {
-      name: 'Mike Chen',
-      age: 32,
-      photo: '',
-      bio: 'Tech entrepreneur building the future of social networking. Always looking to connect with innovative minds.',
-      location: 'Palo Alto, CA',
-      interests: ['Startups', 'AI', 'Music', 'Running', 'Investing'],
-      connections: 456,
-      distance: 280,
-      isOnline: true,
-      mutualConnections: 8,
-      socialLinks: {
-        linkedin: 'https://linkedin.com',
-        github: 'https://github.com'
-      }
-    },
-    '3': {
-      name: 'Emma Davis',
-      age: 26,
-      photo: '',
-      bio: 'Marketing specialist & content creator. Love meeting new people and sharing ideas!',
-      location: 'San Jose, CA',
-      interests: ['Marketing', 'Photography', 'Fitness', 'Travel'],
-      connections: 189,
-      distance: 350,
-      isOnline: false,
-      mutualConnections: 5,
-      socialLinks: {
-        instagram: 'https://instagram.com',
-        twitter: 'https://twitter.com'
-      }
-    },
-    '4': {
-      name: 'John Smith',
-      age: 30,
-      photo: '',
-      bio: 'Software engineer at a startup. Building cool things with React and Node.js.',
-      location: 'San Francisco, CA',
-      interests: ['Coding', 'Gaming', 'Hiking', 'Coffee'],
-      connections: 312,
-      distance: 180,
-      isOnline: true,
-      mutualConnections: 15
-    },
-    '5': {
-      name: 'Lisa Martinez',
-      age: 29,
-      photo: '',
-      bio: 'Data scientist exploring ML & AI. Passionate about using technology to solve real problems.',
-      location: 'Mountain View, CA',
-      interests: ['AI', 'Data', 'Running', 'Reading'],
-      connections: 278,
-      distance: 420,
-      isOnline: false,
-      mutualConnections: 6
-    },
-    '6': {
-      name: 'Alex Kim',
-      age: 27,
-      photo: '',
-      bio: 'UX researcher making products people love. Let\'s chat about design!',
-      location: 'San Francisco, CA',
-      interests: ['UX', 'Research', 'Books', 'Art'],
-      connections: 156,
-      distance: 310,
-      isOnline: true,
-      mutualConnections: 9
-    }
-  };
+  const { data: userProfile, isLoading } = useQuery<UserWithProfile>({
+    queryKey: ["/api/profile", userId],
+  });
 
-  const user = mockUsers[userId] || mockUsers['1'];
-  const initials = user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase();
+  const { data: existingConnection } = useQuery<Connection | null>({
+    queryKey: ["/api/connections/check", userId],
+    queryFn: async () => {
+      const accepted = await fetch(`/api/connections`, { credentials: "include" }).then(r => r.json());
+      const pendingReceived = await fetch(`/api/connections/pending-received`, { credentials: "include" }).then(r => r.json());
+      const pendingSent = await fetch(`/api/connections/pending-sent`, { credentials: "include" }).then(r => r.json());
+      
+      const allConnections = [...accepted, ...pendingReceived, ...pendingSent];
+      return allConnections.find((conn: any) => 
+        conn.user?.id === userId || conn.requesterId === userId || conn.receiverId === userId
+      ) || null;
+    },
+  });
+
+  const sendConnectionMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/connections", { receiverId: userId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/check", userId] });
+      toast({
+        title: "Success",
+        description: "Connection request sent",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send connection request",
+        variant: "destructive",
+      });
+    },
+  });
+
+  if (isLoading || !userProfile) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <p className="text-muted-foreground">Loading profile...</p>
+      </div>
+    );
+  }
+
+  const profile = userProfile.profile;
+  if (!profile) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <p className="text-muted-foreground">Profile not found</p>
+      </div>
+    );
+  }
+
+  const initials = profile.name.split(' ').map((n: string) => n[0]).join('').toUpperCase();
+  
+  const isConnected = existingConnection?.status === 'accepted';
+  const connectionPending = existingConnection?.status === 'pending';
 
   const handleConnect = () => {
     if (!isConnected && !connectionPending) {
-      setConnectionPending(true);
-      console.log('Connection request sent to', user.name);
+      sendConnectionMutation.mutate();
     }
+  };
+
+  const socialLinks = {
+    instagram: profile.instagramUrl,
+    linkedin: profile.linkedinUrl,
+    twitter: profile.twitterUrl,
+    github: profile.githubUrl,
   };
 
   return (
@@ -137,12 +115,12 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
           <div className="flex items-end justify-between -mt-16 mb-4">
             <div className="relative">
               <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
-                <AvatarImage src={user.photo} alt={user.name} />
+                <AvatarImage src={profile.photo || undefined} alt={profile.name} />
                 <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20">
                   {initials}
                 </AvatarFallback>
               </Avatar>
-              {user.isOnline && (
+              {userProfile.isOnline && (
                 <div className="absolute bottom-2 right-2 w-6 h-6 bg-chart-3 rounded-full border-4 border-background" />
               )}
             </div>
@@ -151,16 +129,14 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
           <div className="space-y-3">
             <div>
               <h1 className="text-2xl font-bold text-foreground">
-                {user.name}, {user.age}
+                {profile.name}, {profile.age}
               </h1>
-              <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-                <MapPin className="w-4 h-4" />
-                {user.location}
-              </p>
-              <p className="text-sm text-primary flex items-center gap-1 mt-1">
-                <MapPin className="w-4 h-4" />
-                {user.distance}ft away
-              </p>
+              {userProfile.distance !== undefined && (
+                <p className="text-sm text-primary flex items-center gap-1 mt-1">
+                  <MapPin className="w-4 h-4" />
+                  {userProfile.distance}ft away
+                </p>
+              )}
             </div>
 
             <div className="flex gap-2">
@@ -176,7 +152,7 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
                 variant={isConnected ? "secondary" : connectionPending ? "secondary" : "default"}
                 className="flex-1"
                 onClick={handleConnect}
-                disabled={isConnected || connectionPending}
+                disabled={isConnected || connectionPending || sendConnectionMutation.isPending}
                 data-testid="button-connect-user"
               >
                 {isConnected ? (
@@ -195,24 +171,22 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
               </Button>
             </div>
 
-            <p className="text-sm text-foreground leading-relaxed">{user.bio}</p>
+            <p className="text-sm text-foreground leading-relaxed">{profile.bio}</p>
 
             <div className="flex items-center gap-4">
-              <div>
-                <p className="text-lg font-bold text-foreground">{user.connections}</p>
-                <p className="text-xs text-muted-foreground">Connections</p>
-              </div>
-              <div>
-                <p className="text-lg font-bold text-foreground">{user.mutualConnections}</p>
-                <p className="text-xs text-muted-foreground">Mutual</p>
-              </div>
+              {userProfile.mutualConnections !== undefined && (
+                <div>
+                  <p className="text-lg font-bold text-foreground">{userProfile.mutualConnections}</p>
+                  <p className="text-xs text-muted-foreground">Mutual</p>
+                </div>
+              )}
             </div>
 
-            {user.interests && user.interests.length > 0 && (
+            {profile.interests && profile.interests.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-foreground mb-2">Interests</h3>
                 <div className="flex flex-wrap gap-2">
-                  {user.interests.map((interest: string, idx: number) => (
+                  {profile.interests.map((interest: string, idx: number) => (
                     <Badge 
                       key={idx} 
                       variant="secondary"
@@ -225,13 +199,13 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
               </div>
             )}
 
-            {user.socialLinks && Object.keys(user.socialLinks).length > 0 && (
+            {(socialLinks.instagram || socialLinks.linkedin || socialLinks.twitter || socialLinks.github) && (
               <div>
                 <h3 className="text-sm font-semibold text-foreground mb-2">Social Links</h3>
                 <div className="flex gap-3">
-                  {user.socialLinks.instagram && (
+                  {socialLinks.instagram && (
                     <a
-                      href={user.socialLinks.instagram}
+                      href={socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"
@@ -240,9 +214,9 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
                       <Instagram className="w-5 h-5 text-foreground" />
                     </a>
                   )}
-                  {user.socialLinks.linkedin && (
+                  {socialLinks.linkedin && (
                     <a
-                      href={user.socialLinks.linkedin}
+                      href={socialLinks.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"
@@ -251,9 +225,9 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
                       <Linkedin className="w-5 h-5 text-foreground" />
                     </a>
                   )}
-                  {user.socialLinks.twitter && (
+                  {socialLinks.twitter && (
                     <a
-                      href={user.socialLinks.twitter}
+                      href={socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"
@@ -262,9 +236,9 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
                       <Twitter className="w-5 h-5 text-foreground" />
                     </a>
                   )}
-                  {user.socialLinks.github && (
+                  {socialLinks.github && (
                     <a
-                      href={user.socialLinks.github}
+                      href={socialLinks.github}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2 rounded-full bg-secondary hover-elevate active-elevate-2"

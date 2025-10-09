@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import UserCard from "@/components/UserCard";
 import SearchBar from "@/components/SearchBar";
 import ProximityMap from "@/components/ProximityMap";
 import { Button } from "@/components/ui/button";
 import { Map, Grid3x3 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import type { UserWithProfile } from "@shared/schema";
 
 interface DiscoverProps {
   onUserClick?: (userId: string) => void;
@@ -12,79 +15,45 @@ interface DiscoverProps {
 export default function Discover({ onUserClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const { toast } = useToast();
 
-  const mockUsers = [
-    {
-      id: '1',
-      name: 'Sarah Johnson',
-      age: 28,
-      distance: 125,
-      bio: 'Product designer passionate about creating beautiful experiences',
-      interests: ['Design', 'Coffee', 'Travel'],
-      isOnline: true,
-      latitude: 0,
-      longitude: 0
-    },
-    {
-      id: '2',
-      name: 'Mike Chen',
-      age: 32,
-      distance: 280,
-      bio: 'Tech entrepreneur building the future',
-      interests: ['Startups', 'AI', 'Music'],
-      isOnline: true,
-      latitude: 0,
-      longitude: 0
-    },
-    {
-      id: '3',
-      name: 'Emma Davis',
-      age: 26,
-      distance: 350,
-      bio: 'Marketing specialist & content creator',
-      interests: ['Marketing', 'Photography', 'Fitness'],
-      latitude: 0,
-      longitude: 0
-    },
-    {
-      id: '4',
-      name: 'John Smith',
-      age: 30,
-      distance: 180,
-      bio: 'Software engineer at a startup',
-      interests: ['Coding', 'Gaming', 'Hiking'],
-      isOnline: true,
-      latitude: 0,
-      longitude: 0
-    },
-    {
-      id: '5',
-      name: 'Lisa Martinez',
-      age: 29,
-      distance: 420,
-      bio: 'Data scientist exploring ML & AI',
-      interests: ['AI', 'Data', 'Running'],
-      latitude: 0,
-      longitude: 0
-    },
-    {
-      id: '6',
-      name: 'Alex Kim',
-      age: 27,
-      distance: 310,
-      bio: 'UX researcher making products people love',
-      interests: ['UX', 'Research', 'Books'],
-      isOnline: true,
-      latitude: 0,
-      longitude: 0
-    },
-  ];
+  const { data: nearbyUsers = [], isLoading, error } = useQuery<UserWithProfile[]>({
+    queryKey: ["/api/nearby?maxDistance=500"],
+  });
 
-  const filteredUsers = mockUsers.filter(user =>
-    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.bio.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.interests.some(interest => interest.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  if (error) {
+    toast({
+      title: "Error",
+      description: "Failed to fetch nearby users",
+      variant: "destructive",
+    });
+  }
+
+  const filteredUsers = nearbyUsers.filter(user => {
+    const profile = user.profile;
+    if (!profile) return false;
+    
+    const searchLower = searchQuery.toLowerCase();
+    return (
+      profile.name.toLowerCase().includes(searchLower) ||
+      profile.bio.toLowerCase().includes(searchLower) ||
+      profile.interests.some(interest => interest.toLowerCase().includes(searchLower))
+    );
+  });
+
+  // Map users to match component props
+  const mappedUsers = filteredUsers.map(user => ({
+    id: user.id,
+    name: user.profile?.name || '',
+    age: user.profile?.age || 0,
+    distance: user.distance || 0,
+    bio: user.profile?.bio || '',
+    interests: user.profile?.interests || [],
+    isOnline: user.isOnline || false,
+    latitude: 0,
+    longitude: 0,
+    photo: user.profile?.photo || ''
+  }));
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -125,9 +94,17 @@ export default function Discover({ onUserClick }: DiscoverProps) {
       />
 
       <div className="flex-1 overflow-y-auto pb-20">
-        {viewMode === 'grid' ? (
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <p className="text-muted-foreground">Loading nearby users...</p>
+          </div>
+        ) : mappedUsers.length === 0 ? (
+          <div className="flex items-center justify-center h-64">
+            <p className="text-muted-foreground">No nearby users found</p>
+          </div>
+        ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-2 gap-4 p-4">
-            {filteredUsers.map(user => (
+            {mappedUsers.map(user => (
               <UserCard
                 key={user.id}
                 {...user}
@@ -139,7 +116,7 @@ export default function Discover({ onUserClick }: DiscoverProps) {
           <div className="h-full p-4">
             <ProximityMap
               currentLocation={{ latitude: 0, longitude: 0 }}
-              nearbyUsers={filteredUsers}
+              nearbyUsers={mappedUsers}
               onUserClick={(id) => onUserClick?.(id)}
               onRecenter={() => console.log('Recenter map')}
             />

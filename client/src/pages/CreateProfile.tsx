@@ -6,6 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Camera, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface CreateProfileProps {
   onComplete: () => void;
@@ -17,6 +20,28 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [bio, setBio] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
   const [currentInterest, setCurrentInterest] = useState("");
+  const { toast } = useToast();
+
+  const createProfileMutation = useMutation({
+    mutationFn: async (profileData: any) => {
+      const res = await apiRequest("POST", "/api/profile", profileData);
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Profile Created",
+        description: "Welcome to LinkNow!",
+      });
+      onComplete();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create profile",
+        variant: "destructive",
+      });
+    },
+  });
 
   const addInterest = () => {
     if (currentInterest.trim() && !interests.includes(currentInterest.trim())) {
@@ -30,8 +55,22 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   };
 
   const handleSubmit = () => {
-    console.log('Profile created:', { name, age, bio, interests });
-    onComplete();
+    if (!name || !age || !bio) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createProfileMutation.mutate({
+      name,
+      age: parseInt(age),
+      bio,
+      interests,
+      photo: '',
+    });
   };
 
   return (

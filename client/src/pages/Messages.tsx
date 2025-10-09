@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import ChatPreview from "@/components/ChatPreview";
 import SearchBar from "@/components/SearchBar";
+import { useToast } from "@/hooks/use-toast";
+import type { ConversationPreview } from "@shared/schema";
 
 interface MessagesProps {
   onChatClick?: (userId: string, userName: string) => void;
@@ -8,54 +11,35 @@ interface MessagesProps {
 
 export default function Messages({ onChatClick }: MessagesProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
 
-  const mockChats = [
-    {
-      id: '1',
-      userName: 'Sarah Johnson',
-      lastMessage: 'Hey! Are you at the conference?',
-      timestamp: new Date(Date.now() - 5 * 60 * 1000),
-      unreadCount: 2,
-      isOnline: true
-    },
-    {
-      id: '2',
-      userName: 'Mike Chen',
-      lastMessage: 'Great meeting you today!',
-      timestamp: new Date(Date.now() - 30 * 60 * 1000),
-      unreadCount: 0,
-      isOnline: true
-    },
-    {
-      id: '3',
-      userName: 'Emma Davis',
-      lastMessage: "Let's grab coffee tomorrow?",
-      timestamp: new Date(Date.now() - 120 * 60 * 1000),
-      unreadCount: 1,
-      isOnline: true
-    },
-    {
-      id: '4',
-      userName: 'John Smith',
-      lastMessage: 'Thanks for the tip!',
-      timestamp: new Date(Date.now() - 240 * 60 * 1000),
-      unreadCount: 0,
-      isOnline: false
-    },
-    {
-      id: '5',
-      userName: 'Lisa Martinez',
-      lastMessage: 'See you at the next event 👋',
-      timestamp: new Date(Date.now() - 480 * 60 * 1000),
-      unreadCount: 0,
-      isOnline: false
-    },
-  ];
+  const { data: conversations = [], isLoading, error } = useQuery<ConversationPreview[]>({
+    queryKey: ["/api/conversations"],
+  });
 
-  const filteredChats = mockChats.filter(chat =>
+  if (error) {
+    toast({
+      title: "Error",
+      description: "Failed to fetch conversations",
+      variant: "destructive",
+    });
+  }
+
+  const filteredChats = conversations.filter(chat =>
     chat.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     chat.lastMessage.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // Map to match ChatPreview props
+  const mappedChats = filteredChats.map(chat => ({
+    id: chat.userId,
+    userName: chat.userName,
+    userPhoto: chat.userPhoto,
+    lastMessage: chat.lastMessage,
+    timestamp: new Date(chat.lastMessageTime),
+    unreadCount: chat.unreadCount,
+    isOnline: chat.isOnline
+  }));
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -71,9 +55,13 @@ export default function Messages({ onChatClick }: MessagesProps) {
       />
 
       <div className="flex-1 overflow-y-auto pb-20">
-        {filteredChats.length > 0 ? (
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <p className="text-muted-foreground">Loading conversations...</p>
+          </div>
+        ) : mappedChats.length > 0 ? (
           <div>
-            {filteredChats.map(chat => (
+            {mappedChats.map(chat => (
               <ChatPreview
                 key={chat.id}
                 {...chat}
