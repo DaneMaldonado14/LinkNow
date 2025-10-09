@@ -18,73 +18,19 @@ interface CreateProfileProps {
 export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [step, setStep] = useState(1);
   
-  // Step 1: Phone verification
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
-  const [phoneVerified, setPhoneVerified] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  
-  // Step 2: Basic info
+  // Step 1: Basic info
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
   const [bio, setBio] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
   const [currentInterest, setCurrentInterest] = useState("");
   
-  // Step 3: Preferences
+  // Step 2: Preferences
   const [minAge, setMinAge] = useState(18);
   const [maxAge, setMaxAge] = useState(99);
   const [maxDistance, setMaxDistance] = useState(500);
   
   const { toast } = useToast();
-
-  const sendCodeMutation = useMutation({
-    mutationFn: async (phone: string) => {
-      const res = await apiRequest("POST", "/api/verify/send", { phoneNumber: phone });
-      return await res.json();
-    },
-    onSuccess: () => {
-      setCodeSent(true);
-      toast({
-        title: "Code Sent",
-        description: "Check your phone for the verification code",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to send verification code",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const verifyCodeMutation = useMutation({
-    mutationFn: async ({ phone, code }: { phone: string; code: string }) => {
-      const res = await apiRequest("POST", "/api/verify/check", { 
-        phoneNumber: phone, 
-        code 
-      });
-      return await res.json();
-    },
-    onSuccess: (data) => {
-      if (data.verified) {
-        setPhoneVerified(true);
-        toast({
-          title: "Phone Verified",
-          description: "Your phone number has been verified",
-        });
-        setTimeout(() => setStep(2), 500);
-      }
-    },
-    onError: () => {
-      toast({
-        title: "Invalid Code",
-        description: "The verification code is invalid or expired",
-        variant: "destructive",
-      });
-    },
-  });
 
   const createProfileMutation = useMutation({
     mutationFn: async (profileData: any) => {
@@ -106,30 +52,6 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       });
     },
   });
-
-  const handleSendCode = () => {
-    if (!phoneNumber || phoneNumber.length < 10) {
-      toast({
-        title: "Invalid Phone",
-        description: "Please enter a valid phone number",
-        variant: "destructive",
-      });
-      return;
-    }
-    sendCodeMutation.mutate(phoneNumber);
-  };
-
-  const handleVerifyCode = () => {
-    if (!verificationCode || verificationCode.length !== 6) {
-      toast({
-        title: "Invalid Code",
-        description: "Please enter the 6-digit code",
-        variant: "destructive",
-      });
-      return;
-    }
-    verifyCodeMutation.mutate({ phone: phoneNumber, code: verificationCode });
-  };
 
   const addInterest = () => {
     if (currentInterest.trim() && !interests.includes(currentInterest.trim())) {
@@ -164,7 +86,6 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
 
     createProfileMutation.mutate({
       name,
-      phoneNumber,
       age: ageNum,
       bio,
       interests,
@@ -180,10 +101,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
         <div className="absolute inset-0 bg-black/20" />
         <h1 className="relative text-2xl font-bold text-white text-center">
-          {step === 1 ? "Verify Phone Number" : step === 2 ? "Create Your Profile" : "Set Preferences"}
+          {step === 1 ? "Create Your Profile" : "Set Preferences"}
         </h1>
         <div className="flex gap-2 justify-center mt-4">
-          {Array.from({ length: 3 }).map((_, idx) => (
+          {Array.from({ length: 2 }).map((_, idx) => (
             <div
               key={idx}
               className={`h-1.5 rounded-full transition-all ${
@@ -196,79 +117,6 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
 
       <div className="max-w-md mx-auto p-6 space-y-6 animate-fade-in">
         {step === 1 && (
-          <>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="phone" className="text-foreground">Phone Number</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="+1 (555) 000-0000"
-                  data-testid="input-phone"
-                  className="bg-card border-card-border"
-                  disabled={codeSent}
-                />
-              </div>
-
-              {!codeSent ? (
-                <Button
-                  className="w-full"
-                  onClick={handleSendCode}
-                  disabled={sendCodeMutation.isPending}
-                  data-testid="button-send-code"
-                >
-                  {sendCodeMutation.isPending ? "Sending..." : "Send Verification Code"}
-                </Button>
-              ) : (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="code" className="text-foreground">Verification Code</Label>
-                    <Input
-                      id="code"
-                      type="text"
-                      maxLength={6}
-                      value={verificationCode}
-                      onChange={(e) => setVerificationCode(e.target.value)}
-                      placeholder="000000"
-                      data-testid="input-code"
-                      className="bg-card border-card-border text-center text-2xl tracking-widest"
-                    />
-                  </div>
-
-                  <Button
-                    className="w-full"
-                    onClick={handleVerifyCode}
-                    disabled={verifyCodeMutation.isPending || phoneVerified}
-                    data-testid="button-verify-code"
-                  >
-                    {phoneVerified ? (
-                      <>
-                        <Check className="w-5 h-5 mr-2" />
-                        Verified
-                      </>
-                    ) : verifyCodeMutation.isPending ? "Verifying..." : "Verify Code"}
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    className="w-full"
-                    onClick={() => {
-                      setCodeSent(false);
-                      setVerificationCode("");
-                    }}
-                    data-testid="button-resend"
-                  >
-                    Didn't receive code? Try again
-                  </Button>
-                </>
-              )}
-            </div>
-          </>
-        )}
-
-        {step === 2 && (
           <>
             <div className="flex flex-col items-center space-y-4">
               <div className="relative group">
@@ -375,7 +223,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
             <Button
               size="lg"
               className="w-full rounded-full text-lg py-6"
-              onClick={() => setStep(3)}
+              onClick={() => setStep(2)}
               disabled={!name || !age || !bio || parseInt(age) < 18}
               data-testid="button-next-step"
             >
@@ -384,7 +232,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
           </>
         )}
 
-        {step === 3 && (
+        {step === 2 && (
           <>
             <div className="space-y-6">
               <div className="space-y-3">
