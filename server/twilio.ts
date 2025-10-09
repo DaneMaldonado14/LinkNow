@@ -24,9 +24,14 @@ async function getCredentials() {
     }
   ).then(res => res.json()).then(data => data.items?.[0]);
 
-  if (!connectionSettings || (!connectionSettings.settings.account_sid || !connectionSettings.settings.api_key || !connectionSettings.settings.api_key_secret)) {
-    throw new Error('Twilio not connected');
+  if (!connectionSettings) {
+    throw new Error('Twilio connection not found. Please configure the Twilio connection in your Replit project settings.');
   }
+
+  if (!connectionSettings.settings.account_sid || !connectionSettings.settings.api_key || !connectionSettings.settings.api_key_secret) {
+    throw new Error('Twilio credentials incomplete. Please ensure Account SID, API Key, and API Secret are configured in the Twilio connection settings.');
+  }
+
   return {
     accountSid: connectionSettings.settings.account_sid,
     apiKey: connectionSettings.settings.api_key,
