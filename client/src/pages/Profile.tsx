@@ -2,7 +2,11 @@ import ProfileHeader from "@/components/ProfileHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Users, Clock } from "lucide-react";
 
-export default function Profile() {
+interface ProfileProps {
+  onSettings?: () => void;
+}
+
+export default function Profile({ onSettings }: ProfileProps) {
   const mockRecentConnections = [
     { name: 'Sarah Johnson', time: '2 hours ago' },
     { name: 'Mike Chen', time: '5 hours ago' },
@@ -21,7 +25,7 @@ export default function Profile() {
         isOnline={true}
         isOwnProfile={true}
         onEditProfile={() => console.log('Edit profile')}
-        onSettings={() => console.log('Settings')}
+        onSettings={onSettings}
         socialLinks={{
           instagram: "https://instagram.com",
           linkedin: "https://linkedin.com",

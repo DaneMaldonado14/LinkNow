@@ -5,7 +5,11 @@ import ProximityMap from "@/components/ProximityMap";
 import { Button } from "@/components/ui/button";
 import { Map, Grid3x3 } from "lucide-react";
 
-export default function Discover() {
+interface DiscoverProps {
+  onUserClick?: (userId: string) => void;
+}
+
+export default function Discover({ onUserClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
@@ -127,7 +131,7 @@ export default function Discover() {
               <UserCard
                 key={user.id}
                 {...user}
-                onClick={() => console.log('View profile:', user.name)}
+                onClick={() => onUserClick?.(user.id)}
               />
             ))}
           </div>
@@ -136,7 +140,7 @@ export default function Discover() {
             <ProximityMap
               currentLocation={{ latitude: 0, longitude: 0 }}
               nearbyUsers={filteredUsers}
-              onUserClick={(id) => console.log('View user:', id)}
+              onUserClick={(id) => onUserClick?.(id)}
               onRecenter={() => console.log('Recenter map')}
             />
           </div>

@@ -6,10 +6,12 @@ import MessageBubble from "@/components/MessageBubble";
 import { ArrowLeft, Send, MoreVertical } from "lucide-react";
 
 interface ChatRoomProps {
+  userId: string;
+  userName: string;
   onBack: () => void;
 }
 
-export default function ChatRoom({ onBack }: ChatRoomProps) {
+export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([
     {
@@ -69,14 +71,14 @@ export default function ChatRoom({ onBack }: ChatRoomProps) {
           </Button>
 
           <Avatar className="w-10 h-10">
-            <AvatarImage src="" alt="Sarah Johnson" />
+            <AvatarImage src="" alt={userName} />
             <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20">
-              SJ
+              {userName.split(' ').map(n => n[0]).join('').toUpperCase()}
             </AvatarFallback>
           </Avatar>
 
           <div className="flex-1">
-            <h2 className="font-semibold text-foreground">Sarah Johnson</h2>
+            <h2 className="font-semibold text-foreground">{userName}</h2>
             <p className="text-xs text-chart-3">Online</p>
           </div>
 

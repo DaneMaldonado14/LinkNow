@@ -3,7 +3,12 @@ import ConnectionCard from "@/components/ConnectionCard";
 import SearchBar from "@/components/SearchBar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export default function Connections() {
+interface ConnectionsProps {
+  onUserClick?: (userId: string) => void;
+  onMessageClick?: (userId: string, userName: string) => void;
+}
+
+export default function Connections({ onUserClick, onMessageClick }: ConnectionsProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const mockConnections = [
@@ -102,8 +107,8 @@ export default function Connections() {
               <ConnectionCard
                 key={connection.id}
                 {...connection}
-                onClick={() => console.log('View profile:', connection.name)}
-                onMessage={() => console.log('Message:', connection.name)}
+                onClick={() => onUserClick?.(connection.id)}
+                onMessage={() => onMessageClick?.(connection.id, connection.name)}
               />
             ))}
           </TabsContent>
@@ -113,7 +118,7 @@ export default function Connections() {
               <ConnectionCard
                 key={connection.id}
                 {...connection}
-                onClick={() => console.log('View profile:', connection.name)}
+                onClick={() => onUserClick?.(connection.id)}
                 onAccept={() => console.log('Accept:', connection.name)}
                 onDecline={() => console.log('Decline:', connection.name)}
               />
@@ -125,7 +130,7 @@ export default function Connections() {
               <ConnectionCard
                 key={connection.id}
                 {...connection}
-                onClick={() => console.log('View profile:', connection.name)}
+                onClick={() => onUserClick?.(connection.id)}
               />
             ))}
           </TabsContent>

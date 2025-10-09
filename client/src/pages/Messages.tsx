@@ -2,7 +2,11 @@ import { useState } from "react";
 import ChatPreview from "@/components/ChatPreview";
 import SearchBar from "@/components/SearchBar";
 
-export default function Messages() {
+interface MessagesProps {
+  onChatClick?: (userId: string, userName: string) => void;
+}
+
+export default function Messages({ onChatClick }: MessagesProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const mockChats = [
@@ -73,7 +77,7 @@ export default function Messages() {
               <ChatPreview
                 key={chat.id}
                 {...chat}
-                onClick={() => console.log('Open chat:', chat.userName)}
+                onClick={() => onChatClick?.(chat.id, chat.userName)}
               />
             ))}
           </div>
