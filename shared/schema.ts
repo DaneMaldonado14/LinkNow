@@ -31,14 +31,25 @@ export const profiles = pgTable("profiles", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }).unique(),
   name: text("name").notNull(),
+  phoneNumber: varchar("phone_number").notNull(),
+  phoneVerified: boolean("phone_verified").notNull().default(false),
   age: integer("age").notNull(),
   bio: text("bio").notNull().default(""),
   photo: text("photo").default(""),
   interests: text("interests").array().notNull().default([]),
+  
+  // Matching preferences
+  minAge: integer("min_age").notNull().default(18),
+  maxAge: integer("max_age").notNull().default(99),
+  maxDistance: integer("max_distance").notNull().default(500), // in feet
+  
+  // Social media links
   instagramUrl: text("instagram_url"),
   linkedinUrl: text("linkedin_url"),
   twitterUrl: text("twitter_url"),
   githubUrl: text("github_url"),
+  
+  // Settings
   locationEnabled: boolean("location_enabled").notNull().default(true),
   notificationsEnabled: boolean("notifications_enabled").notNull().default(true),
   messageNotificationsEnabled: boolean("message_notifications_enabled").notNull().default(true),
@@ -82,7 +93,14 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 export const insertProfileSchema = createInsertSchema(profiles).omit({
   id: true,
+  phoneVerified: true,
   updatedAt: true,
+}).extend({
+  age: z.number().min(18, "Must be 18 or older"),
+  minAge: z.number().min(18).max(99).default(18),
+  maxAge: z.number().min(18).max(99).default(99),
+  maxDistance: z.number().min(50).max(5000).default(500),
+  phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format"),
 });
 
 export const insertLocationSchema = createInsertSchema(locations).omit({
