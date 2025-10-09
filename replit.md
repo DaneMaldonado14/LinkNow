@@ -1,0 +1,111 @@
+# LinkNow - GPS-Based Proximity Social Networking App
+
+## Overview
+
+LinkNow is a mobile-first social networking application that connects users based on real-time GPS proximity (50-500 feet range). The app is designed for conferences, events, and spontaneous networking opportunities, featuring a dark-mode exclusive design inspired by modern dating apps like Bumble and Tinder with a tech-forward aesthetic.
+
+**Core Functionality:**
+- GPS-based user discovery with proximity detection
+- Real-time messaging between connected users
+- Profile creation and management
+- Connection requests and management
+- Location updates every 30 seconds for privacy
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Technology Stack:**
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite for fast development and optimized production builds
+- **UI Component Library**: Radix UI primitives with shadcn/ui styling system
+- **Styling**: Tailwind CSS with custom design tokens
+- **State Management**: TanStack Query (React Query) for server state
+- **Routing**: Custom client-side routing using view state management (no React Router)
+
+**Design System:**
+- Dark mode exclusive with cyan (#00D9FF) and purple/magenta (#B827FC) gradient accents
+- Typography: Inter font family from Google Fonts
+- Mobile-optimized with max-width constraints and bottom navigation
+- Component-based architecture with reusable UI primitives
+- Proximity-first design principle emphasizing GPS-based connections
+
+**Key Architectural Decisions:**
+- **Custom Routing**: Uses React state-based view management instead of a traditional router, chosen for simpler state control in a mobile app context
+- **Component Composition**: Heavy use of Radix UI headless components for accessibility and customization
+- **Mobile-First Design**: Optimized for mobile devices with viewport restrictions and touch-friendly interfaces
+- **Onboarding Flow**: Multi-step onboarding (Welcome → Location Permission → Profile Creation) before main app access
+
+### Backend Architecture
+
+**Technology Stack:**
+- **Runtime**: Node.js with Express.js
+- **Language**: TypeScript with ES modules
+- **Build Tool**: esbuild for production bundling
+- **Development**: tsx for TypeScript execution in development
+
+**Server Structure:**
+- RESTful API pattern with `/api` prefix for all endpoints
+- In-memory storage implementation (`MemStorage`) as the current data layer
+- Middleware for request logging with response time tracking and JSON capture
+- Session-based architecture prepared (connect-pg-simple dependency present)
+
+**Key Architectural Decisions:**
+- **Storage Abstraction**: Interface-based storage layer (`IStorage`) allowing easy swapping between in-memory and database implementations
+- **Vite Integration**: Development server proxies through Express with HMR support
+- **Error Handling**: Centralized error middleware for consistent error responses
+- **Production Serving**: Static file serving for built frontend assets
+
+### Data Storage
+
+**Current Implementation:**
+- In-memory storage using JavaScript Maps
+- User schema with id, username, and password fields
+
+**Prepared for PostgreSQL:**
+- Drizzle ORM configured for PostgreSQL via Neon serverless
+- Database schema defined in `shared/schema.ts`
+- Migration system ready (`drizzle-kit` configured)
+- WebSocket-based connection pooling for serverless environments
+
+**Schema Design:**
+- Users table with UUID primary keys (using `gen_random_uuid()`)
+- Zod validation schemas for type-safe data operations
+- Shared types between frontend and backend via TypeScript
+
+**Migration Path:**
+- Storage interface allows seamless transition from MemStorage to database implementation
+- Drizzle schema already defined and ready for `db:push` command
+- Connection pooling configured for production scaling
+
+### External Dependencies
+
+**Core Infrastructure:**
+- **Database**: Neon Serverless PostgreSQL (configured but not yet active)
+  - WebSocket-based connection pooling
+  - Drizzle ORM for type-safe queries
+- **Package Manager**: npm with lock file
+- **Deployment Platform**: Replit (based on vite plugin imports)
+
+**Key Third-Party Services:**
+- **Fonts**: Google Fonts (Inter family)
+- **UI Components**: Radix UI ecosystem for accessible primitives
+- **Form Handling**: React Hook Form with Zod resolvers
+- **Date Utilities**: date-fns for timestamp formatting
+- **Icons**: Lucide React and react-icons (GitHub icon)
+
+**Development Tools:**
+- Replit-specific plugins (cartographer, dev-banner, runtime-error-modal)
+- TypeScript for type safety
+- Tailwind CSS with PostCSS
+
+**Missing Implementations (To Be Added):**
+- GPS/Geolocation API integration (browser-based)
+- Real-time messaging infrastructure (WebSockets or polling)
+- Image upload/storage service for user photos
+- Authentication/session management (connect-pg-simple present but not implemented)
+- Actual database connection and CRUD operations
