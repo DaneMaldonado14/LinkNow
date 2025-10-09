@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema } from "@shared/schema";
 import { z } from "zod";
+import { sendVerificationCode, verifyCode } from "./twilio";
 
 // WebSocket connection tracking
 const userSockets = new Map<string, WebSocket>();
@@ -84,6 +85,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating profile:", error);
       res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // Phone verification routes
+  app.post('/api/verify/send', async (req, res) => {
+    try {
+      const { phoneNumber } = req.body;
+      
+      if (!phoneNumber) {
+        return res.status(400).json({ message: "Phone number is required" });
+      }
+      
+      const success = await sendVerificationCode(phoneNumber);
+      
+      if (success) {
+        res.json({ message: "Verification code sent" });
+      } else {
+        res.status(500).json({ message: "Failed to send verification code" });
+      }
+    } catch (error) {
+      console.error("Error sending verification code:", error);
+      res.status(500).json({ message: "Failed to send verification code" });
+    }
+  });
+
+  app.post('/api/verify/check', async (req, res) => {
+    try {
+      const { phoneNumber, code } = req.body;
+      
+      if (!phoneNumber || !code) {
+        return res.status(400).json({ message: "Phone number and code are required" });
+      }
+      
+      const isValid = verifyCode(phoneNumber, code);
+      
+      if (isValid) {
+        res.json({ verified: true });
+      } else {
+        res.status(400).json({ verified: false, message: "Invalid or expired code" });
+      }
+    } catch (error) {
+      console.error("Error verifying code:", error);
+      res.status(500).json({ message: "Failed to verify code" });
     }
   });
 

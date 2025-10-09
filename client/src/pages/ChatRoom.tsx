@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MessageBubble from "@/components/MessageBubble";
 import { ArrowLeft, Send, MoreVertical } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import type { Message } from "@shared/schema";
 
 interface ChatRoomProps {
   userId: string;
@@ -13,47 +16,103 @@ interface ChatRoomProps {
 
 export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([
-    {
-      id: '1',
-      message: 'Hey! Are you at the conference?',
-      timestamp: new Date(Date.now() - 10 * 60 * 1000),
-      isSent: false,
-    },
-    {
-      id: '2',
-      message: "Yes! I'm in the main hall. Where are you?",
-      timestamp: new Date(Date.now() - 8 * 60 * 1000),
-      isSent: true,
-      status: 'read' as const,
-    },
-    {
-      id: '3',
-      message: "I'm at the coffee stand near the entrance. Want to meet up?",
-      timestamp: new Date(Date.now() - 5 * 60 * 1000),
-      isSent: false,
-    },
-    {
-      id: '4',
-      message: 'Sure! Be there in 5 minutes',
-      timestamp: new Date(Date.now() - 2 * 60 * 1000),
-      isSent: true,
-      status: 'sent' as const,
-    },
-  ]);
+  const [messages, setMessages] = useState<any[]>([]);
+  const { user } = useAuth();
+  const currentUser = user as any;
+  const wsRef = useRef<WebSocket | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Fetch existing messages
+  const { data: conversationData } = useQuery({
+    queryKey: ["/api/messages", userId],
+  });
+
+  useEffect(() => {
+    if (conversationData) {
+      const msgs = (conversationData as any).messages || [];
+      setMessages(msgs.map((msg: Message) => ({
+        id: msg.id.toString(),
+        message: msg.content,
+        timestamp: new Date(msg.createdAt),
+        isSent: msg.senderId === currentUser?.id,
+        status: msg.read ? 'read' as const : 'delivered' as const,
+      })));
+    }
+  }, [conversationData, currentUser?.id]);
+
+  // WebSocket connection
+  useEffect(() => {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}`;
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      console.log('WebSocket connected');
+      // Authenticate
+      ws.send(JSON.stringify({ 
+        type: 'auth', 
+        userId: currentUser?.id 
+      }));
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        
+        if (data.type === 'message' && data.senderId === userId) {
+          // New message from this user
+          setMessages(prev => [...prev, {
+            id: data.id?.toString() || Date.now().toString(),
+            message: data.content,
+            timestamp: new Date(data.timestamp),
+            isSent: false,
+            status: 'delivered' as const,
+          }]);
+        }
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
+      }
+    };
+
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
+
+    ws.onclose = () => {
+      console.log('WebSocket disconnected');
+    };
+
+    return () => {
+      ws.close();
+    };
+  }, [currentUser?.id, userId]);
+
+  // Scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
 
   const handleSend = () => {
-    if (message.trim()) {
+    if (message.trim() && wsRef.current?.readyState === WebSocket.OPEN) {
       const newMessage = {
-        id: String(messages.length + 1),
+        type: 'message',
+        receiverId: userId,
+        content: message.trim(),
+      };
+
+      wsRef.current.send(JSON.stringify(newMessage));
+
+      // Optimistically add message to UI
+      setMessages(prev => [...prev, {
+        id: Date.now().toString(),
         message: message.trim(),
         timestamp: new Date(),
         isSent: true,
         status: 'sent' as const,
-      };
-      setMessages([...messages, newMessage]);
+      }]);
+
       setMessage("");
-      console.log('Sent message:', message);
     }
   };
 
@@ -94,9 +153,18 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
-        {messages.map(msg => (
-          <MessageBubble key={msg.id} {...msg} />
-        ))}
+        {messages.length === 0 ? (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-muted-foreground">Start the conversation!</p>
+          </div>
+        ) : (
+          <>
+            {messages.map(msg => (
+              <MessageBubble key={msg.id} {...msg} />
+            ))}
+            <div ref={messagesEndRef} />
+          </>
+        )}
       </div>
 
       <div className="sticky bottom-0 bg-card border-t border-card-border p-4">
