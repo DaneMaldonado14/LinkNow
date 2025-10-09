@@ -31,8 +31,8 @@ export const profiles = pgTable("profiles", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }).unique(),
   name: text("name").notNull(),
-  phoneNumber: varchar("phone_number").notNull(),
-  phoneVerified: boolean("phone_verified").notNull().default(false),
+  phoneNumber: varchar("phone_number"),
+  phoneVerified: boolean("phone_verified").default(false),
   age: integer("age").notNull(),
   bio: text("bio").notNull().default(""),
   photo: text("photo").default(""),
@@ -100,7 +100,7 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
   minAge: z.number().min(18).max(99).default(18),
   maxAge: z.number().min(18).max(99).default(99),
   maxDistance: z.number().min(50).max(5000).default(500),
-  phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format"),
+  phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format").optional(),
 });
 
 export const insertLocationSchema = createInsertSchema(locations).omit({
