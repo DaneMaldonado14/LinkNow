@@ -51,13 +51,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const verifiedPhoneNumber = (req.session as any).verifiedPhoneNumber;
+      
+      // Ensure phone number is verified
+      if (!verifiedPhoneNumber) {
+        return res.status(400).json({ message: "Phone number must be verified before creating profile" });
+      }
+      
+      // Ensure submitted phone matches verified phone
+      if (req.body.phoneNumber !== verifiedPhoneNumber) {
+        return res.status(400).json({ message: "Phone number does not match verified number" });
+      }
       
       const profileData = insertProfileSchema.parse({
         ...req.body,
         userId,
+        phoneNumber: verifiedPhoneNumber,
       });
       
       const profile = await storage.createProfile(profileData);
+      
+      // Mark phone as verified in profile
+      await storage.updateProfile({
+        userId,
+        phoneVerified: true,
+      });
+      
+      // Clear verified phone from session
+      delete (req.session as any).verifiedPhoneNumber;
+      
       res.json(profile);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -88,40 +110,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Phone verification routes
-  app.post('/api/verify/send', async (req, res) => {
+  // Phone verification routes (authenticated)
+  app.post('/api/verify/send', isAuthenticated, async (req: any, res) => {
     try {
       const { phoneNumber } = req.body;
+      const userId = req.user.claims.sub;
       
       if (!phoneNumber) {
         return res.status(400).json({ message: "Phone number is required" });
       }
       
-      const success = await sendVerificationCode(phoneNumber);
-      
-      if (success) {
-        res.json({ message: "Verification code sent" });
-      } else {
-        res.status(500).json({ message: "Failed to send verification code" });
-      }
-    } catch (error) {
+      await sendVerificationCode(userId, phoneNumber);
+      res.json({ message: "Verification code sent" });
+    } catch (error: any) {
       console.error("Error sending verification code:", error);
-      res.status(500).json({ message: "Failed to send verification code" });
+      res.status(500).json({ message: error.message || "Failed to send verification code" });
     }
   });
 
-  app.post('/api/verify/check', async (req, res) => {
+  app.post('/api/verify/check', isAuthenticated, async (req: any, res) => {
     try {
-      const { phoneNumber, code } = req.body;
+      const { code } = req.body;
+      const userId = req.user.claims.sub;
       
-      if (!phoneNumber || !code) {
-        return res.status(400).json({ message: "Phone number and code are required" });
+      if (!code) {
+        return res.status(400).json({ message: "Verification code is required" });
       }
       
-      const isValid = verifyCode(phoneNumber, code);
+      const result = verifyCode(userId, code);
       
-      if (isValid) {
-        res.json({ verified: true });
+      if (result.verified) {
+        // Store verified phone number in session for profile creation
+        (req.session as any).verifiedPhoneNumber = result.phoneNumber;
+        res.json({ verified: true, phoneNumber: result.phoneNumber });
       } else {
         res.status(400).json({ verified: false, message: "Invalid or expired code" });
       }

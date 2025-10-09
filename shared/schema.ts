@@ -121,7 +121,9 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
 });
 
 // Update Schemas
-export const updateProfileSchema = insertProfileSchema.partial().required({ userId: true });
+export const updateProfileSchema = insertProfileSchema.partial().required({ userId: true }).extend({
+  phoneVerified: z.boolean().optional(),
+});
 
 // Types
 export type User = typeof users.$inferSelect;

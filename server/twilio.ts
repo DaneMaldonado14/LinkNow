@@ -47,11 +47,27 @@ export async function getTwilioFromPhoneNumber() {
   return phoneNumber;
 }
 
-// Store verification codes temporarily (in production, use Redis)
-const verificationCodes = new Map<string, { code: string; expiresAt: number }>();
+// Store verification codes by userId temporarily (in production, use Redis)
+const verificationCodes = new Map<string, { 
+  phoneNumber: string;
+  code: string; 
+  expiresAt: number;
+  attempts: number;
+}>();
 
-export async function sendVerificationCode(phoneNumber: string): Promise<boolean> {
+// Rate limiting: track last send time per user
+const rateLimits = new Map<string, number>();
+const RATE_LIMIT_MS = 60000; // 1 minute between sends
+const MAX_ATTEMPTS = 3;
+
+export async function sendVerificationCode(userId: string, phoneNumber: string): Promise<boolean> {
   try {
+    // Rate limiting check
+    const lastSent = rateLimits.get(userId);
+    if (lastSent && Date.now() - lastSent < RATE_LIMIT_MS) {
+      throw new Error('Please wait before requesting another code');
+    }
+
     const client = await getTwilioClient();
     const fromNumber = await getTwilioFromPhoneNumber();
     
@@ -59,9 +75,11 @@ export async function sendVerificationCode(phoneNumber: string): Promise<boolean
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     
     // Store code with 10 minute expiration
-    verificationCodes.set(phoneNumber, {
+    verificationCodes.set(userId, {
+      phoneNumber,
       code,
-      expiresAt: Date.now() + 10 * 60 * 1000
+      expiresAt: Date.now() + 10 * 60 * 1000,
+      attempts: 0,
     });
 
     await client.messages.create({
@@ -70,29 +88,42 @@ export async function sendVerificationCode(phoneNumber: string): Promise<boolean
       to: phoneNumber
     });
 
+    // Update rate limit
+    rateLimits.set(userId, Date.now());
+    
     return true;
   } catch (error) {
     console.error('Failed to send verification code:', error);
-    return false;
+    throw error;
   }
 }
 
-export function verifyCode(phoneNumber: string, code: string): boolean {
-  const stored = verificationCodes.get(phoneNumber);
+export function verifyCode(userId: string, code: string): { verified: boolean; phoneNumber?: string } {
+  const stored = verificationCodes.get(userId);
   
   if (!stored) {
-    return false;
+    return { verified: false };
   }
 
   if (Date.now() > stored.expiresAt) {
-    verificationCodes.delete(phoneNumber);
-    return false;
+    verificationCodes.delete(userId);
+    return { verified: false };
+  }
+
+  // Increment attempts
+  stored.attempts++;
+  
+  if (stored.attempts > MAX_ATTEMPTS) {
+    verificationCodes.delete(userId);
+    return { verified: false };
   }
 
   if (stored.code === code) {
-    verificationCodes.delete(phoneNumber);
-    return true;
+    const phoneNumber = stored.phoneNumber;
+    verificationCodes.delete(userId);
+    rateLimits.delete(userId);
+    return { verified: true, phoneNumber };
   }
 
-  return false;
+  return { verified: false };
 }
