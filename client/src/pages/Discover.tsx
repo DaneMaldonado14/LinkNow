@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import UserCard from "@/components/UserCard";
 import SearchBar from "@/components/SearchBar";
 import ProximityMap from "@/components/ProximityMap";
+import UserPopup from "@/components/UserPopup";
 import { Button } from "@/components/ui/button";
 import { Map, Grid3x3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { UserWithProfile } from "@shared/schema";
 
 interface DiscoverProps {
@@ -15,10 +17,33 @@ interface DiscoverProps {
 export default function Discover({ onUserClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const { toast } = useToast();
 
   const { data: nearbyUsers = [], isLoading, error } = useQuery<UserWithProfile[]>({
     queryKey: ["/api/nearby?maxDistance=500"],
+  });
+
+  const addConnectionMutation = useMutation({
+    mutationFn: async (receiverId: string) => {
+      const res = await apiRequest("POST", "/api/connections", { receiverId });
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Connection Request Sent",
+        description: "Your connection request has been sent",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      setSelectedUser(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send connection request",
+        variant: "destructive",
+      });
+    },
   });
 
   if (error) {
@@ -28,6 +53,13 @@ export default function Discover({ onUserClick }: DiscoverProps) {
       variant: "destructive",
     });
   }
+
+  const handleMapUserClick = (userId: string) => {
+    const user = nearbyUsers.find(u => u.id === userId);
+    if (user) {
+      setSelectedUser(user);
+    }
+  };
 
   const filteredUsers = nearbyUsers.filter(user => {
     const profile = user.profile;
@@ -117,12 +149,37 @@ export default function Discover({ onUserClick }: DiscoverProps) {
             <ProximityMap
               currentLocation={{ latitude: 0, longitude: 0 }}
               nearbyUsers={mappedUsers}
-              onUserClick={(id) => onUserClick?.(id)}
+              onUserClick={handleMapUserClick}
               onRecenter={() => console.log('Recenter map')}
             />
           </div>
         )}
       </div>
+
+      {/* User Popup Modal */}
+      {selectedUser && (
+        <UserPopup
+          isOpen={!!selectedUser}
+          onClose={() => setSelectedUser(null)}
+          user={{
+            id: selectedUser.id,
+            name: selectedUser.profile?.name || '',
+            age: selectedUser.profile?.age || 0,
+            bio: selectedUser.profile?.bio || '',
+            interests: selectedUser.profile?.interests || [],
+            photo: selectedUser.profile?.photo || '',
+            distance: selectedUser.distance,
+            mutualConnections: selectedUser.mutualConnections,
+          }}
+          onMessage={() => {
+            setSelectedUser(null);
+            // TODO: Navigate to chat with this user
+          }}
+          onAddFriend={() => {
+            addConnectionMutation.mutate(selectedUser.id);
+          }}
+        />
+      )}
     </div>
   );
 }

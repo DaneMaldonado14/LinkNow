@@ -8,6 +8,7 @@ import { useLocation } from "@/hooks/useLocation";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Landing from "@/pages/Landing";
+import Consent from "@/pages/Consent";
 import CreateProfile from "@/pages/CreateProfile";
 import Discover from "@/pages/Discover";
 import Messages from "@/pages/Messages";
@@ -30,11 +31,19 @@ function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [viewState, setViewState] = useState<ViewState>({ type: 'main', tab: 'discover' });
+  const [consentAccepted, setConsentAccepted] = useState(() => {
+    return localStorage.getItem('consentAccepted') === 'true';
+  });
 
   // Initialize location tracking for authenticated users
   useLocation();
 
   const currentUser = user as any;
+
+  const handleConsentAccept = () => {
+    localStorage.setItem('consentAccepted', 'true');
+    setConsentAccepted(true);
+  };
 
   // Handle unauthorized errors globally
   useEffect(() => {
@@ -75,6 +84,11 @@ function Router() {
   // Show landing page if not authenticated
   if (!isAuthenticated) {
     return <Landing />;
+  }
+
+  // Show consent page if user hasn't accepted terms yet
+  if (!consentAccepted) {
+    return <Consent onAccept={handleConsentAccept} />;
   }
 
   // Show profile creation if user doesn't have a profile
