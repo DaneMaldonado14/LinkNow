@@ -369,6 +369,30 @@
     animation: shimmer 2s infinite;
   }
 
+  /* Floating/swaying animation for map markers */
+  @keyframes float-sway {
+    0%, 100% {
+      margin-top: 0px;
+      margin-left: 0px;
+    }
+    25% {
+      margin-top: -6px;
+      margin-left: 3px;
+    }
+    50% {
+      margin-top: -3px;
+      margin-left: -2px;
+    }
+    75% {
+      margin-top: -8px;
+      margin-left: 2px;
+    }
+  }
+
+  .float-sway {
+    animation: float-sway 3s ease-in-out infinite;
+  }
+
   /* Glassmorphism utility */
   .glass {
     backdrop-filter: blur(12px) saturate(180%);

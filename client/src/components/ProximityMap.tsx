@@ -69,30 +69,36 @@ export default function ProximityMap({
             const radius = 60 + (user.distance / 500) * 80;
             const x = Math.cos(angle) * radius;
             const y = Math.sin(angle) * radius;
+            const animationDelay = `${(idx * 0.2)}s`;
 
             return (
-              <button
+              <div
                 key={user.id}
-                onClick={() => {
-                  onUserClick?.(user.id);
-                  console.log(`Clicked user ${user.name}`);
-                }}
-                data-testid={`marker-user-${user.id}`}
-                className="absolute w-10 h-10 rounded-full border-2 border-primary bg-card overflow-hidden hover:scale-110 transition-transform shadow-lg"
+                className="absolute float-sway"
                 style={{
                   transform: `translate(${x}px, ${y}px) translate(-50%, -50%)`,
                   top: '50%',
-                  left: '50%'
+                  left: '50%',
+                  animationDelay
                 }}
               >
-                {user.photo ? (
-                  <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-xs font-bold">
-                    {user.name.split(' ').map(n => n[0]).join('')}
-                  </div>
-                )}
-              </button>
+                <button
+                  onClick={() => {
+                    onUserClick?.(user.id);
+                    console.log(`Clicked user ${user.name}`);
+                  }}
+                  data-testid={`marker-user-${user.id}`}
+                  className="w-10 h-10 rounded-full border-2 border-primary bg-card overflow-hidden hover:scale-110 transition-transform shadow-lg"
+                >
+                  {user.photo ? (
+                    <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-xs font-bold">
+                      {user.name.split(' ').map(n => n[0]).join('')}
+                    </div>
+                  )}
+                </button>
+              </div>
             );
           })}
         </div>
