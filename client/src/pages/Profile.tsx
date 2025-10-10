@@ -123,7 +123,7 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
               <div>
                 <p className="text-xs text-muted-foreground">Plan</p>
                 <p className="text-sm text-foreground font-medium" data-testid="text-plan">
-                  {localStorage.getItem('selectedTier') || 'Basic'}
+                  {(localStorage.getItem('selectedTier') || 'basic').charAt(0).toUpperCase() + (localStorage.getItem('selectedTier') || 'basic').slice(1)}
                 </p>
               </div>
             </div>

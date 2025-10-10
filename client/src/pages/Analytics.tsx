@@ -12,8 +12,8 @@ interface AnalyticsProps {
 export default function Analytics({ onBack }: AnalyticsProps) {
   const { user } = useAuth();
   const currentUser = user as any;
-  const userTier = localStorage.getItem('selectedTier') || 'Basic';
-  const isPremium = userTier !== 'Basic';
+  const userTier = localStorage.getItem('selectedTier') || 'basic';
+  const isPremium = userTier !== 'basic';
 
   const { data: connections } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],

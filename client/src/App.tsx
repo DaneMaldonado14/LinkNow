@@ -75,7 +75,7 @@ function Router() {
 
   const handlePremiumAccept = (tier: 'standard' | 'pro') => {
     localStorage.setItem('premiumOfferShown', 'true');
-    localStorage.setItem('selectedPremiumTier', tier);
+    localStorage.setItem('selectedTier', tier);
     setPremiumOfferShown(true);
     toast({
       title: `${tier === 'standard' ? 'Standard' : 'Pro'} Plan Activated`,
@@ -85,6 +85,7 @@ function Router() {
 
   const handlePremiumSkip = () => {
     localStorage.setItem('premiumOfferShown', 'true');
+    localStorage.setItem('selectedTier', 'basic');
     setPremiumOfferShown(true);
   };
 

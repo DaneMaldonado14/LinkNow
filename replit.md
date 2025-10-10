@@ -124,16 +124,23 @@ Preferred communication style: Simple, everyday language.
 - ✅ Directional page transitions matching navigation (left/right swipe based on tab order)
 - ✅ Complete Edit Profile functionality with photo upload, bio, interests, social links
 - ✅ Username validation with real-time uniqueness checking and visual feedback
-- ✅ Added occupation, education, company optional fields to profile creation
+- ✅ Added occupation, education, company, location optional fields to profile creation
 - ✅ Premium offer redesigned with 3 tiers (Basic Free, Standard $9.99, Pro $19.99)
-- ✅ Tier selection tracking in localStorage for future analytics
+- ✅ Tier selection tracking in localStorage (key: selectedTier, values: basic/standard/pro)
 - ✅ Photo upload via Replit Object Storage with custom PhotoUploader component
 - ✅ Enhanced visual design with glassmorphism, shimmer loading, refined shadows
-- ✅ Floating/swaying animation on proximity map user markers with staggered delays
-- ✅ Analytics redesigned with actionable metrics (engagement score, peak times, weekly goals)
-- ✅ Welcome message simplified (removed distance specification)
-- ✅ Font changed to San Francisco (Apple's system font) throughout entire app
-- ✅ Premium offer screen added to signup flow (after profile creation, skippable)
+- ✅ Map marker animations: slower 5s duration, reduced sway distance (margin-based)
+- ✅ Online badge repositioned below distance indicator on discovery cards
+- ✅ Account Information section in Profile (Member since, Account Status, Plan display)
+- ✅ Premium feature gating: Best Times to Network blurred for basic users with upgrade prompt
+- ✅ Analytics demographics section with gender ratio visualization
+- ✅ Animated gradients (6s gradient-shift) applied globally across all screens
+- ✅ "No nearby users found" message with card border styling
+- ✅ Toggle switches sped up to 100ms transition duration
+- ✅ Basic plan features updated: Unlimited discovery, Standard messaging, Basic Analytics
+- ✅ Settings reorganized: Privacy & Security above Notifications
+- ✅ Premium tier localStorage fix: consistent key naming and lowercase values
+- ✅ All existing accounts cleared for fresh start
 
 **Completed Features:**
 - GPS-based proximity detection with configurable range (50ft-100mi)
