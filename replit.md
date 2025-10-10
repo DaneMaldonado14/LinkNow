@@ -109,6 +109,7 @@ Preferred communication style: Simple, everyday language.
 - ✅ Real-time WebSocket chat messaging fully working (added /ws path and message relay)
 - ✅ Replit Auth integration complete
 - ✅ Added consent/terms acceptance flow before profile creation (18+, ToS, Privacy Policy)
+- ✅ Consent flow robustness: clears localStorage flags when authenticated user has no profile
 - ✅ Implemented modern UserPopup modal with proper positioning (top-10vh, max-h-80vh)
 - ✅ Created comprehensive Settings page with Premium, Help & Support, Legal sections
 - ✅ Added working filter functionality (distance, age range, interests)
@@ -143,6 +144,8 @@ Preferred communication style: Simple, everyday language.
 - ✅ Premium offer flow fixed: clears localStorage flag in CreateProfile to ensure offer shows
 - ✅ Landing page messaging updated: Privacy First, Smart Matching, Real-time focus
 - ✅ View Analytics button repositioned above Professional Info on Profile page
+- ✅ Visibility Settings added: Anyone/Friends/Mutual Interests in CreateProfile & Settings
+- ✅ Premium tier spacing increased: gap-8 md:gap-10 for better visual separation
 - ✅ All existing accounts cleared for fresh start (database reset)
 
 **Completed Features:**
@@ -154,9 +157,10 @@ Preferred communication style: Simple, everyday language.
 - Interactive proximity map with user popups and floating/swaying animations
 - Advanced filtering system (distance, age, interests)
 - Comprehensive settings with privacy controls
+- Visibility Settings: Anyone/Friends/Mutual Interests (in onboarding & settings)
 - Premium offer with 3 tiers (Basic Free, Standard $9.99, Pro $19.99)
 - Tier selection tracking for analytics
-- Consent and terms acceptance flow
+- Consent and terms acceptance flow (with localStorage robustness)
 - Dark mode exclusive design with gradient accents and glassmorphism
 - Analytics dashboard with engagement tracking and insights
 - Profile editing with comprehensive customization options
