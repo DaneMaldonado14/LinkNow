@@ -6,7 +6,7 @@ import ProximityMap from "@/components/ProximityMap";
 import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import { Button } from "@/components/ui/button";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings } from "lucide-react";
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -149,6 +149,15 @@ export default function Discover({ onMessageClick }: DiscoverProps) {
               </Button>
               <Button
                 size="icon"
+                variant="ghost"
+                onClick={() => setFilterOpen(true)}
+                data-testid="button-settings-discover"
+                className="text-white/80 hover:text-white"
+              >
+                <Settings className="w-5 h-5" />
+              </Button>
+              <Button
+                size="icon"
                 variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                 onClick={() => setViewMode('grid')}
                 data-testid="button-view-grid"
@@ -195,24 +204,98 @@ export default function Discover({ onMessageClick }: DiscoverProps) {
           <div className="flex items-center justify-center h-64">
             <p className="text-muted-foreground">Loading nearby users...</p>
           </div>
-        ) : mappedUsers.length === 0 ? (
-          <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">No nearby users found</p>
-          </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-2 gap-4 p-4">
-            {mappedUsers.map(user => (
-              <UserCard
-                key={user.id}
-                {...user}
-                onClick={() => {
-                  const fullUser = nearbyUsers.find(u => u.id === user.id);
-                  if (fullUser) {
-                    setSelectedUser(fullUser);
-                  }
-                }}
-              />
-            ))}
+          <div className="space-y-4">
+            {mappedUsers.length === 0 ? (
+              <div className="flex items-center justify-center h-40">
+                <p className="text-muted-foreground">No nearby users found</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 p-4">
+                {mappedUsers.map(user => (
+                  <UserCard
+                    key={user.id}
+                    {...user}
+                    onClick={() => {
+                      const fullUser = nearbyUsers.find(u => u.id === user.id);
+                      if (fullUser) {
+                        setSelectedUser(fullUser);
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Friend Requests Section - Grid View */}
+            <div className="px-4">
+              <div className="bg-card rounded-xl p-4 border border-card-border">
+                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <UserPlus className="w-5 h-5 text-primary" />
+                  Friend Requests
+                </h3>
+                <div className="space-y-2">
+                  {connectionsData.filter((c: any) => c.status === 'pending').length > 0 ? (
+                    connectionsData
+                      .filter((c: any) => c.status === 'pending')
+                      .slice(0, 3)
+                      .map((connection: any, idx: number) => {
+                        const userName = connection.requester?.profile?.name || connection.receiver?.profile?.name || 'Unknown';
+                        return (
+                          <div
+                            key={idx}
+                            className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
+                            data-testid={`friend-request-${idx}`}
+                          >
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                              {userName.charAt(0)}
+                            </div>
+                            <div className="flex-1">
+                              <p className="font-medium text-foreground text-sm">
+                                {userName}
+                              </p>
+                              <p className="text-xs text-muted-foreground">Wants to connect</p>
+                            </div>
+                          </div>
+                        );
+                      })
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-2">No pending requests</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Recently Clicked Section - Grid View */}
+            <div className="px-4 pb-4">
+              <div className="bg-card rounded-xl p-4 border border-card-border">
+                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-primary" />
+                  Recently Clicked
+                </h3>
+                <div className="space-y-2">
+                  {mappedUsers.slice(0, 3).map((user, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
+                      onClick={() => {
+                        const fullUser = nearbyUsers.find(u => u.id === user.id);
+                        if (fullUser) setSelectedUser(fullUser);
+                      }}
+                      data-testid={`recently-clicked-${idx}`}
+                    >
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                        {user.name.split(' ').map(n => n[0]).join('')}
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-foreground text-sm">{user.name}</p>
+                        <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)} away</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="h-full p-4 space-y-4 overflow-y-auto">

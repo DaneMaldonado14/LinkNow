@@ -99,8 +99,8 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
   age: z.number().min(18, "Must be 18 or older"),
   minAge: z.number().min(18).max(99).default(18),
   maxAge: z.number().min(18).max(99).default(99),
-  maxDistance: z.number().min(50).max(5000).default(500),
-  phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format").optional(),
+  maxDistance: z.number().min(50).max(528000).default(500),
+  phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format").optional().or(z.literal('')),
 });
 
 export const insertLocationSchema = createInsertSchema(locations).omit({

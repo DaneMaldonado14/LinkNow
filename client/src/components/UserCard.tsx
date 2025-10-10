@@ -95,16 +95,23 @@ export default function UserCard({
             <p className="text-sm text-white/90 line-clamp-2 mb-2">{bio}</p>
           )}
           {interests.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {interests.slice(0, 3).map((interest, idx) => (
-                <Badge 
-                  key={idx} 
-                  variant="outline" 
-                  className="text-xs bg-background/20 text-white border-white/30 backdrop-blur-sm"
-                >
-                  {interest}
-                </Badge>
-              ))}
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {interests.slice(0, 3).map((interest, idx) => {
+                const colors = [
+                  'bg-primary/80 text-white border-primary',
+                  'bg-chart-2/80 text-white border-chart-2',
+                  'bg-chart-3/80 text-white border-chart-3',
+                ];
+                return (
+                  <Badge 
+                    key={idx} 
+                    variant="outline" 
+                    className={`text-xs ${colors[idx % colors.length]} backdrop-blur-sm font-medium`}
+                  >
+                    {interest}
+                  </Badge>
+                );
+              })}
             </div>
           )}
         </div>

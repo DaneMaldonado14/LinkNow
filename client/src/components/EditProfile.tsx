@@ -1,0 +1,259 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Camera, Plus, X, ArrowLeft } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+
+interface EditProfileProps {
+  onBack: () => void;
+}
+
+export default function EditProfile({ onBack }: EditProfileProps) {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const { data: profile } = useQuery({
+    queryKey: ["/api/profile"],
+  });
+
+  const [name, setName] = useState("");
+  const [bio, setBio] = useState("");
+  const [interests, setInterests] = useState<string[]>([]);
+  const [currentInterest, setCurrentInterest] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [twitterUrl, setTwitterUrl] = useState("");
+  const [githubUrl, setGithubUrl] = useState("");
+
+  useEffect(() => {
+    if (profile) {
+      setName((profile as any).name || "");
+      setBio((profile as any).bio || "");
+      setInterests((profile as any).interests || []);
+      setInstagramUrl((profile as any).instagramUrl || "");
+      setLinkedinUrl((profile as any).linkedinUrl || "");
+      setTwitterUrl((profile as any).twitterUrl || "");
+      setGithubUrl((profile as any).githubUrl || "");
+    }
+  }, [profile]);
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (profileData: any) => {
+      const res = await apiRequest("PATCH", "/api/profile", profileData);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Profile Updated",
+        description: "Your changes have been saved successfully.",
+      });
+      onBack();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update profile",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const addInterest = () => {
+    if (currentInterest.trim() && !interests.includes(currentInterest.trim()) && interests.length < 10) {
+      setInterests([...interests, currentInterest.trim()]);
+      setCurrentInterest("");
+    }
+  };
+
+  const removeInterest = (interest: string) => {
+    setInterests(interests.filter(i => i !== interest));
+  };
+
+  const handleSubmit = () => {
+    if (!name || !bio) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    updateProfileMutation.mutate({
+      name,
+      bio,
+      interests,
+      instagramUrl: instagramUrl || undefined,
+      linkedinUrl: linkedinUrl || undefined,
+      twitterUrl: twitterUrl || undefined,
+      githubUrl: githubUrl || undefined,
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background overflow-y-auto pb-24">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="relative flex items-center">
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={onBack}
+            data-testid="button-back-edit-profile"
+            className="text-white hover:bg-white/20"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="flex-1 text-2xl font-bold text-white text-center mr-10">
+            Edit Profile
+          </h1>
+        </div>
+      </div>
+
+      <div className="max-w-md mx-auto p-6 space-y-6">
+        <div className="flex flex-col items-center space-y-4">
+          <div className="relative group">
+            <Avatar className="w-32 h-32 border-4 border-primary/20">
+              <AvatarImage src={(profile as any)?.photo} />
+              <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20 text-2xl">
+                {name.charAt(0) || (user as any)?.email?.charAt(0) || '?'}
+              </AvatarFallback>
+            </Avatar>
+            <button
+              onClick={() => console.log('Upload photo clicked')}
+              data-testid="button-change-photo"
+              className="absolute bottom-0 right-0 p-2 bg-primary text-primary-foreground rounded-full hover-elevate active-elevate-2 shadow-lg"
+            >
+              <Camera className="w-5 h-5" />
+            </button>
+          </div>
+          <p className="text-sm text-muted-foreground">Change profile photo</p>
+        </div>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="edit-name" className="text-foreground">Full Name</Label>
+            <Input
+              id="edit-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter your name"
+              data-testid="input-edit-name"
+              className="bg-card border-card-border"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="edit-bio" className="text-foreground">Bio</Label>
+            <Textarea
+              id="edit-bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="Tell us about yourself..."
+              data-testid="input-edit-bio"
+              className="bg-card border-card-border resize-none min-h-[100px]"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-foreground">Interests (Max 10)</Label>
+            <div className="flex gap-2">
+              <Input
+                value={currentInterest}
+                onChange={(e) => setCurrentInterest(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addInterest())}
+                placeholder="Add interest..."
+                data-testid="input-edit-interest"
+                className="bg-card border-card-border flex-1"
+              />
+              <Button
+                onClick={addInterest}
+                data-testid="button-add-interest"
+                disabled={interests.length >= 10}
+                size="icon"
+                variant="secondary"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {interests.map((interest, idx) => (
+                <Badge
+                  key={idx}
+                  variant="secondary"
+                  className="bg-primary/10 text-primary border-primary/20 pl-3 pr-1 py-1"
+                  data-testid={`badge-interest-${idx}`}
+                >
+                  {interest}
+                  <button
+                    onClick={() => removeInterest(interest)}
+                    className="ml-1 hover:bg-primary/20 rounded-full p-0.5"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-card-border pt-4 space-y-3">
+            <Label className="text-foreground">Social Links (Optional)</Label>
+            
+            <Input
+              value={instagramUrl}
+              onChange={(e) => setInstagramUrl(e.target.value)}
+              placeholder="Instagram URL"
+              data-testid="input-instagram"
+              className="bg-card border-card-border"
+            />
+            
+            <Input
+              value={linkedinUrl}
+              onChange={(e) => setLinkedinUrl(e.target.value)}
+              placeholder="LinkedIn URL"
+              data-testid="input-linkedin"
+              className="bg-card border-card-border"
+            />
+            
+            <Input
+              value={twitterUrl}
+              onChange={(e) => setTwitterUrl(e.target.value)}
+              placeholder="Twitter/X URL"
+              data-testid="input-twitter"
+              className="bg-card border-card-border"
+            />
+            
+            <Input
+              value={githubUrl}
+              onChange={(e) => setGithubUrl(e.target.value)}
+              placeholder="GitHub URL"
+              data-testid="input-github"
+              className="bg-card border-card-border"
+            />
+          </div>
+        </div>
+
+        <div className="sticky bottom-6 pt-4">
+          <Button
+            onClick={handleSubmit}
+            disabled={updateProfileMutation.isPending}
+            className="w-full bg-gradient-to-r from-primary to-chart-2 text-white font-semibold"
+            data-testid="button-save-profile"
+          >
+            {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

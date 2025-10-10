@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, MessageCircle, TrendingUp, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, Users, MessageCircle, TrendingUp, Star, Zap, Target, Award, Clock, MapPin, Activity } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import type { ConnectionWithUser } from "@shared/schema";
@@ -24,33 +24,33 @@ export default function Analytics({ onBack }: AnalyticsProps) {
   const connectionsData = connections || [];
   const conversationsData = (conversations as any[]) || [];
 
-  // Get recent connections (last 3)
-  const recentConnections = connectionsData
-    .slice()
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 3)
-    .map(conn => ({
-      name: conn.user.profile?.name || '',
-      time: formatTimeAgo(new Date(conn.createdAt))
-    }));
+  // Calculate key metrics
+  const totalConnections = connectionsData.filter(c => c.status === 'accepted').length;
+  const pendingRequests = connectionsData.filter(c => c.status === 'pending').length;
+  const activeChats = conversationsData.filter((c: any) => {
+    const lastMessageTime = new Date(c.lastMessageTime);
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    return lastMessageTime > dayAgo;
+  }).length;
 
-  const stats = {
-    totalConnections: connectionsData.length,
-    totalConversations: conversationsData.length,
-    profileViews: Math.floor(connectionsData.length * 2.5), // Estimated
-    thisMonth: {
-      connections: connectionsData.filter((c: any) => {
-        const createdAt = new Date(c.createdAt);
-        const now = new Date();
-        return createdAt.getMonth() === now.getMonth() && createdAt.getFullYear() === now.getFullYear();
-      }).length,
-      messages: conversationsData.filter((c: any) => {
-        const lastMessageTime = new Date(c.lastMessageTime);
-        const now = new Date();
-        return lastMessageTime.getMonth() === now.getMonth() && lastMessageTime.getFullYear() === now.getFullYear();
-      }).length,
-    },
-  };
+  // Get today's stats
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayConnections = connectionsData.filter((c: any) => {
+    const createdAt = new Date(c.createdAt);
+    return createdAt >= today;
+  }).length;
+
+  // Calculate success rate (connections that led to conversations)
+  const successRate = totalConnections > 0 
+    ? Math.round((conversationsData.length / totalConnections) * 100)
+    : 0;
+
+  // Get response time (mock for now)
+  const avgResponseTime = "< 5 min";
+
+  // Get most active times (mock data for visualization)
+  const peakHours = ["2PM - 5PM", "7PM - 9PM"];
 
   return (
     <div className="h-screen overflow-y-auto bg-background pb-20">
@@ -66,190 +66,239 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="text-2xl font-bold text-white">Analytics</h1>
+          <h1 className="text-2xl font-bold text-white">Your Analytics</h1>
         </div>
       </div>
 
       <div className="p-4 space-y-4">
+        {/* Today's Highlights */}
+        <Card className="bg-gradient-to-br from-primary/10 to-chart-2/10 border-primary/20">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Zap className="w-5 h-5 text-primary" />
+              Today's Highlights
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-3xl font-bold text-foreground">{todayConnections}</p>
+                <p className="text-sm text-muted-foreground mt-1">New Connections</p>
+              </div>
+              <div>
+                <p className="text-3xl font-bold text-foreground">{activeChats}</p>
+                <p className="text-sm text-muted-foreground mt-1">Active Chats</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Key Performance Metrics */}
         <div className="grid grid-cols-2 gap-4">
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Connections</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">{stats.totalConnections}</p>
-                </div>
-                <div className="p-3 rounded-full bg-primary/10">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-3 rounded-full bg-primary/10 mb-3">
                   <Users className="w-6 h-6 text-primary" />
                 </div>
+                <p className="text-3xl font-bold text-foreground">{totalConnections}</p>
+                <p className="text-sm text-muted-foreground mt-1">Total Network</p>
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">Profile Views</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">{stats.profileViews}</p>
-                </div>
-                <div className="p-3 rounded-full bg-chart-2/10">
-                  <TrendingUp className="w-6 h-6 text-chart-2" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">Conversations</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">{stats.totalConversations}</p>
-                </div>
-                <div className="p-3 rounded-full bg-chart-3/10">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-3 rounded-full bg-chart-3/10 mb-3">
                   <MessageCircle className="w-6 h-6 text-chart-3" />
                 </div>
+                <p className="text-3xl font-bold text-foreground">{conversationsData.length}</p>
+                <p className="text-sm text-muted-foreground mt-1">Conversations</p>
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">This Month</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">{stats.thisMonth.connections}</p>
+              <div className="flex flex-col items-center text-center">
+                <div className="p-3 rounded-full bg-chart-2/10 mb-3">
+                  <Target className="w-6 h-6 text-chart-2" />
                 </div>
-                <div className="p-3 rounded-full bg-chart-4/10">
-                  <Calendar className="w-6 h-6 text-chart-4" />
+                <p className="text-3xl font-bold text-foreground">{successRate}%</p>
+                <p className="text-sm text-muted-foreground mt-1">Success Rate</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-3 rounded-full bg-chart-4/10 mb-3">
+                  <Clock className="w-6 h-6 text-chart-4" />
                 </div>
+                <p className="text-2xl font-bold text-foreground">{avgResponseTime}</p>
+                <p className="text-sm text-muted-foreground mt-1">Avg Response</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
+        {/* Engagement Score */}
+        <Card className="border-2 border-primary/20">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Award className="w-5 h-5 text-primary" />
+              Your Engagement Score
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex-1">
+                <div className="flex items-end gap-2 mb-2">
+                  <p className="text-4xl font-bold text-primary">
+                    {Math.min(100, totalConnections * 10 + conversationsData.length * 5)}
+                  </p>
+                  <p className="text-lg text-muted-foreground mb-1">/100</p>
+                </div>
+                <div className="w-full bg-muted rounded-full h-3">
+                  <div 
+                    className="bg-gradient-to-r from-primary to-chart-2 h-3 rounded-full transition-all"
+                    style={{ width: `${Math.min(100, totalConnections * 10 + conversationsData.length * 5)}%` }}
+                  />
+                </div>
+              </div>
+              <div className="ml-6 p-4 rounded-full bg-primary/10">
+                <Star className="w-8 h-8 text-primary" />
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {totalConnections < 5 
+                ? "Keep connecting to unlock your potential!" 
+                : totalConnections < 10
+                ? "Great progress! You're building a solid network."
+                : "Outstanding! You're a networking superstar! 🌟"
+              }
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Peak Activity Times */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Activity Overview</CardTitle>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Activity className="w-5 h-5 text-primary" />
+              Best Times to Network
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground mb-3">When you're most likely to connect:</p>
+            <div className="space-y-2">
+              {peakHours.map((time, idx) => (
+                <div key={idx} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
+                  <div className="p-2 rounded-full bg-chart-3/10">
+                    <Clock className="w-4 h-4 text-chart-3" />
+                  </div>
+                  <p className="font-medium text-foreground">{time}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Networking Goals */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-primary" />
+              Weekly Goal Progress
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-primary/10">
-                  <Users className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">New Connections</p>
-                  <p className="text-sm text-muted-foreground">This month</p>
-                </div>
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-medium text-foreground">New Connections</p>
+                <p className="text-sm text-muted-foreground">{todayConnections}/10</p>
               </div>
-              <p className="text-2xl font-bold text-foreground">+{stats.thisMonth.connections}</p>
+              <div className="w-full bg-muted rounded-full h-2">
+                <div 
+                  className="bg-primary h-2 rounded-full transition-all"
+                  style={{ width: `${Math.min(100, (todayConnections / 10) * 100)}%` }}
+                />
+              </div>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-chart-3/10">
-                  <MessageCircle className="w-5 h-5 text-chart-3" />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">Active Conversations</p>
-                  <p className="text-sm text-muted-foreground">This month</p>
-                </div>
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-medium text-foreground">Active Conversations</p>
+                <p className="text-sm text-muted-foreground">{activeChats}/5</p>
               </div>
-              <p className="text-2xl font-bold text-foreground">+{stats.thisMonth.messages}</p>
+              <div className="w-full bg-muted rounded-full h-2">
+                <div 
+                  className="bg-chart-2 h-2 rounded-full transition-all"
+                  style={{ width: `${Math.min(100, (activeChats / 5) * 100)}%` }}
+                />
+              </div>
             </div>
+          </CardContent>
+        </Card>
 
+        {/* Location Status */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-primary" />
+              Proximity Status
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-chart-2/10">
-                  <TrendingUp className="w-5 h-5 text-chart-2" />
-                </div>
-                <div>
-                  <p className="font-medium text-foreground">Engagement Rate</p>
-                  <p className="text-sm text-muted-foreground">Based on connections</p>
-                </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">Location Updates</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Every 30 seconds</p>
               </div>
-              <p className="text-2xl font-bold text-foreground">
-                {stats.totalConnections > 0 
-                  ? Math.round((stats.totalConversations / stats.totalConnections) * 100)
-                  : 0}%
+              <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                currentUser?.profile?.locationEnabled 
+                  ? 'bg-chart-3/10 text-chart-3' 
+                  : 'bg-destructive/10 text-destructive'
+              }`}>
+                {currentUser?.profile?.locationEnabled ? "Active" : "Inactive"}
+              </div>
+            </div>
+            
+            <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+              <div>
+                <p className="text-sm font-medium text-foreground">Detection Range</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Current setting</p>
+              </div>
+              <p className="text-sm font-bold text-primary">
+                {currentUser?.profile?.maxDistance >= 5280 
+                  ? `${Math.round(currentUser.profile.maxDistance / 5280)} mi`
+                  : `${currentUser?.profile?.maxDistance || 500} ft`
+                }
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Clock className="w-5 h-5 text-primary" />
-              Recent Connections
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {recentConnections.length > 0 ? (
-              recentConnections.map((connection, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
-                  onClick={() => console.log('View connection:', connection.name)}
-                  data-testid={`card-recent-${idx}`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
-                      {connection.name.split(' ').map(n => n[0]).join('')}
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground">{connection.name}</p>
-                      <p className="text-xs text-muted-foreground">{connection.time}</p>
-                    </div>
-                  </div>
+        {/* Action Items */}
+        {pendingRequests > 0 && (
+          <Card className="border-2 border-chart-2/20">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Pending Requests</p>
+                  <p className="text-2xl font-bold text-foreground mt-1">{pendingRequests}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Review your connections</p>
                 </div>
-              ))
-            ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">No recent connections</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Proximity Insights</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-primary" />
-                <p className="text-sm text-muted-foreground">
-                  Location updates every 30 seconds for accurate proximity matching
-                </p>
+                <div className="p-3 rounded-full bg-chart-2/10">
+                  <Users className="w-6 h-6 text-chart-2" />
+                </div>
               </div>
-              <div className="p-3 rounded-lg bg-muted/50">
-                <p className="text-sm font-medium text-foreground mb-1">Detection Range</p>
-                <p className="text-sm text-muted-foreground">50-500 feet radius</p>
-              </div>
-              <div className="p-3 rounded-lg bg-muted/50">
-                <p className="text-sm font-medium text-foreground mb-1">Status</p>
-                <p className="text-sm text-chart-3">
-                  {currentUser?.profile?.locationEnabled ? "Active" : "Inactive"}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
-}
-
-function formatTimeAgo(date: Date): string {
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
-
-  if (diffMins < 60) return `${diffMins} minutes ago`;
-  if (diffHours < 24) return `${diffHours} hours ago`;
-  return `${diffDays} days ago`;
 }

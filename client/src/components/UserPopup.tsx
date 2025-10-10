@@ -45,7 +45,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-x-4 top-1/2 -translate-y-1/2 max-w-md max-h-[85vh] mx-auto bg-gradient-to-br from-card/95 to-card/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-card-border z-50 overflow-y-auto"
+            className="fixed inset-x-4 top-[10vh] max-w-md max-h-[80vh] mx-auto bg-gradient-to-br from-card/95 to-card/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-card-border z-50 overflow-y-auto"
             data-testid="user-popup"
           >
             {/* Header Actions */}

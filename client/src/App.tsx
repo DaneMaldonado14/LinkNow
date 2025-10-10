@@ -19,6 +19,7 @@ import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
 import Analytics from "@/pages/Analytics";
 import ChooseYourPlan from "@/pages/ChooseYourPlan";
+import EditProfile from "@/components/EditProfile";
 import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
 
@@ -27,7 +28,8 @@ type ViewState =
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'settings' }
   | { type: 'analytics' }
-  | { type: 'choosePlan' };
+  | { type: 'choosePlan' }
+  | { type: 'editProfile' };
 
 function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -142,6 +144,16 @@ function Router() {
     );
   }
 
+  if (viewState.type === 'editProfile') {
+    return (
+      <PageTransition pageKey="editProfile">
+        <EditProfile 
+          onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+        />
+      </PageTransition>
+    );
+  }
+
   const activeTab = viewState.type === 'main' ? viewState.tab : 'discover';
 
   return (
@@ -167,6 +179,7 @@ function Router() {
             onSettings={() => setViewState({ type: 'settings' })}
             onAnalytics={() => setViewState({ type: 'analytics' })}
             onUpgrade={() => setViewState({ type: 'choosePlan' })}
+            onEditProfile={() => setViewState({ type: 'editProfile' })}
           />
         )}
       </PageTransition>
