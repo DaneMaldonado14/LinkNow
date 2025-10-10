@@ -4,12 +4,13 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { 
   ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
-  Palette, Globe, Crown, HelpCircle, FileText, Trash2
+  Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "@/hooks/useLocation";
+import { useTheme } from "@/hooks/useTheme";
 
 interface SettingsProps {
   onBack: () => void;
@@ -17,6 +18,7 @@ interface SettingsProps {
 
 export default function Settings({ onBack }: SettingsProps) {
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["/api/profile"],
@@ -96,6 +98,15 @@ export default function Settings({ onBack }: SettingsProps) {
             >
               Edit Profile
             </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => toast({ title: "Coming Soon", description: "Saved profiles feature launching soon" })}
+              data-testid="button-saved-profiles"
+            >
+              <Bookmark className="w-5 h-5 mr-2" />
+              Saved Profiles
+            </Button>
           </CardContent>
         </Card>
 
@@ -110,7 +121,7 @@ export default function Settings({ onBack }: SettingsProps) {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="location-enabled" className="text-foreground">Enable Location</Label>
-                <p className="text-sm text-muted-foreground">Allow app to access your location</p>
+                <p className="text-sm text-muted-foreground">Share and see others nearby</p>
               </div>
               <Switch
                 id="location-enabled"
@@ -120,11 +131,6 @@ export default function Settings({ onBack }: SettingsProps) {
                 }}
                 data-testid="switch-location"
               />
-            </div>
-            <div className="p-3 rounded-lg bg-muted/50">
-              <p className="text-sm text-muted-foreground">
-                Updates every 30 seconds • Range: 50-500ft
-              </p>
             </div>
           </CardContent>
         </Card>
@@ -191,24 +197,10 @@ export default function Settings({ onBack }: SettingsProps) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Shield className="w-5 h-5 text-primary" />
-              Privacy & Safety
+              Privacy & Security
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label htmlFor="invisible-mode" className="text-foreground">Invisible Mode</Label>
-                <p className="text-sm text-muted-foreground">Hide your online status</p>
-              </div>
-              <Switch
-                id="invisible-mode"
-                checked={profileData?.invisibleMode ?? false}
-                onCheckedChange={(checked) => {
-                  updateProfileMutation.mutate({ invisibleMode: checked });
-                }}
-                data-testid="switch-invisible"
-              />
-            </div>
             <Button
               variant="secondary"
               className="w-full justify-start"
@@ -217,14 +209,27 @@ export default function Settings({ onBack }: SettingsProps) {
             >
               Blocked Users
             </Button>
-            <Button
-              variant="secondary"
-              className="w-full justify-start"
-              onClick={() => toast({ title: "Coming Soon", description: "Privacy settings coming soon" })}
-              data-testid="button-privacy"
-            >
-              Privacy Settings
-            </Button>
+            <div className="space-y-2">
+              <Label className="text-foreground">Allow Messages From</Label>
+              <div className="flex gap-2">
+                <Button
+                  variant={profileData?.allowMessagesFrom === 'friends' ? 'default' : 'outline'}
+                  className="flex-1"
+                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'friends' })}
+                  data-testid="button-messages-friends"
+                >
+                  Friends Only
+                </Button>
+                <Button
+                  variant={profileData?.allowMessagesFrom === 'anyone' ? 'default' : 'outline'}
+                  className="flex-1"
+                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'anyone' })}
+                  data-testid="button-messages-anyone"
+                >
+                  Anyone
+                </Button>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
@@ -236,14 +241,25 @@ export default function Settings({ onBack }: SettingsProps) {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="text-foreground">Theme</Label>
-                <p className="text-sm text-muted-foreground">Dark mode (exclusive)</p>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-muted/50 rounded-lg">
-                <div className="w-2 h-2 bg-primary rounded-full" />
-                <span className="text-sm text-foreground">Dark</span>
+            <div className="space-y-2">
+              <Label className="text-foreground">Theme</Label>
+              <div className="flex gap-2">
+                <Button
+                  variant={theme === 'light' ? 'default' : 'outline'}
+                  className="flex-1"
+                  onClick={() => setTheme('light')}
+                  data-testid="button-theme-light"
+                >
+                  Light
+                </Button>
+                <Button
+                  variant={theme === 'dark' ? 'default' : 'outline'}
+                  className="flex-1"
+                  onClick={() => setTheme('dark')}
+                  data-testid="button-theme-dark"
+                >
+                  Dark
+                </Button>
               </div>
             </div>
           </CardContent>
