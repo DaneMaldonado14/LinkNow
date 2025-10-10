@@ -155,6 +155,7 @@ export class DatabaseStorage implements IStorage {
     // Earth's radius in feet
     const earthRadiusFeet = 20902230;
     
+    // Get only the most recent location for each user within last 2 minutes
     const nearbyLocations = await db
       .select({
         userId: locations.userId,
@@ -165,11 +166,22 @@ export class DatabaseStorage implements IStorage {
       .from(locations)
       .where(
         sql`${locations.timestamp} >= NOW() - INTERVAL '2 minutes'`
-      );
+      )
+      .orderBy(desc(locations.timestamp));
+
+    // Deduplicate by userId - keep only most recent location per user
+    const seenUsers = new Set<string>();
+    const uniqueLocations = nearbyLocations.filter(loc => {
+      if (seenUsers.has(loc.userId)) {
+        return false;
+      }
+      seenUsers.add(loc.userId);
+      return true;
+    });
 
     const usersWithDistance: Array<UserWithProfile & { distance: number }> = [];
 
-    for (const loc of nearbyLocations) {
+    for (const loc of uniqueLocations) {
       // Calculate distance using Haversine formula
       const dLat = ((loc.latitude - latitude) * Math.PI) / 180;
       const dLon = ((loc.longitude - longitude) * Math.PI) / 180;
