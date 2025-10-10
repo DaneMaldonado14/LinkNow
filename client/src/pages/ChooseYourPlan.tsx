@@ -13,6 +13,7 @@ const PLANS = [
     name: "Basic",
     price: "$0",
     period: "/month",
+    billingType: "monthly" as const,
     description: "Perfect for getting started",
     features: [
       "500ft proximity range",
@@ -26,18 +27,18 @@ const PLANS = [
   },
   {
     name: "Premium",
-    price: "$9.99",
-    period: "/month",
+    price: "$3.99",
+    period: "/week",
+    billingType: "weekly" as const,
     description: "Most popular choice",
     features: [
-      "1000ft proximity range",
-      "Unlimited discovery",
-      "Advanced analytics",
-      "Profile boost",
-      "Premium badge",
-      "Ad-free experience",
-      "Rich media sharing",
-      "Unlimited connections"
+      "Unlimited Discovery",
+      "Advanced Analytics",
+      "Profile Boost",
+      "Premium Badge",
+      "Ad-Free Experience",
+      "Rich Media Sharing",
+      "Enhanced Insights"
     ],
     popular: true,
     cta: "Upgrade to Premium",
@@ -45,17 +46,18 @@ const PLANS = [
   },
   {
     name: "Pro",
-    price: "$19.99",
+    price: "$14.99",
     period: "/month",
-    description: "For power networkers",
+    billingType: "monthly" as const,
+    description: "Same features, billed monthly",
     features: [
-      "Everything in Premium",
-      "Extended 2000ft range",
-      "Priority support",
-      "Advanced insights",
-      "Custom profile themes",
-      "Early feature access",
-      "Verified badge"
+      "Unlimited Discovery",
+      "Advanced Analytics",
+      "Profile Boost",
+      "Premium Badge",
+      "Ad-Free Experience",
+      "Rich Media Sharing",
+      "Enhanced Insights"
     ],
     popular: false,
     cta: "Upgrade to Pro",
@@ -101,26 +103,6 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Billing Toggle */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <Button
-            variant={billingCycle === "monthly" ? "default" : "outline"}
-            onClick={() => setBillingCycle("monthly")}
-            data-testid="button-monthly"
-          >
-            Monthly
-          </Button>
-          <Button
-            variant={billingCycle === "yearly" ? "default" : "outline"}
-            onClick={() => setBillingCycle("yearly")}
-            data-testid="button-yearly"
-          >
-            Yearly
-            <span className="ml-2 text-xs bg-green-500 text-white px-2 py-0.5 rounded-full">
-              Save 20%
-            </span>
-          </Button>
-        </div>
 
         {/* Plans Grid */}
         <div className="grid md:grid-cols-3 gap-6">
@@ -150,12 +132,10 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
                 </p>
                 <div className="flex items-end justify-center gap-1">
                   <span className="text-4xl font-bold text-foreground">
-                    {billingCycle === "yearly" && plan.price !== "$0"
-                      ? `$${(parseFloat(plan.price.replace("$", "")) * 12 * 0.8).toFixed(2)}`
-                      : plan.price}
+                    {plan.price}
                   </span>
                   <span className="text-muted-foreground mb-1">
-                    {billingCycle === "yearly" ? "/year" : plan.period}
+                    {plan.period}
                   </span>
                 </div>
               </div>

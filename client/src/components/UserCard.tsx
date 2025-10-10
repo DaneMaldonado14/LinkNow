@@ -1,4 +1,4 @@
-import { MapPin, Heart } from "lucide-react";
+import { MapPin, Bookmark } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
@@ -26,12 +26,12 @@ export default function UserCard({
   isOnline = false,
   onClick 
 }: UserCardProps) {
-  const [isLiked, setIsLiked] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
 
-  const handleLike = (e: React.MouseEvent) => {
+  const handleSave = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsLiked(!isLiked);
-    console.log(`${isLiked ? 'Unliked' : 'Liked'} ${name}`);
+    setIsSaved(!isSaved);
+    console.log(`${isSaved ? 'Unsaved' : 'Saved'} ${name}`);
   };
 
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -59,15 +59,15 @@ export default function UserCard({
         
         <div className="absolute top-3 right-3">
           <button
-            onClick={handleLike}
-            data-testid={`button-like-${id}`}
+            onClick={handleSave}
+            data-testid={`button-save-${id}`}
             className={`p-2 rounded-full backdrop-blur-sm transition-all ${
-              isLiked 
+              isSaved 
                 ? 'bg-primary text-primary-foreground' 
                 : 'bg-background/20 text-white hover:bg-background/40'
             }`}
           >
-            <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
+            <Bookmark className={`w-5 h-5 ${isSaved ? 'fill-current' : ''}`} />
           </button>
         </div>
 

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import ConnectionCard from "@/components/ConnectionCard";
 import SearchBar from "@/components/SearchBar";
+import UserPopup from "@/components/UserPopup";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { ConnectionWithUser } from "@shared/schema";
+import type { ConnectionWithUser, UserWithProfile } from "@shared/schema";
 
 interface ConnectionsProps {
   onUserClick?: (userId: string) => void;
@@ -14,6 +15,7 @@ interface ConnectionsProps {
 
 export default function Connections({ onUserClick, onMessageClick }: ConnectionsProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const { toast } = useToast();
 
   const { data: acceptedConnections = [], isLoading: isLoadingAccepted } = useQuery<ConnectionWithUser[]>({
@@ -120,40 +122,76 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
             </div>
 
             <TabsContent value="all" className="mt-0 p-4 space-y-3">
-              {filterConnections(mappedAccepted).map(connection => (
-                <ConnectionCard
-                  key={connection.id}
-                  {...connection}
-                  onClick={() => onUserClick?.(connection.id)}
-                  onMessage={() => onMessageClick?.(connection.id, connection.name)}
-                />
-              ))}
+              {filterConnections(mappedAccepted).map((connection) => {
+                const fullConnection = acceptedConnections.find(c => c.user.id === connection.id);
+                return (
+                  <ConnectionCard
+                    key={connection.id}
+                    {...connection}
+                    onClick={() => fullConnection && setSelectedUser(fullConnection.user)}
+                    onMessage={() => onMessageClick?.(connection.id, connection.name)}
+                  />
+                );
+              })}
             </TabsContent>
 
             <TabsContent value="pending" className="mt-0 p-4 space-y-3">
-              {filterConnections(mappedPendingReceived).map(connection => (
-                <ConnectionCard
-                  key={connection.id}
-                  {...connection}
-                  onClick={() => onUserClick?.(connection.id)}
-                  onAccept={() => handleAccept(connection.connectionId)}
-                  onDecline={() => handleDecline(connection.connectionId)}
-                />
-              ))}
+              {filterConnections(mappedPendingReceived).map((connection) => {
+                const fullConnection = pendingReceived.find(c => c.user.id === connection.id);
+                return (
+                  <ConnectionCard
+                    key={connection.id}
+                    {...connection}
+                    onClick={() => fullConnection && setSelectedUser(fullConnection.user)}
+                    onAccept={() => handleAccept(connection.connectionId)}
+                    onDecline={() => handleDecline(connection.connectionId)}
+                  />
+                );
+              })}
             </TabsContent>
 
             <TabsContent value="sent" className="mt-0 p-4 space-y-3">
-              {filterConnections(mappedPendingSent).map(connection => (
-                <ConnectionCard
-                  key={connection.id}
-                  {...connection}
-                  onClick={() => onUserClick?.(connection.id)}
-                />
-              ))}
+              {filterConnections(mappedPendingSent).map((connection) => {
+                const fullConnection = pendingSent.find(c => c.user.id === connection.id);
+                return (
+                  <ConnectionCard
+                    key={connection.id}
+                    {...connection}
+                    onClick={() => fullConnection && setSelectedUser(fullConnection.user)}
+                  />
+                );
+              })}
             </TabsContent>
           </Tabs>
         )}
       </div>
+
+      {/* User Popup Modal */}
+      {selectedUser && (
+        <UserPopup
+          isOpen={!!selectedUser}
+          onClose={() => setSelectedUser(null)}
+          user={{
+            id: selectedUser.id,
+            name: selectedUser.profile?.name || '',
+            age: selectedUser.profile?.age || 0,
+            bio: selectedUser.profile?.bio || '',
+            interests: selectedUser.profile?.interests || [],
+            photo: selectedUser.profile?.photo || '',
+            distance: selectedUser.distance,
+            mutualConnections: selectedUser.mutualConnections,
+          }}
+          onMessage={() => {
+            if (selectedUser.profile) {
+              onMessageClick?.(selectedUser.id, selectedUser.profile.name);
+            }
+            setSelectedUser(null);
+          }}
+          onAddFriend={() => {
+            setSelectedUser(null);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -16,16 +16,15 @@ import Messages from "@/pages/Messages";
 import ChatRoom from "@/pages/ChatRoom";
 import Connections from "@/pages/Connections";
 import Profile from "@/pages/Profile";
-import UserProfile from "@/pages/UserProfile";
 import Settings from "@/pages/Settings";
 import Analytics from "@/pages/Analytics";
 import ChooseYourPlan from "@/pages/ChooseYourPlan";
 import BottomNav from "@/components/BottomNav";
+import PageTransition from "@/components/PageTransition";
 
 type ViewState = 
   | { type: 'main'; tab: 'discover' | 'messages' | 'connections' | 'profile' }
   | { type: 'chat'; userId: string; userName: string }
-  | { type: 'userProfile'; userId: string }
   | { type: 'settings' }
   | { type: 'analytics' }
   | { type: 'choosePlan' };
@@ -102,53 +101,44 @@ function Router() {
   // Handle different view states
   if (viewState.type === 'chat') {
     return (
-      <ChatRoom 
-        userId={viewState.userId}
-        userName={viewState.userName}
-        onBack={() => setViewState({ type: 'main', tab: 'messages' })} 
-      />
-    );
-  }
-
-  if (viewState.type === 'userProfile') {
-    return (
-      <UserProfile
-        userId={viewState.userId}
-        onBack={() => setViewState({ type: 'main', tab: 'discover' })}
-        onMessage={() => {
-          // We'll get the user name from the UserProfile component
-          setViewState({ 
-            type: 'chat', 
-            userId: viewState.userId,
-            userName: 'User' // Placeholder, will be updated by the profile data
-          });
-        }}
-      />
+      <PageTransition pageKey={`chat-${viewState.userId}`}>
+        <ChatRoom 
+          userId={viewState.userId}
+          userName={viewState.userName}
+          onBack={() => setViewState({ type: 'main', tab: 'messages' })} 
+        />
+      </PageTransition>
     );
   }
 
   if (viewState.type === 'settings') {
     return (
-      <Settings 
-        onBack={() => setViewState({ type: 'main', tab: 'profile' })}
-        onUpgrade={() => setViewState({ type: 'choosePlan' })}
-      />
+      <PageTransition pageKey="settings">
+        <Settings 
+          onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+          onUpgrade={() => setViewState({ type: 'choosePlan' })}
+        />
+      </PageTransition>
     );
   }
 
   if (viewState.type === 'analytics') {
     return (
-      <Analytics 
-        onBack={() => setViewState({ type: 'main', tab: 'profile' })}
-      />
+      <PageTransition pageKey="analytics">
+        <Analytics 
+          onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+        />
+      </PageTransition>
     );
   }
 
   if (viewState.type === 'choosePlan') {
     return (
-      <ChooseYourPlan 
-        onBack={() => setViewState({ type: 'settings' })}
-      />
+      <PageTransition pageKey="choosePlan">
+        <ChooseYourPlan 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
     );
   }
 
@@ -156,29 +146,28 @@ function Router() {
 
   return (
     <div className="relative">
-      {activeTab === 'discover' && (
-        <Discover 
-          onUserClick={(userId) => setViewState({ type: 'userProfile', userId })}
-        />
-      )}
-      {activeTab === 'messages' && (
-        <Messages 
-          onChatClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
-        />
-      )}
-      {activeTab === 'connections' && (
-        <Connections 
-          onUserClick={(userId) => setViewState({ type: 'userProfile', userId })}
-          onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
-        />
-      )}
-      {activeTab === 'profile' && (
-        <Profile 
-          onSettings={() => setViewState({ type: 'settings' })}
-          onAnalytics={() => setViewState({ type: 'analytics' })}
-          onUpgrade={() => setViewState({ type: 'choosePlan' })}
-        />
-      )}
+      <PageTransition pageKey={activeTab}>
+        {activeTab === 'discover' && (
+          <Discover />
+        )}
+        {activeTab === 'messages' && (
+          <Messages 
+            onChatClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
+          />
+        )}
+        {activeTab === 'connections' && (
+          <Connections 
+            onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
+          />
+        )}
+        {activeTab === 'profile' && (
+          <Profile 
+            onSettings={() => setViewState({ type: 'settings' })}
+            onAnalytics={() => setViewState({ type: 'analytics' })}
+            onUpgrade={() => setViewState({ type: 'choosePlan' })}
+          />
+        )}
+      </PageTransition>
       
       <BottomNav
         activeTab={activeTab}

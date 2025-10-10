@@ -1,5 +1,5 @@
 import OnboardingScreen from "@/components/OnboardingScreen";
-import { Compass } from "lucide-react";
+import { Zap } from "lucide-react";
 
 interface WelcomeProps {
   onComplete: () => void;
@@ -8,9 +8,9 @@ interface WelcomeProps {
 export default function Welcome({ onComplete }: WelcomeProps) {
   return (
     <OnboardingScreen
-      icon={<Compass className="w-16 h-16" />}
+      icon={<Zap className="w-16 h-16" />}
       title="LinkNow"
-      description="Connect with people nearby in real-time. Perfect for conferences, events, and spontaneous networking."
+      description="Connect with people around you in real time. Network, chat, and make connections that matter."
       buttonText="Get Started"
       onNext={onComplete}
       step={1}

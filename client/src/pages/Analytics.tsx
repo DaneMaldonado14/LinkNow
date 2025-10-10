@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, MessageCircle, TrendingUp, Calendar } from "lucide-react";
+import { ArrowLeft, Users, MapPin, MessageCircle, TrendingUp, Calendar, Clock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import type { ConnectionWithUser } from "@shared/schema";
 
 interface AnalyticsProps {
   onBack: () => void;
@@ -12,7 +13,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
   const { user } = useAuth();
   const currentUser = user as any;
 
-  const { data: connections } = useQuery({
+  const { data: connections } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],
   });
 
@@ -20,8 +21,18 @@ export default function Analytics({ onBack }: AnalyticsProps) {
     queryKey: ["/api/conversations"],
   });
 
-  const connectionsData = (connections as any[]) || [];
+  const connectionsData = connections || [];
   const conversationsData = (conversations as any[]) || [];
+
+  // Get recent connections (last 3)
+  const recentConnections = connectionsData
+    .slice()
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 3)
+    .map(conn => ({
+      name: conn.user.profile?.name || '',
+      time: formatTimeAgo(new Date(conn.createdAt))
+    }));
 
   const stats = {
     totalConnections: connectionsData.length,
@@ -170,6 +181,39 @@ export default function Analytics({ onBack }: AnalyticsProps) {
 
         <Card>
           <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Clock className="w-5 h-5 text-primary" />
+              Recent Connections
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {recentConnections.length > 0 ? (
+              recentConnections.map((connection, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
+                  onClick={() => console.log('View connection:', connection.name)}
+                  data-testid={`card-recent-${idx}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                      {connection.name.split(' ').map(n => n[0]).join('')}
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground">{connection.name}</p>
+                      <p className="text-xs text-muted-foreground">{connection.time}</p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">No recent connections</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle className="text-lg">Proximity Insights</CardTitle>
           </CardHeader>
           <CardContent>
@@ -196,4 +240,16 @@ export default function Analytics({ onBack }: AnalyticsProps) {
       </div>
     </div>
   );
+}
+
+function formatTimeAgo(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 60) return `${diffMins} minutes ago`;
+  if (diffHours < 24) return `${diffHours} hours ago`;
+  return `${diffDays} days ago`;
 }

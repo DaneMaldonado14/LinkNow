@@ -6,7 +6,7 @@ import ProximityMap from "@/components/ProximityMap";
 import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import { Button } from "@/components/ui/button";
-import { Map, Grid3x3 } from "lucide-react";
+import { Map, Grid3x3, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { UserWithProfile } from "@shared/schema";
@@ -130,6 +130,15 @@ export default function Discover({ onUserClick }: DiscoverProps) {
             <div className="flex gap-2">
               <Button
                 size="icon"
+                variant="ghost"
+                onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/nearby?maxDistance=500"] })}
+                data-testid="button-refresh-users"
+                className="text-white/80 hover:text-white"
+              >
+                <RefreshCw className="w-5 h-5" />
+              </Button>
+              <Button
+                size="icon"
                 variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                 onClick={() => setViewMode('grid')}
                 data-testid="button-view-grid"
@@ -186,7 +195,12 @@ export default function Discover({ onUserClick }: DiscoverProps) {
               <UserCard
                 key={user.id}
                 {...user}
-                onClick={() => onUserClick?.(user.id)}
+                onClick={() => {
+                  const fullUser = nearbyUsers.find(u => u.id === user.id);
+                  if (fullUser) {
+                    setSelectedUser(fullUser);
+                  }
+                }}
               />
             ))}
           </div>
