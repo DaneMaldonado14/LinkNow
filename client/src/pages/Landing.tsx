@@ -35,9 +35,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MapPin className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-foreground">Real-time Location</h3>
+            <h3 className="text-lg font-semibold mb-2 text-foreground">Privacy First</h3>
             <p className="text-sm text-muted-foreground">
-              Discover people nearby with automatic location updates every 30 seconds
+              Your exact location is never shared
             </p>
           </div>
 
@@ -45,9 +45,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Users className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-foreground">Smart Connections</h3>
+            <h3 className="text-lg font-semibold mb-2 text-foreground">Smart Matching</h3>
             <p className="text-sm text-muted-foreground">
-              Send and accept connection requests. Build your professional network
+              Connect based on your interests, networking goals, and preferences
             </p>
           </div>
 
@@ -55,9 +55,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MessageCircle className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-foreground">Instant Messaging</h3>
+            <h3 className="text-lg font-semibold mb-2 text-foreground">Real-time</h3>
             <p className="text-sm text-muted-foreground">
-              Chat in real-time with your connections using WebSocket technology
+              See who's around you right now and send connection requests
             </p>
           </div>
         </div>

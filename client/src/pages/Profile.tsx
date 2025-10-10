@@ -57,6 +57,16 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
       />
 
       <div className="p-4 space-y-4">
+        {onAnalytics && (
+          <Button
+            className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold"
+            onClick={onAnalytics}
+            data-testid="button-view-analytics"
+          >
+            View Analytics
+          </Button>
+        )}
+
         {(profile.occupation || profile.education || profile.company || profile.location) && (
           <Card className="p-4 bg-card border-card-border">
             <h2 className="text-lg font-semibold text-foreground mb-3">Professional Info</h2>
@@ -129,16 +139,6 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
             </div>
           </div>
         </Card>
-
-        {onAnalytics && (
-          <Button
-            className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold"
-            onClick={onAnalytics}
-            data-testid="button-view-analytics"
-          >
-            View Analytics
-          </Button>
-        )}
       </div>
     </div>
   );

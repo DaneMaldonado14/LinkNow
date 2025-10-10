@@ -62,6 +62,11 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   
   const { toast } = useToast();
 
+  // Clear premium offer flag when creating profile to ensure it shows after profile creation
+  useEffect(() => {
+    localStorage.removeItem('premiumOfferShown');
+  }, []);
+
   // Username validation with debouncing
   useEffect(() => {
     if (!username) {
