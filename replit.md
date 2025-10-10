@@ -112,21 +112,31 @@ Preferred communication style: Simple, everyday language.
 - ✅ Implemented modern UserPopup modal for map interactions with animations
 - ✅ Created comprehensive Settings page with Premium, Help & Support, Legal sections
 - ✅ Added working filter functionality (distance, age range, interests)
+- ✅ Smart distance slider: feet (50-500) → miles (3-100) in CreateProfile & FilterDialog
+- ✅ Rounded proximity display buckets: under 50ft, 100ft, 250ft, 500ft, 1mi, 3mi, 10mi, etc.
+- ✅ Message button in UserPopup now properly navigates to chat
+- ✅ UserPopup centered with max-h-85vh to prevent off-screen rendering
+- ✅ Age display: under username in profile, removed from discovery cards, kept in popup
+- ✅ View Analytics button with gradient color (primary → chart-2)
+- ✅ Friend Requests & Recently Clicked sections added below proximity map
 
 **Completed Features:**
-- GPS-based proximity detection with configurable range (50-1000ft)
+- GPS-based proximity detection with configurable range (50ft-100mi)
+- Smart distance slider transitioning from feet to miles
+- Rounded distance display (no exact distances shown)
 - Real-time WebSocket chat messaging
-- Connection management system
+- Connection management system with Friend Requests UI
 - Interactive proximity map with user popups
 - Advanced filtering system (distance, age, interests)
 - Comprehensive settings with privacy controls
 - Premium features placeholder (free during beta)
 - Consent and terms acceptance flow
 - Dark mode exclusive design with gradient accents
+- Analytics dashboard with Activity Stats
 
 **In Progress:**
 - Profile editing with image upload from camera roll
-- UI modernization with enhanced animations
+- Enhanced animations and page transitions
 - Language localization support
 
 **Planned Features:**
