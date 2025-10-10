@@ -148,7 +148,9 @@ function Router() {
     <div className="relative">
       <PageTransition pageKey={activeTab}>
         {activeTab === 'discover' && (
-          <Discover />
+          <Discover 
+            onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
+          />
         )}
         {activeTab === 'messages' && (
           <Messages 

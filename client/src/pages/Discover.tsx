@@ -6,16 +6,17 @@ import ProximityMap from "@/components/ProximityMap";
 import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import { Button } from "@/components/ui/button";
-import { Map, Grid3x3, RefreshCw } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock } from "lucide-react";
+import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { UserWithProfile } from "@shared/schema";
 
 interface DiscoverProps {
-  onUserClick?: (userId: string) => void;
+  onMessageClick?: (userId: string, userName: string) => void;
 }
 
-export default function Discover({ onUserClick }: DiscoverProps) {
+export default function Discover({ onMessageClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
@@ -28,17 +29,23 @@ export default function Discover({ onUserClick }: DiscoverProps) {
   const { toast } = useToast();
 
   const { data: nearbyUsers = [], isLoading, error } = useQuery<UserWithProfile[]>({
-    queryKey: ["/api/nearby?maxDistance=500"],
+    queryKey: [`/api/nearby?maxDistance=${filters.maxDistance}`],
   });
+
+  const { data: connections } = useQuery({
+    queryKey: ["/api/connections"],
+  });
+
+  const connectionsData = (connections as any[]) || [];
 
   // Auto-refresh every 45 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      queryClient.invalidateQueries({ queryKey: ["/api/nearby?maxDistance=500"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/nearby?maxDistance=${filters.maxDistance}`] });
     }, 45000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [filters.maxDistance]);
 
   const addConnectionMutation = useMutation({
     mutationFn: async (receiverId: string) => {
@@ -134,7 +141,7 @@ export default function Discover({ onUserClick }: DiscoverProps) {
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/nearby?maxDistance=500"] })}
+                onClick={() => queryClient.invalidateQueries({ queryKey: [`/api/nearby?maxDistance=${filters.maxDistance}`] })}
                 data-testid="button-refresh-users"
                 className="text-white/80 hover:text-white"
               >
@@ -208,13 +215,81 @@ export default function Discover({ onUserClick }: DiscoverProps) {
             ))}
           </div>
         ) : (
-          <div className="h-full p-4">
-            <ProximityMap
-              currentLocation={{ latitude: 0, longitude: 0 }}
-              nearbyUsers={mappedUsers}
-              onUserClick={handleMapUserClick}
-              onRecenter={() => console.log('Recenter map')}
-            />
+          <div className="h-full p-4 space-y-4 overflow-y-auto">
+            <div className="h-96">
+              <ProximityMap
+                currentLocation={{ latitude: 0, longitude: 0 }}
+                nearbyUsers={mappedUsers}
+                onUserClick={handleMapUserClick}
+                onRecenter={() => console.log('Recenter map')}
+              />
+            </div>
+
+            {/* Friend Requests Section */}
+            <div className="bg-card rounded-xl p-4 border border-card-border">
+              <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                <UserPlus className="w-5 h-5 text-primary" />
+                Friend Requests
+              </h3>
+              <div className="space-y-2">
+                {connectionsData.filter((c: any) => c.status === 'pending').length > 0 ? (
+                  connectionsData
+                    .filter((c: any) => c.status === 'pending')
+                    .slice(0, 3)
+                    .map((connection: any, idx: number) => {
+                      const userName = connection.requester?.profile?.name || connection.receiver?.profile?.name || 'Unknown';
+                      return (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
+                          data-testid={`friend-request-${idx}`}
+                        >
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                            {userName.charAt(0)}
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-medium text-foreground text-sm">
+                              {userName}
+                            </p>
+                            <p className="text-xs text-muted-foreground">Wants to connect</p>
+                          </div>
+                        </div>
+                      );
+                    })
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-2">No pending requests</p>
+                )}
+              </div>
+            </div>
+
+            {/* Recently Clicked Section */}
+            <div className="bg-card rounded-xl p-4 border border-card-border">
+              <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-primary" />
+                Recently Clicked
+              </h3>
+              <div className="space-y-2">
+                {mappedUsers.slice(0, 3).map((user, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
+                    onClick={() => {
+                      const fullUser = nearbyUsers.find(u => u.id === user.id);
+                      if (fullUser) setSelectedUser(fullUser);
+                    }}
+                    data-testid={`recently-clicked-${idx}`}
+                  >
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                      {user.name.split(' ').map(n => n[0]).join('')}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium text-foreground text-sm">{user.name}</p>
+                      <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)} away</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -235,8 +310,10 @@ export default function Discover({ onUserClick }: DiscoverProps) {
             mutualConnections: selectedUser.mutualConnections,
           }}
           onMessage={() => {
-            setSelectedUser(null);
-            // TODO: Navigate to chat with this user
+            if (onMessageClick && selectedUser) {
+              onMessageClick(selectedUser.id, selectedUser.profile?.name || 'User');
+              setSelectedUser(null);
+            }
           }}
           onAddFriend={() => {
             addConnectionMutation.mutate(selectedUser.id);

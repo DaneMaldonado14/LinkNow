@@ -2,6 +2,7 @@ import { MapPin, Bookmark } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
+import { formatProximityDistance } from "@/lib/distanceUtils";
 
 interface UserCardProps {
   id: string;
@@ -74,7 +75,7 @@ export default function UserCard({
         <div className="absolute top-3 left-3">
           <Badge variant="secondary" className="bg-primary/90 text-primary-foreground border-0 backdrop-blur-sm">
             <MapPin className="w-3 h-3 mr-1" />
-            {distance}ft
+            {formatProximityDistance(distance)}
           </Badge>
         </div>
 
@@ -88,7 +89,7 @@ export default function UserCard({
 
         <div className="absolute bottom-0 left-0 right-0 p-4">
           <h3 className="text-xl font-bold text-white mb-1">
-            {name}, {age}
+            {name}
           </h3>
           {bio && (
             <p className="text-sm text-white/90 line-clamp-2 mb-2">{bio}</p>

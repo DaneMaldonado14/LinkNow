@@ -91,8 +91,9 @@ export default function ProfileHeader({
         <div className="space-y-3">
           <div>
             <h1 className="text-2xl font-bold text-foreground">
-              {name}, {age}
+              {name}
             </h1>
+            <p className="text-sm text-muted-foreground mt-1">{age} years old</p>
             {location && (
               <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                 <MapPin className="w-4 h-4" />

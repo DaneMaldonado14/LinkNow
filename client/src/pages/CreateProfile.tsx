@@ -10,6 +10,13 @@ import { Slider } from "@/components/ui/slider";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { 
+  MIN_DISTANCE_STEP, 
+  MAX_DISTANCE_STEP, 
+  stepToDistance, 
+  distanceToStep, 
+  getDistanceLabel 
+} from "@/lib/distanceUtils";
 
 interface CreateProfileProps {
   onComplete: () => void;
@@ -29,6 +36,12 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [minAge, setMinAge] = useState(18);
   const [maxAge, setMaxAge] = useState(99);
   const [maxDistance, setMaxDistance] = useState(500);
+  const [distanceStep, setDistanceStep] = useState(distanceToStep(500));
+
+  const handleDistanceChange = (step: number) => {
+    setDistanceStep(step);
+    setMaxDistance(stepToDistance(step));
+  };
   
   const { toast } = useToast();
 
@@ -271,20 +284,21 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
               <div className="space-y-3">
                 <Label className="text-foreground">Maximum Distance</Label>
                 <div className="flex items-center gap-4">
-                  <span className="text-sm text-muted-foreground w-16">{maxDistance}ft</span>
+                  <span className="text-sm text-muted-foreground w-20">{getDistanceLabel(distanceStep)}</span>
                   <Slider
-                    value={[maxDistance]}
-                    onValueChange={([value]) => setMaxDistance(value)}
-                    min={50}
-                    max={5000}
-                    step={50}
+                    value={[distanceStep]}
+                    onValueChange={([value]) => handleDistanceChange(value)}
+                    min={MIN_DISTANCE_STEP}
+                    max={MAX_DISTANCE_STEP}
+                    step={1}
                     className="flex-1"
                     data-testid="slider-distance"
                   />
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Show people within {maxDistance} feet of you
-                </p>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>50 ft</span>
+                  <span>100 mi</span>
+                </div>
               </div>
             </div>
 

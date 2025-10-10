@@ -57,8 +57,7 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
       <div className="p-4 space-y-4">
         {onAnalytics && (
           <Button
-            className="w-full"
-            variant="secondary"
+            className="w-full bg-gradient-to-r from-primary to-chart-2 text-white font-semibold"
             onClick={onAnalytics}
             data-testid="button-view-analytics"
           >

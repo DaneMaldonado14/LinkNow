@@ -5,6 +5,13 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { X, SlidersHorizontal } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { 
+  MIN_DISTANCE_STEP, 
+  MAX_DISTANCE_STEP, 
+  stepToDistance, 
+  distanceToStep, 
+  getDistanceLabel 
+} from "@/lib/distanceUtils";
 
 interface FilterDialogProps {
   isOpen: boolean;
@@ -26,6 +33,7 @@ const COMMON_INTERESTS = [
 
 export default function FilterDialog({ isOpen, onClose, onApply, currentFilters }: FilterDialogProps) {
   const [filters, setFilters] = useState<FilterOptions>(currentFilters);
+  const [distanceStep, setDistanceStep] = useState(distanceToStep(currentFilters.maxDistance));
 
   const handleApply = () => {
     onApply(filters);
@@ -39,6 +47,12 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
       interests: [],
     };
     setFilters(defaultFilters);
+    setDistanceStep(distanceToStep(500));
+  };
+
+  const handleDistanceChange = (step: number) => {
+    setDistanceStep(step);
+    setFilters(prev => ({ ...prev, maxDistance: stepToDistance(step) }));
   };
 
   const toggleInterest = (interest: string) => {
@@ -97,20 +111,20 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Label className="text-base font-semibold text-foreground">Maximum Distance</Label>
-                  <span className="text-sm font-medium text-primary">{filters.maxDistance} ft</span>
+                  <span className="text-sm font-medium text-primary">{getDistanceLabel(distanceStep)}</span>
                 </div>
                 <Slider
-                  value={[filters.maxDistance]}
-                  onValueChange={([value]) => setFilters(prev => ({ ...prev, maxDistance: value }))}
-                  min={50}
-                  max={1000}
-                  step={50}
+                  value={[distanceStep]}
+                  onValueChange={([value]) => handleDistanceChange(value)}
+                  min={MIN_DISTANCE_STEP}
+                  max={MAX_DISTANCE_STEP}
+                  step={1}
                   data-testid="slider-distance"
                   className="w-full"
                 />
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>50 ft</span>
-                  <span>1000 ft</span>
+                  <span>100 mi</span>
                 </div>
               </div>
 
