@@ -2,7 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, User, Bell, MapPin, Shield, LogOut } from "lucide-react";
+import { 
+  ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
+  Palette, Globe, Crown, HelpCircle, FileText, Trash2
+} from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -192,6 +195,20 @@ export default function Settings({ onBack }: SettingsProps) {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="invisible-mode" className="text-foreground">Invisible Mode</Label>
+                <p className="text-sm text-muted-foreground">Hide your online status</p>
+              </div>
+              <Switch
+                id="invisible-mode"
+                checked={profileData?.invisibleMode ?? false}
+                onCheckedChange={(checked) => {
+                  updateProfileMutation.mutate({ invisibleMode: checked });
+                }}
+                data-testid="switch-invisible"
+              />
+            </div>
             <Button
               variant="secondary"
               className="w-full justify-start"
@@ -212,10 +229,178 @@ export default function Settings({ onBack }: SettingsProps) {
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Palette className="w-5 h-5 text-primary" />
+              Appearance
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label className="text-foreground">Theme</Label>
+                <p className="text-sm text-muted-foreground">Dark mode (exclusive)</p>
+              </div>
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-muted/50 rounded-lg">
+                <div className="w-2 h-2 bg-primary rounded-full" />
+                <span className="text-sm text-foreground">Dark</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Globe className="w-5 h-5 text-primary" />
+              Language & Region
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              variant="secondary"
+              className="w-full justify-between"
+              onClick={() => toast({ title: "Coming Soon", description: "Language selection coming soon" })}
+              data-testid="button-language"
+            >
+              <span>Language</span>
+              <span className="text-muted-foreground">English</span>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-chart-2/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Crown className="w-5 h-5 text-primary" />
+              Premium Features
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">
+                Unlock advanced features and enhanced connectivity
+              </p>
+              <ul className="text-sm text-muted-foreground space-y-1 pl-4">
+                <li>• Extended proximity range (up to 1000ft)</li>
+                <li>• Advanced filters and search</li>
+                <li>• Priority connection requests</li>
+                <li>• Analytics dashboard access</li>
+              </ul>
+            </div>
+            <Button
+              className="w-full bg-gradient-to-r from-primary to-chart-2"
+              onClick={() => toast({ title: "Coming Soon", description: "Premium features launching soon - Free during beta!" })}
+              data-testid="button-upgrade-premium"
+            >
+              <Crown className="w-5 h-5 mr-2" />
+              Upgrade to Premium
+            </Button>
+            <p className="text-xs text-center text-muted-foreground">
+              Free during beta period
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <HelpCircle className="w-5 h-5 text-primary" />
+              Help & Support
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => window.open('/help', '_blank')}
+              data-testid="button-help-center"
+            >
+              Help Center
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => toast({ title: "Contact Support", description: "support@linknow.app" })}
+              data-testid="button-contact-support"
+            >
+              Contact Support
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => toast({ title: "Report a Problem", description: "Thank you for helping improve LinkNow" })}
+              data-testid="button-report-problem"
+            >
+              Report a Problem
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <FileText className="w-5 h-5 text-primary" />
+              Legal
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => window.open('/terms', '_blank')}
+              data-testid="button-terms"
+            >
+              Terms of Service
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => window.open('/privacy', '_blank')}
+              data-testid="button-privacy-policy"
+            >
+              Privacy Policy
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => window.open('/community', '_blank')}
+              data-testid="button-community-guidelines"
+            >
+              Community Guidelines
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Trash2 className="w-5 h-5 text-destructive" />
+              Account Management
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <Button
               variant="destructive"
-              className="w-full"
+              className="w-full justify-start"
+              onClick={() => toast({ 
+                title: "Delete Account", 
+                description: "This feature requires additional confirmation. Contact support to proceed.",
+                variant: "destructive"
+              })}
+              data-testid="button-delete-account"
+            >
+              <Trash2 className="w-5 h-5 mr-2" />
+              Delete Account
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <Button
+              variant="secondary"
+              className="w-full border-2"
               onClick={handleLogout}
               data-testid="button-logout"
             >
@@ -225,8 +410,9 @@ export default function Settings({ onBack }: SettingsProps) {
           </CardContent>
         </Card>
 
-        <div className="text-center text-sm text-muted-foreground pt-4 pb-8">
-          LinkNow v1.0.0
+        <div className="text-center text-sm text-muted-foreground pt-4 pb-8 space-y-1">
+          <p>LinkNow v1.0.0 Beta</p>
+          <p>Made with ❤️ for meaningful connections</p>
         </div>
       </div>
     </div>
