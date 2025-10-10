@@ -1,7 +1,18 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { 
   ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
   Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark
@@ -20,6 +31,7 @@ interface SettingsProps {
 export default function Settings({ onBack, onUpgrade }: SettingsProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["/api/profile"],
@@ -46,6 +58,35 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
       });
     },
   });
+
+  const deleteAccountMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("DELETE", "/api/user", {});
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Account Deleted",
+        description: "Your account has been permanently deleted",
+      });
+      // Redirect to landing page after a short delay
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 1500);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete account",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteAccount = () => {
+    setShowDeleteDialog(false);
+    deleteAccountMutation.mutate();
+  };
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
@@ -420,18 +461,37 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
             <Button
               variant="destructive"
               className="w-full justify-start"
-              onClick={() => toast({ 
-                title: "Delete Account", 
-                description: "This feature requires additional confirmation. Contact support to proceed.",
-                variant: "destructive"
-              })}
+              onClick={() => setShowDeleteDialog(true)}
+              disabled={deleteAccountMutation.isPending}
               data-testid="button-delete-account"
             >
               <Trash2 className="w-5 h-5 mr-2" />
-              Delete Account
+              {deleteAccountMutation.isPending ? "Deleting..." : "Delete Account"}
             </Button>
           </CardContent>
         </Card>
+
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete your account
+                and remove all your data including your profile, connections, messages, and location history.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleDeleteAccount}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                data-testid="button-confirm-delete"
+              >
+                Delete Account
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <Card>
           <CardContent className="pt-6">

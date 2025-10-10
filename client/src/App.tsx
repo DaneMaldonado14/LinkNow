@@ -189,6 +189,7 @@ function Router() {
       <PageTransition pageKey="analytics" direction="none">
         <Analytics 
           onBack={() => handleTabChange('profile')}
+          onUpgrade={() => setViewState({ type: 'choosePlan' })}
         />
       </PageTransition>
     );

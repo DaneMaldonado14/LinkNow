@@ -26,6 +26,7 @@ export interface IStorage {
   // User operations (Required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  deleteUser(userId: string): Promise<void>;
   
   // Profile operations
   getProfile(userId: string): Promise<Profile | undefined>;
@@ -76,6 +77,11 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async deleteUser(userId: string): Promise<void> {
+    // Delete user (cascade will handle profile, locations, connections, messages)
+    await db.delete(users).where(eq(users.id, userId));
   }
 
   // Profile operations

@@ -7,9 +7,10 @@ import type { ConnectionWithUser } from "@shared/schema";
 
 interface AnalyticsProps {
   onBack: () => void;
+  onUpgrade?: () => void;
 }
 
-export default function Analytics({ onBack }: AnalyticsProps) {
+export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
   const { user } = useAuth();
   const currentUser = user as any;
   const userTier = localStorage.getItem('selectedTier') || 'basic';
@@ -222,7 +223,12 @@ export default function Analytics({ onBack }: AnalyticsProps) {
             <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
               <div className="text-center p-4">
                 <p className="text-sm font-medium text-foreground mb-2">Unlock Premium Analytics</p>
-                <Button size="sm" className="bg-gradient-to-r from-primary to-chart-2">
+                <Button 
+                  size="sm" 
+                  className="bg-gradient-to-r from-primary to-chart-2"
+                  onClick={onUpgrade}
+                  data-testid="button-upgrade-times"
+                >
                   Upgrade Now
                 </Button>
               </div>
@@ -230,15 +236,20 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           )}
         </Card>
 
-        {/* Demographics - New Feature */}
-        <Card>
+        {/* Demographics - Premium Feature */}
+        <Card className={isPremium ? "" : "relative overflow-hidden"}>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
               Network Demographics
+              {!isPremium && (
+                <span className="ml-auto text-xs px-2 py-1 rounded-full bg-primary/20 text-primary font-semibold">
+                  Premium
+                </span>
+              )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className={!isPremium ? "blur-sm select-none pointer-events-none" : ""}>
             <p className="text-sm text-muted-foreground mb-4">Gender distribution in your network:</p>
             <div className="space-y-3">
               <div>
@@ -279,6 +290,21 @@ export default function Analytics({ onBack }: AnalyticsProps) {
               </div>
             </div>
           </CardContent>
+          {!isPremium && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+              <div className="text-center p-4">
+                <p className="text-sm font-medium text-foreground mb-2">Unlock Premium Analytics</p>
+                <Button 
+                  size="sm" 
+                  className="bg-gradient-to-r from-primary to-chart-2"
+                  onClick={onUpgrade}
+                  data-testid="button-upgrade-demographics"
+                >
+                  Upgrade Now
+                </Button>
+              </div>
+            </div>
+          )}
         </Card>
 
         {/* Networking Goals */}

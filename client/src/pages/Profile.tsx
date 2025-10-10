@@ -56,10 +56,10 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         photo={profile.photo || undefined}
       />
 
-      <div className="p-4 space-y-4">
+      <div className="p-4">
         {onAnalytics && (
           <Button
-            className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold"
+            className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold mt-3 mb-3"
             onClick={onAnalytics}
             data-testid="button-view-analytics"
           >
@@ -67,6 +67,7 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
           </Button>
         )}
 
+        <div className="space-y-4">
         {(profile.occupation || profile.education || profile.company || profile.location) && (
           <Card className="p-4 bg-card border-card-border">
             <h2 className="text-lg font-semibold text-foreground mb-3">Professional Info</h2>
@@ -139,6 +140,7 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
             </div>
           </div>
         </Card>
+        </div>
       </div>
     </div>
   );
