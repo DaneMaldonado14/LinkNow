@@ -106,6 +106,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       minAge,
       maxAge,
       maxDistance,
+      locationEnabled: true,
     });
   };
 

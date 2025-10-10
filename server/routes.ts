@@ -133,6 +133,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
+      // Check if user has location enabled
+      const profile = await storage.getProfile(userId);
+      if (!profile || !profile.locationEnabled) {
+        return res.status(403).json({ message: "Location tracking is disabled" });
+      }
+      
       const locationData = insertLocationSchema.parse({
         ...req.body,
         userId,
@@ -165,8 +171,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maxDistance
       );
       
-      // Filter out current user and users without profiles
-      const filteredUsers = nearbyUsers.filter(u => u.id !== userId && u.profile);
+      // Filter out current user and users without profiles or location disabled
+      const filteredUsers = nearbyUsers.filter(u => 
+        u.id !== userId && 
+        u.profile && 
+        u.profile.locationEnabled
+      );
       
       // Get mutual connections for each user
       for (const user of filteredUsers) {
@@ -363,7 +373,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (userId && message.receiverId && message.content) {
             try {
               // Save message to storage
-              const savedMessage = await storage.createMessage({
+              const savedMessage = await storage.sendMessage({
                 senderId: userId,
                 receiverId: message.receiverId,
                 content: message.content,
