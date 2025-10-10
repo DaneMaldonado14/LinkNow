@@ -35,6 +35,7 @@ export const profiles = pgTable("profiles", {
   occupation: text("occupation"),
   education: text("education"),
   company: text("company"),
+  location: text("location"),
   phoneNumber: varchar("phone_number"),
   phoneVerified: boolean("phone_verified").default(false),
   age: integer("age").notNull(),

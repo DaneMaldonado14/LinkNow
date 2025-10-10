@@ -80,7 +80,7 @@ export default function UserCard({
         </div>
 
         {isOnline && (
-          <div className="absolute top-3 left-20">
+          <div className="absolute top-14 left-3">
             <Badge variant="secondary" className="bg-chart-3/90 text-white border-0 backdrop-blur-md shadow-md">
               Online
             </Badge>

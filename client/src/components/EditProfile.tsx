@@ -26,6 +26,10 @@ export default function EditProfile({ onBack }: EditProfileProps) {
 
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
+  const [occupation, setOccupation] = useState("");
+  const [education, setEducation] = useState("");
+  const [company, setCompany] = useState("");
+  const [location, setLocation] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
   const [currentInterest, setCurrentInterest] = useState("");
   const [instagramUrl, setInstagramUrl] = useState("");
@@ -37,6 +41,10 @@ export default function EditProfile({ onBack }: EditProfileProps) {
     if (profile) {
       setName((profile as any).name || "");
       setBio((profile as any).bio || "");
+      setOccupation((profile as any).occupation || "");
+      setEducation((profile as any).education || "");
+      setCompany((profile as any).company || "");
+      setLocation((profile as any).location || "");
       setInterests((profile as any).interests || []);
       setInstagramUrl((profile as any).instagramUrl || "");
       setLinkedinUrl((profile as any).linkedinUrl || "");
@@ -92,6 +100,10 @@ export default function EditProfile({ onBack }: EditProfileProps) {
     updateProfileMutation.mutate({
       name,
       bio,
+      occupation: occupation || undefined,
+      education: education || undefined,
+      company: company || undefined,
+      location: location || undefined,
       interests,
       instagramUrl: instagramUrl || undefined,
       linkedinUrl: linkedinUrl || undefined,
@@ -162,6 +174,42 @@ export default function EditProfile({ onBack }: EditProfileProps) {
               placeholder="Tell us about yourself..."
               data-testid="input-edit-bio"
               className="bg-card border-card-border resize-none min-h-[100px]"
+            />
+          </div>
+
+          <div className="border-t border-card-border pt-4 space-y-3">
+            <Label className="text-foreground">Professional Info (Optional)</Label>
+            
+            <Input
+              value={occupation}
+              onChange={(e) => setOccupation(e.target.value)}
+              placeholder="Occupation (e.g., Software Engineer)"
+              data-testid="input-occupation"
+              className="bg-card border-card-border"
+            />
+            
+            <Input
+              value={education}
+              onChange={(e) => setEducation(e.target.value)}
+              placeholder="Education (e.g., BS in Computer Science)"
+              data-testid="input-education"
+              className="bg-card border-card-border"
+            />
+            
+            <Input
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              placeholder="Company (e.g., Google)"
+              data-testid="input-company"
+              className="bg-card border-card-border"
+            />
+            
+            <Input
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="Where are you from? (e.g., San Francisco, CA)"
+              data-testid="input-location"
+              className="bg-card border-card-border"
             />
           </div>
 
