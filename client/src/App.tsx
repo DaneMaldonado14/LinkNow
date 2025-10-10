@@ -11,6 +11,7 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import Landing from "@/pages/Landing";
 import Consent from "@/pages/Consent";
 import CreateProfile from "@/pages/CreateProfile";
+import PremiumOffer from "@/pages/PremiumOffer";
 import Discover from "@/pages/Discover";
 import Messages from "@/pages/Messages";
 import ChatRoom from "@/pages/ChatRoom";
@@ -40,6 +41,9 @@ function Router() {
   const [consentAccepted, setConsentAccepted] = useState(() => {
     return localStorage.getItem('consentAccepted') === 'true';
   });
+  const [premiumOfferShown, setPremiumOfferShown] = useState(() => {
+    return localStorage.getItem('premiumOfferShown') === 'true';
+  });
 
   // Initialize location tracking for authenticated users
   useLocation();
@@ -67,6 +71,21 @@ function Router() {
   const handleConsentAccept = () => {
     localStorage.setItem('consentAccepted', 'true');
     setConsentAccepted(true);
+  };
+
+  const handlePremiumAccept = () => {
+    localStorage.setItem('premiumOfferShown', 'true');
+    setPremiumOfferShown(true);
+    // TODO: Implement actual premium subscription flow
+    toast({
+      title: "Premium Activated",
+      description: "Your 7-day free trial has started!",
+    });
+  };
+
+  const handlePremiumSkip = () => {
+    localStorage.setItem('premiumOfferShown', 'true');
+    setPremiumOfferShown(true);
   };
 
   // Handle unauthorized errors globally
@@ -118,6 +137,16 @@ function Router() {
   // Show profile creation if user doesn't have a profile
   if (!currentUser?.profile) {
     return <CreateProfile onComplete={() => window.location.reload()} />;
+  }
+
+  // Show premium offer after profile creation (first time only)
+  if (!premiumOfferShown) {
+    return (
+      <PremiumOffer 
+        onAccept={handlePremiumAccept}
+        onSkip={handlePremiumSkip}
+      />
+    );
   }
 
   // Handle different view states
