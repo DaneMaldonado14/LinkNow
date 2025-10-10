@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import UserCard from "@/components/UserCard";
 import SearchBar from "@/components/SearchBar";
@@ -30,6 +30,15 @@ export default function Discover({ onUserClick }: DiscoverProps) {
   const { data: nearbyUsers = [], isLoading, error } = useQuery<UserWithProfile[]>({
     queryKey: ["/api/nearby?maxDistance=500"],
   });
+
+  // Auto-refresh every 45 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      queryClient.invalidateQueries({ queryKey: ["/api/nearby?maxDistance=500"] });
+    }, 45000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const addConnectionMutation = useMutation({
     mutationFn: async (receiverId: string) => {
