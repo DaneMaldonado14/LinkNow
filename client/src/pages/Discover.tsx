@@ -4,6 +4,7 @@ import UserCard from "@/components/UserCard";
 import SearchBar from "@/components/SearchBar";
 import ProximityMap from "@/components/ProximityMap";
 import UserPopup from "@/components/UserPopup";
+import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import { Button } from "@/components/ui/button";
 import { Map, Grid3x3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -18,6 +19,12 @@ export default function Discover({ onUserClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filters, setFilters] = useState<FilterOptions>({
+    maxDistance: 500,
+    ageRange: [18, 65],
+    interests: [],
+  });
   const { toast } = useToast();
 
   const { data: nearbyUsers = [], isLoading, error } = useQuery<UserWithProfile[]>({
@@ -65,12 +72,29 @@ export default function Discover({ onUserClick }: DiscoverProps) {
     const profile = user.profile;
     if (!profile) return false;
     
+    // Search filter
     const searchLower = searchQuery.toLowerCase();
-    return (
+    const matchesSearch = !searchQuery || (
       profile.name.toLowerCase().includes(searchLower) ||
       profile.bio.toLowerCase().includes(searchLower) ||
       profile.interests.some(interest => interest.toLowerCase().includes(searchLower))
     );
+
+    // Distance filter
+    const matchesDistance = !user.distance || user.distance <= filters.maxDistance;
+
+    // Age filter
+    const matchesAge = profile.age >= filters.ageRange[0] && profile.age <= filters.ageRange[1];
+
+    // Interests filter
+    const matchesInterests = filters.interests.length === 0 || 
+      filters.interests.some(filterInterest => 
+        profile.interests.some(userInterest => 
+          userInterest.toLowerCase().includes(filterInterest.toLowerCase())
+        )
+      );
+
+    return matchesSearch && matchesDistance && matchesAge && matchesInterests;
   });
 
   // Map users to match component props
@@ -121,8 +145,21 @@ export default function Discover({ onUserClick }: DiscoverProps) {
       <SearchBar
         value={searchQuery}
         onChange={setSearchQuery}
-        onFilter={() => console.log('Filter clicked')}
+        onFilter={() => setFilterOpen(true)}
         placeholder="Search by name, interests..."
+      />
+
+      <FilterDialog
+        isOpen={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        currentFilters={filters}
+        onApply={(newFilters) => {
+          setFilters(newFilters);
+          toast({
+            title: "Filters Applied",
+            description: `Showing users within ${newFilters.maxDistance}ft`,
+          });
+        }}
       />
 
       <div className="flex-1 overflow-y-auto pb-20">
