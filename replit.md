@@ -29,7 +29,7 @@ Preferred communication style: Simple, everyday language.
 
 **Design System:**
 - Dark mode exclusive with cyan (#00D9FF) and purple/magenta (#B827FC) gradient accents
-- Typography: Inter font family from Google Fonts
+- Typography: San Francisco system font (Apple's native font with cross-platform fallbacks)
 - Mobile-optimized with max-width constraints and bottom navigation
 - Component-based architecture with reusable UI primitives
 - Proximity-first design principle emphasizing GPS-based connections
@@ -119,12 +119,14 @@ Preferred communication style: Simple, everyday language.
 - ✅ View Analytics button with gradient color (primary → chart-2)
 - ✅ Friend Requests & Recently Clicked sections added to both grid and map views
 - ✅ Vibrant colored interests badges on discovery cards (cyan, purple, green gradients)
-- ✅ Settings/filter icon added to Discover page header
+- ✅ Settings icon in Discover header now navigates to Settings page
 - ✅ Map view shows even when no users nearby
 - ✅ Directional page transitions matching navigation (left/right swipe based on tab order)
 - ✅ Complete Edit Profile functionality with photo upload, bio, interests, social links
 - ✅ Analytics redesigned with actionable metrics (engagement score, peak times, weekly goals)
 - ✅ Welcome message simplified (removed distance specification)
+- ✅ Font changed to San Francisco (Apple's system font) throughout entire app
+- ✅ Premium offer screen added to signup flow (after profile creation, skippable)
 
 **Completed Features:**
 - GPS-based proximity detection with configurable range (50ft-100mi)
