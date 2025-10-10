@@ -62,13 +62,16 @@ export default function Discover({ onUserClick }: DiscoverProps) {
     },
   });
 
-  if (error) {
-    toast({
-      title: "Error",
-      description: "Failed to fetch nearby users",
-      variant: "destructive",
-    });
-  }
+  // Show error toast when query fails
+  useEffect(() => {
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to fetch nearby users",
+        variant: "destructive",
+      });
+    }
+  }, [error, toast]);
 
   const handleMapUserClick = (userId: string) => {
     const user = nearbyUsers.find(u => u.id === userId);
