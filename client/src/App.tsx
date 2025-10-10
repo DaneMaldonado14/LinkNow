@@ -35,12 +35,32 @@ function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [viewState, setViewState] = useState<ViewState>({ type: 'main', tab: 'discover' });
+  const [previousTab, setPreviousTab] = useState<'discover' | 'messages' | 'connections' | 'profile'>('discover');
+  const [transitionDirection, setTransitionDirection] = useState<'left' | 'right' | 'none'>('none');
   const [consentAccepted, setConsentAccepted] = useState(() => {
     return localStorage.getItem('consentAccepted') === 'true';
   });
 
   // Initialize location tracking for authenticated users
   useLocation();
+
+  // Calculate transition direction when tab changes
+  const handleTabChange = (newTab: 'discover' | 'messages' | 'connections' | 'profile') => {
+    const tabOrder = ['discover', 'messages', 'connections', 'profile'];
+    const previousIndex = tabOrder.indexOf(previousTab);
+    const newIndex = tabOrder.indexOf(newTab);
+    
+    if (newIndex > previousIndex) {
+      setTransitionDirection('right');
+    } else if (newIndex < previousIndex) {
+      setTransitionDirection('left');
+    } else {
+      setTransitionDirection('none');
+    }
+    
+    setPreviousTab(newTab);
+    setViewState({ type: 'main', tab: newTab });
+  };
 
   const currentUser = user as any;
 
@@ -103,11 +123,11 @@ function Router() {
   // Handle different view states
   if (viewState.type === 'chat') {
     return (
-      <PageTransition pageKey={`chat-${viewState.userId}`}>
+      <PageTransition pageKey={`chat-${viewState.userId}`} direction="none">
         <ChatRoom 
           userId={viewState.userId}
           userName={viewState.userName}
-          onBack={() => setViewState({ type: 'main', tab: 'messages' })} 
+          onBack={() => handleTabChange('messages')} 
         />
       </PageTransition>
     );
@@ -115,9 +135,9 @@ function Router() {
 
   if (viewState.type === 'settings') {
     return (
-      <PageTransition pageKey="settings">
+      <PageTransition pageKey="settings" direction="none">
         <Settings 
-          onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+          onBack={() => handleTabChange('profile')}
           onUpgrade={() => setViewState({ type: 'choosePlan' })}
         />
       </PageTransition>
@@ -126,9 +146,9 @@ function Router() {
 
   if (viewState.type === 'analytics') {
     return (
-      <PageTransition pageKey="analytics">
+      <PageTransition pageKey="analytics" direction="none">
         <Analytics 
-          onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+          onBack={() => handleTabChange('profile')}
         />
       </PageTransition>
     );
@@ -136,7 +156,7 @@ function Router() {
 
   if (viewState.type === 'choosePlan') {
     return (
-      <PageTransition pageKey="choosePlan">
+      <PageTransition pageKey="choosePlan" direction="none">
         <ChooseYourPlan 
           onBack={() => setViewState({ type: 'settings' })}
         />
@@ -146,9 +166,9 @@ function Router() {
 
   if (viewState.type === 'editProfile') {
     return (
-      <PageTransition pageKey="editProfile">
+      <PageTransition pageKey="editProfile" direction="none">
         <EditProfile 
-          onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+          onBack={() => handleTabChange('profile')}
         />
       </PageTransition>
     );
@@ -158,7 +178,7 @@ function Router() {
 
   return (
     <div className="relative">
-      <PageTransition pageKey={activeTab}>
+      <PageTransition pageKey={activeTab} direction={transitionDirection}>
         {activeTab === 'discover' && (
           <Discover 
             onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
@@ -186,7 +206,7 @@ function Router() {
       
       <BottomNav
         activeTab={activeTab}
-        onTabChange={(tab) => setViewState({ type: 'main', tab })}
+        onTabChange={handleTabChange}
         unreadMessages={0}
       />
     </div>
