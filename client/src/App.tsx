@@ -19,6 +19,7 @@ import Profile from "@/pages/Profile";
 import UserProfile from "@/pages/UserProfile";
 import Settings from "@/pages/Settings";
 import Analytics from "@/pages/Analytics";
+import ChooseYourPlan from "@/pages/ChooseYourPlan";
 import BottomNav from "@/components/BottomNav";
 
 type ViewState = 
@@ -26,7 +27,8 @@ type ViewState =
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'userProfile'; userId: string }
   | { type: 'settings' }
-  | { type: 'analytics' };
+  | { type: 'analytics' }
+  | { type: 'choosePlan' };
 
 function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -129,6 +131,7 @@ function Router() {
     return (
       <Settings 
         onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+        onUpgrade={() => setViewState({ type: 'choosePlan' })}
       />
     );
   }
@@ -137,6 +140,14 @@ function Router() {
     return (
       <Analytics 
         onBack={() => setViewState({ type: 'main', tab: 'profile' })}
+      />
+    );
+  }
+
+  if (viewState.type === 'choosePlan') {
+    return (
+      <ChooseYourPlan 
+        onBack={() => setViewState({ type: 'settings' })}
       />
     );
   }
@@ -165,6 +176,7 @@ function Router() {
         <Profile 
           onSettings={() => setViewState({ type: 'settings' })}
           onAnalytics={() => setViewState({ type: 'analytics' })}
+          onUpgrade={() => setViewState({ type: 'choosePlan' })}
         />
       )}
       

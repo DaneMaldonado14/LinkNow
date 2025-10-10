@@ -14,9 +14,10 @@ import { useTheme } from "@/hooks/useTheme";
 
 interface SettingsProps {
   onBack: () => void;
+  onUpgrade?: () => void;
 }
 
-export default function Settings({ onBack }: SettingsProps) {
+export default function Settings({ onBack, onUpgrade }: SettingsProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
 
@@ -285,10 +286,10 @@ export default function Settings({ onBack }: SettingsProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-chart-2/5">
+        <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Crown className="w-5 h-5 text-primary" />
+              <Crown className="w-5 h-5 text-yellow-500" />
               Premium Features
             </CardTitle>
           </CardHeader>
@@ -298,15 +299,18 @@ export default function Settings({ onBack }: SettingsProps) {
                 Unlock advanced features and enhanced connectivity
               </p>
               <ul className="text-sm text-muted-foreground space-y-1 pl-4">
-                <li>• Extended proximity range (up to 1000ft)</li>
-                <li>• Advanced filters and search</li>
-                <li>• Priority connection requests</li>
-                <li>• Analytics dashboard access</li>
+                <li>• Unlimited Discovery</li>
+                <li>• Advanced Analytics</li>
+                <li>• Profile Boost</li>
+                <li>• Premium Badge</li>
+                <li>• Ad-Free Experience</li>
+                <li>• Rich Media Sharing</li>
+                <li>• Enhanced Insights</li>
               </ul>
             </div>
             <Button
-              className="w-full bg-gradient-to-r from-primary to-chart-2"
-              onClick={() => toast({ title: "Coming Soon", description: "Premium features launching soon - Free during beta!" })}
+              className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 text-black font-semibold"
+              onClick={onUpgrade}
               data-testid="button-upgrade-premium"
             >
               <Crown className="w-5 h-5 mr-2" />

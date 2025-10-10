@@ -9,9 +9,10 @@ import type { ConnectionWithUser } from "@shared/schema";
 interface ProfileProps {
   onSettings?: () => void;
   onAnalytics?: () => void;
+  onUpgrade?: () => void;
 }
 
-export default function Profile({ onSettings, onAnalytics }: ProfileProps) {
+export default function Profile({ onSettings, onAnalytics, onUpgrade }: ProfileProps) {
   const { user } = useAuth();
   
   const { data: connections = [] } = useQuery<ConnectionWithUser[]>({
