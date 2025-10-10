@@ -3,16 +3,16 @@ import { MapPin, Users, MessageCircle, Zap } from "lucide-react";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 animate-gradient">
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="text-center mb-12 pt-12">
           <div className="mb-8">
-            <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 mb-4">
+            <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient mb-4">
               <MapPin className="w-12 h-12 text-white" />
             </div>
           </div>
           
-          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-chart-2 to-primary bg-clip-text text-transparent">
+          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent">
             LinkNow
           </h1>
           
@@ -22,7 +22,7 @@ export default function Landing() {
 
           <Button
             size="lg"
-            className="text-lg px-8 py-6 bg-gradient-to-r from-primary to-chart-2 hover:opacity-90"
+            className="text-lg px-8 py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
             onClick={() => window.location.href = "/api/login"}
             data-testid="button-login"
           >
@@ -62,7 +62,7 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="mt-16 p-8 rounded-lg bg-gradient-to-r from-primary/10 to-chart-2/10 border border-primary/20">
+        <div className="mt-16 p-8 rounded-lg bg-gradient-to-r from-primary/10 to-chart-2/10 animate-gradient border border-primary/20">
           <div className="flex items-center gap-4 justify-center">
             <Zap className="w-8 h-8 text-primary" />
             <div>

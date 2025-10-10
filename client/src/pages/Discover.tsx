@@ -134,7 +134,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary shadow-lg">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg">
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">
@@ -207,8 +207,10 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         ) : viewMode === 'grid' ? (
           <div className="space-y-4">
             {mappedUsers.length === 0 ? (
-              <div className="flex items-center justify-center h-40">
-                <p className="text-muted-foreground">No nearby users found</p>
+              <div className="px-4">
+                <div className="bg-card rounded-xl p-6 border border-card-border shadow-lg flex items-center justify-center">
+                  <p className="text-muted-foreground">No nearby users found</p>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-4 p-4">

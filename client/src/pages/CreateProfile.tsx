@@ -187,7 +187,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
 
   return (
     <div className="min-h-screen bg-background overflow-y-auto pb-24">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <h1 className="relative text-2xl font-bold text-white text-center">
           {step === 1 ? "Create Your Profile" : "Set Preferences"}
@@ -213,7 +213,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                   {photoURL ? (
                     <AvatarImage src={photoURL} alt={name || "Profile"} />
                   ) : (
-                    <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20">
+                    <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
                       <Camera className="w-12 h-12 text-muted-foreground" />
                     </AvatarFallback>
                   )}
@@ -351,7 +351,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                         onClick={() => toggleInterest(interest)}
                         className={`cursor-pointer transition-all ${
                           isSelected
-                            ? 'bg-gradient-to-r from-primary to-chart-2 text-white border-transparent'
+                            ? 'bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white border-transparent'
                             : 'bg-card text-muted-foreground border-card-border hover-elevate'
                         }`}
                         data-testid={`interest-option-${interest.toLowerCase()}`}

@@ -66,7 +66,7 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
 
   return (
     <div className="h-screen overflow-y-auto bg-background pb-20">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center gap-3">
           <Button
@@ -139,6 +139,46 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
+              <Shield className="w-5 h-5 text-primary" />
+              Privacy & Security
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => toast({ title: "Coming Soon", description: "Blocked users feature is coming soon" })}
+              data-testid="button-blocked-users"
+            >
+              Blocked Users
+            </Button>
+            <div className="space-y-2">
+              <Label className="text-foreground">Allow Messages From</Label>
+              <div className="flex gap-2">
+                <Button
+                  variant={profileData?.allowMessagesFrom === 'friends' ? 'default' : 'outline'}
+                  className="flex-1"
+                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'friends' })}
+                  data-testid="button-messages-friends"
+                >
+                  Friends Only
+                </Button>
+                <Button
+                  variant={profileData?.allowMessagesFrom === 'anyone' ? 'default' : 'outline'}
+                  className="flex-1"
+                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'anyone' })}
+                  data-testid="button-messages-anyone"
+                >
+                  Anyone
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
               <Bell className="w-5 h-5 text-primary" />
               Notifications
             </CardTitle>
@@ -197,46 +237,6 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Shield className="w-5 h-5 text-primary" />
-              Privacy & Security
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Button
-              variant="secondary"
-              className="w-full justify-start"
-              onClick={() => toast({ title: "Coming Soon", description: "Blocked users feature is coming soon" })}
-              data-testid="button-blocked-users"
-            >
-              Blocked Users
-            </Button>
-            <div className="space-y-2">
-              <Label className="text-foreground">Allow Messages From</Label>
-              <div className="flex gap-2">
-                <Button
-                  variant={profileData?.allowMessagesFrom === 'friends' ? 'default' : 'outline'}
-                  className="flex-1"
-                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'friends' })}
-                  data-testid="button-messages-friends"
-                >
-                  Friends Only
-                </Button>
-                <Button
-                  variant={profileData?.allowMessagesFrom === 'anyone' ? 'default' : 'outline'}
-                  className="flex-1"
-                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'anyone' })}
-                  data-testid="button-messages-anyone"
-                >
-                  Anyone
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
               <Palette className="w-5 h-5 text-primary" />
               Appearance
             </CardTitle>
@@ -286,7 +286,7 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5">
+        <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5 animate-gradient">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Crown className="w-5 h-5 text-yellow-500" />
@@ -309,7 +309,7 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
               </ul>
             </div>
             <Button
-              className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 text-black font-semibold"
+              className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold"
               onClick={onUpgrade}
               data-testid="button-upgrade-premium"
             >

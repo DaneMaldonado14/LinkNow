@@ -3,6 +3,9 @@ import ProfileHeader from "@/components/ProfileHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import type { ConnectionWithUser } from "@shared/schema";
+import { Card } from "@/components/ui/card";
+import { Briefcase, GraduationCap, Building2, MapPin, Calendar, CheckCircle2 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 
 interface ProfileProps {
   onSettings?: () => void;
@@ -54,9 +57,82 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
       />
 
       <div className="p-4 space-y-4">
+        {(profile.occupation || profile.education || profile.company || profile.location) && (
+          <Card className="p-4 bg-card border-card-border">
+            <h2 className="text-lg font-semibold text-foreground mb-3">Professional Info</h2>
+            <div className="space-y-2.5">
+              {profile.occupation && (
+                <div className="flex items-start gap-3" data-testid="text-occupation">
+                  <Briefcase className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-foreground">{profile.occupation}</p>
+                  </div>
+                </div>
+              )}
+              {profile.education && (
+                <div className="flex items-start gap-3" data-testid="text-education">
+                  <GraduationCap className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-foreground">{profile.education}</p>
+                  </div>
+                </div>
+              )}
+              {profile.company && (
+                <div className="flex items-start gap-3" data-testid="text-company">
+                  <Building2 className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-foreground">{profile.company}</p>
+                  </div>
+                </div>
+              )}
+              {profile.location && (
+                <div className="flex items-start gap-3" data-testid="text-location">
+                  <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-foreground">{profile.location}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </Card>
+        )}
+
+        <Card className="p-4 bg-card border-card-border">
+          <h2 className="text-lg font-semibold text-foreground mb-3">Account Information</h2>
+          <div className="space-y-2.5">
+            <div className="flex items-start gap-3">
+              <Calendar className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-muted-foreground">Member since</p>
+                <p className="text-sm text-foreground" data-testid="text-member-since">
+                  {(user as any)?.createdAt ? formatDistanceToNow(new Date((user as any).createdAt), { addSuffix: true }) : 'Recently joined'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-chart-3 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-muted-foreground">Account Status</p>
+                <p className="text-sm text-foreground font-medium" data-testid="text-account-status">
+                  Active
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Briefcase className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-muted-foreground">Plan</p>
+                <p className="text-sm text-foreground font-medium" data-testid="text-plan">
+                  {localStorage.getItem('selectedTier') || 'Basic'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </Card>
+
         {onAnalytics && (
           <Button
-            className="w-full bg-gradient-to-r from-primary to-chart-2 text-white font-semibold"
+            className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold"
             onClick={onAnalytics}
             data-testid="button-view-analytics"
           >

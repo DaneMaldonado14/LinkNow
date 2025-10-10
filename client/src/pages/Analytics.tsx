@@ -12,6 +12,8 @@ interface AnalyticsProps {
 export default function Analytics({ onBack }: AnalyticsProps) {
   const { user } = useAuth();
   const currentUser = user as any;
+  const userTier = localStorage.getItem('selectedTier') || 'Basic';
+  const isPremium = userTier !== 'Basic';
 
   const { data: connections } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],
@@ -23,6 +25,13 @@ export default function Analytics({ onBack }: AnalyticsProps) {
 
   const connectionsData = connections || [];
   const conversationsData = (conversations as any[]) || [];
+
+  // Mock demographics data (in real app, this would come from API)
+  const demographics = {
+    male: 45,
+    female: 40,
+    other: 15,
+  };
 
   // Calculate key metrics
   const totalConnections = connectionsData.filter(c => c.status === 'accepted').length;
@@ -54,7 +63,7 @@ export default function Analytics({ onBack }: AnalyticsProps) {
 
   return (
     <div className="h-screen overflow-y-auto bg-background pb-20">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center gap-3">
           <Button
@@ -183,15 +192,20 @@ export default function Analytics({ onBack }: AnalyticsProps) {
           </CardContent>
         </Card>
 
-        {/* Peak Activity Times */}
-        <Card>
+        {/* Peak Activity Times - Premium Feature */}
+        <Card className={isPremium ? "" : "relative overflow-hidden"}>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Activity className="w-5 h-5 text-primary" />
               Best Times to Network
+              {!isPremium && (
+                <span className="ml-auto text-xs px-2 py-1 rounded-full bg-primary/20 text-primary font-semibold">
+                  Premium
+                </span>
+              )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className={!isPremium ? "blur-sm select-none pointer-events-none" : ""}>
             <p className="text-sm text-muted-foreground mb-3">When you're most likely to connect:</p>
             <div className="space-y-2">
               {peakHours.map((time, idx) => (
@@ -202,6 +216,67 @@ export default function Analytics({ onBack }: AnalyticsProps) {
                   <p className="font-medium text-foreground">{time}</p>
                 </div>
               ))}
+            </div>
+          </CardContent>
+          {!isPremium && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+              <div className="text-center p-4">
+                <p className="text-sm font-medium text-foreground mb-2">Unlock Premium Analytics</p>
+                <Button size="sm" className="bg-gradient-to-r from-primary to-chart-2">
+                  Upgrade Now
+                </Button>
+              </div>
+            </div>
+          )}
+        </Card>
+
+        {/* Demographics - New Feature */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Users className="w-5 h-5 text-primary" />
+              Network Demographics
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground mb-4">Gender distribution in your network:</p>
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-medium text-foreground">Male</p>
+                  <p className="text-sm text-muted-foreground">{demographics.male}%</p>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div 
+                    className="bg-primary h-2 rounded-full transition-all"
+                    style={{ width: `${demographics.male}%` }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-medium text-foreground">Female</p>
+                  <p className="text-sm text-muted-foreground">{demographics.female}%</p>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div 
+                    className="bg-chart-2 h-2 rounded-full transition-all"
+                    style={{ width: `${demographics.female}%` }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-medium text-foreground">Other</p>
+                  <p className="text-sm text-muted-foreground">{demographics.other}%</p>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div 
+                    className="bg-chart-3 h-2 rounded-full transition-all"
+                    style={{ width: `${demographics.other}%` }}
+                  />
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>

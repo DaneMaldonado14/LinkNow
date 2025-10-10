@@ -86,7 +86,7 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center gap-3">
           <Button
@@ -117,7 +117,7 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
               data-testid={`plan-card-${plan.name.toLowerCase()}`}
             >
               {plan.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-chart-2 text-white px-4 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white px-4 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
                   <Crown className="w-4 h-4" />
                   Most Popular
                 </div>
@@ -157,7 +157,7 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
                 variant={plan.variant}
                 className={`w-full ${
                   plan.popular
-                    ? "bg-gradient-to-r from-primary to-chart-2"
+                    ? "bg-gradient-to-r from-primary to-chart-2 animate-gradient"
                     : ""
                 }`}
                 onClick={() => handleSelectPlan(plan.name)}
@@ -170,7 +170,7 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
         </div>
 
         {/* Info Banner */}
-        <div className="mt-8 p-6 bg-gradient-to-r from-primary/10 to-chart-2/10 rounded-xl border border-primary/20">
+        <div className="mt-8 p-6 bg-gradient-to-r from-primary/10 to-chart-2/10 animate-gradient rounded-xl border border-primary/20">
           <div className="flex items-start gap-3">
             <Zap className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
             <div>

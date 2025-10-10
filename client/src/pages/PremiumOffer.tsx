@@ -13,10 +13,9 @@ const TIERS = [
     price: "Free",
     description: "Perfect for getting started",
     features: [
-      "Connect within 500 feet",
-      "Basic messaging",
-      "Profile visibility",
-      "Standard support"
+      "Unlimited discovery",
+      "Standard messaging",
+      "Basic Analytics"
     ],
     color: "from-muted-foreground/20 to-muted-foreground/10",
     iconColor: "text-muted-foreground",
@@ -61,11 +60,11 @@ const TIERS = [
 
 export default function PremiumOffer({ onAccept, onSkip }: PremiumOfferProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 overflow-y-auto pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 animate-gradient overflow-y-auto pb-24">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center space-y-3 mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary to-chart-2 mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary to-chart-2 animate-gradient mb-4">
             <Sparkles className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-foreground">
@@ -89,13 +88,13 @@ export default function PremiumOffer({ onAccept, onSkip }: PremiumOfferProps) {
               data-testid={`tier-${tier.name.toLowerCase()}`}
             >
               {tier.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-primary to-chart-2 rounded-full">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-primary to-chart-2 animate-gradient rounded-full">
                   <span className="text-xs font-semibold text-white">Most Popular</span>
                 </div>
               )}
 
               <div className="text-center space-y-2">
-                <div className={`inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br ${tier.color}`}>
+                <div className={`inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br ${tier.color} animate-gradient`}>
                   <tier.icon className={`w-7 h-7 ${tier.iconColor}`} />
                 </div>
                 <h3 className="text-xl font-bold text-foreground">{tier.name}</h3>
@@ -121,7 +120,7 @@ export default function PremiumOffer({ onAccept, onSkip }: PremiumOfferProps) {
               {idx === 1 && (
                 <Button
                   onClick={() => onAccept('standard')}
-                  className="w-full h-11 bg-gradient-to-r from-primary to-chart-2 hover:opacity-90 transition-opacity"
+                  className="w-full h-11 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90 transition-opacity"
                   data-testid="button-select-standard"
                 >
                   Start 7-Day Free Trial

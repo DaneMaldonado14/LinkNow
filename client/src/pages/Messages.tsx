@@ -43,7 +43,7 @@ export default function Messages({ onChatClick }: MessagesProps) {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <h1 className="relative text-2xl font-bold text-white text-center">Messages</h1>
       </div>

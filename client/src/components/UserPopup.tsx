@@ -45,7 +45,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-x-4 top-[10vh] max-w-md max-h-[80vh] mx-auto bg-gradient-to-br from-card/95 to-card/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-card-border z-50 overflow-y-auto"
+            className="fixed inset-x-4 top-[10vh] max-w-md max-h-[80vh] mx-auto bg-gradient-to-br from-card/95 to-card/90 animate-gradient backdrop-blur-xl rounded-3xl shadow-2xl border border-card-border z-50 overflow-y-auto"
             data-testid="user-popup"
           >
             {/* Header Actions */}
@@ -87,7 +87,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                 <div className="relative">
                   <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
                     <AvatarImage src={user.photo} />
-                    <AvatarFallback className="text-2xl bg-gradient-to-br from-primary/20 to-chart-2/20">
+                    <AvatarFallback className="text-2xl bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
                       {user.name.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
@@ -182,7 +182,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
             {/* Action Buttons */}
             <div className="flex gap-3 p-6">
               <Button
-                className="flex-1 rounded-full bg-gradient-to-r from-primary to-chart-2 text-white font-semibold py-6"
+                className="flex-1 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold py-6"
                 onClick={onMessage}
                 data-testid="button-message"
               >

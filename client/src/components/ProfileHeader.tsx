@@ -42,7 +42,7 @@ export default function ProfileHeader({
 
   return (
     <div className="relative">
-      <div className="h-32 bg-gradient-to-r from-primary via-chart-2 to-primary relative overflow-hidden">
+      <div className="h-32 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient relative overflow-hidden">
         <div className="absolute inset-0 bg-black/20" />
       </div>
 
@@ -51,7 +51,7 @@ export default function ProfileHeader({
           <div className="relative">
             <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
               <AvatarImage src={photo} alt={name} />
-              <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20">
+              <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
                 {initials}
               </AvatarFallback>
             </Avatar>

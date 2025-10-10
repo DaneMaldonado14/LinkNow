@@ -114,7 +114,7 @@ export default function EditProfile({ onBack }: EditProfileProps) {
 
   return (
     <div className="min-h-screen bg-background overflow-y-auto pb-24">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary p-4">
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center">
           <Button
@@ -137,7 +137,7 @@ export default function EditProfile({ onBack }: EditProfileProps) {
           <div className="relative group">
             <Avatar className="w-32 h-32 border-4 border-primary/20">
               <AvatarImage src={(profile as any)?.photo} />
-              <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20 text-2xl">
+              <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient text-2xl">
                 {name.charAt(0) || (user as any)?.email?.charAt(0) || '?'}
               </AvatarFallback>
             </Avatar>
@@ -295,7 +295,7 @@ export default function EditProfile({ onBack }: EditProfileProps) {
           <Button
             onClick={handleSubmit}
             disabled={updateProfileMutation.isPending}
-            className="w-full bg-gradient-to-r from-primary to-chart-2 text-white font-semibold"
+            className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold"
             data-testid="button-save-profile"
           >
             {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}

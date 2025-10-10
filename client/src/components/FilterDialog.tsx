@@ -88,7 +88,7 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
             data-testid="filter-dialog"
           >
             {/* Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-primary/10 to-chart-2/10 border-b border-card-border p-4">
+            <div className="sticky top-0 bg-gradient-to-r from-primary/10 to-chart-2/10 animate-gradient border-b border-card-border p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-5 h-5 text-primary" />
@@ -162,7 +162,7 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
                       variant={filters.interests.includes(interest) ? "default" : "outline"}
                       className={`cursor-pointer transition-all ${
                         filters.interests.includes(interest)
-                          ? "bg-gradient-to-r from-primary to-chart-2 text-white"
+                          ? "bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white"
                           : ""
                       }`}
                       onClick={() => toggleInterest(interest)}
@@ -186,7 +186,7 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
                 Reset
               </Button>
               <Button
-                className="flex-1 bg-gradient-to-r from-primary to-chart-2"
+                className="flex-1 bg-gradient-to-r from-primary to-chart-2 animate-gradient"
                 onClick={handleApply}
                 data-testid="button-apply-filters"
               >

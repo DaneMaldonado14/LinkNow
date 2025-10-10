@@ -95,7 +95,7 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
   return (
     <div className="h-screen overflow-y-auto bg-background pb-20">
       <div className="relative">
-        <div className="h-32 bg-gradient-to-r from-primary via-chart-2 to-primary relative overflow-hidden">
+        <div className="h-32 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient relative overflow-hidden">
           <div className="absolute inset-0 bg-black/20" />
         </div>
 
@@ -116,7 +116,7 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
             <div className="relative">
               <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
                 <AvatarImage src={profile.photo || undefined} alt={profile.name} />
-                <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20">
+                <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
                   {initials}
                 </AvatarFallback>
               </Avatar>
