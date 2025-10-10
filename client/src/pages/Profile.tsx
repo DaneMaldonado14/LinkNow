@@ -43,7 +43,6 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         name={profile.name}
         age={profile.age}
         bio={profile.bio}
-        location="Location not available"
         interests={profile.interests}
         connections={totalConnections}
         isOnline={true}
