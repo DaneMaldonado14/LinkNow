@@ -29,6 +29,7 @@ export interface IStorage {
   
   // Profile operations
   getProfile(userId: string): Promise<Profile | undefined>;
+  checkUsernameAvailability(username: string): Promise<boolean>;
   createProfile(profile: InsertProfile): Promise<Profile>;
   updateProfile(profile: UpdateProfile): Promise<Profile | undefined>;
   getUserWithProfile(userId: string): Promise<UserWithProfile | undefined>;
@@ -84,6 +85,15 @@ export class DatabaseStorage implements IStorage {
       .from(profiles)
       .where(eq(profiles.userId, userId));
     return profile;
+  }
+
+  async checkUsernameAvailability(username: string): Promise<boolean> {
+    const [profile] = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.username, username))
+      .limit(1);
+    return !profile; // Returns true if username is available (no profile found)
   }
 
   async createProfile(profileData: InsertProfile): Promise<Profile> {

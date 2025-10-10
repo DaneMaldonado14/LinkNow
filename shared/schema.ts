@@ -31,6 +31,10 @@ export const profiles = pgTable("profiles", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }).unique(),
   name: text("name").notNull(),
+  username: varchar("username").notNull().unique(),
+  occupation: text("occupation"),
+  education: text("education"),
+  company: text("company"),
   phoneNumber: varchar("phone_number"),
   phoneVerified: boolean("phone_verified").default(false),
   age: integer("age").notNull(),
@@ -97,6 +101,10 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
   updatedAt: true,
 }).extend({
   age: z.number().min(18, "Must be 18 or older"),
+  username: z.string()
+    .min(3, "Username must be at least 3 characters")
+    .max(30, "Username must be at most 30 characters")
+    .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
   minAge: z.number().min(18).max(99).default(18),
   maxAge: z.number().min(18).max(99).default(99),
   maxDistance: z.number().min(50).max(528000).default(500),

@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Camera, Plus, X, Check } from "lucide-react";
+import { Camera, Plus, X, Check, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { useMutation } from "@tanstack/react-query";
@@ -22,15 +22,30 @@ interface CreateProfileProps {
   onComplete: () => void;
 }
 
+// Predefined interests list
+const PREDEFINED_INTERESTS = [
+  "Technology", "Music", "Art", "Sports", "Travel", "Food",
+  "Photography", "Gaming", "Fitness", "Reading", "Movies", "Fashion",
+  "Entrepreneurship", "Networking", "Startups", "Design", "Marketing",
+  "Coffee", "Hiking", "Yoga", "Dancing", "Cooking", "Pets", "Volunteering"
+];
+
 export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [step, setStep] = useState(1);
   
   // Step 1: Basic info
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
+  const [checkingUsername, setCheckingUsername] = useState(false);
+  const [occupation, setOccupation] = useState("");
+  const [education, setEducation] = useState("");
+  const [company, setCompany] = useState("");
   const [age, setAge] = useState("");
   const [bio, setBio] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
   const [currentInterest, setCurrentInterest] = useState("");
+  const [showCustomInput, setShowCustomInput] = useState(false);
   
   // Step 2: Preferences
   const [minAge, setMinAge] = useState(18);
@@ -44,6 +59,38 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   };
   
   const { toast } = useToast();
+
+  // Username validation with debouncing
+  useEffect(() => {
+    if (!username) {
+      setUsernameAvailable(null);
+      return;
+    }
+
+    // Validate username format first
+    const usernameRegex = /^[a-zA-Z0-9_]+$/;
+    if (username.length < 3 || username.length > 30 || !usernameRegex.test(username)) {
+      setUsernameAvailable(false);
+      return;
+    }
+
+    const timeoutId = setTimeout(async () => {
+      setCheckingUsername(true);
+      try {
+        const res = await fetch(`/api/profile/check-username/${username}`, {
+          credentials: 'include'
+        });
+        const data = await res.json();
+        setUsernameAvailable(data.available);
+      } catch (error) {
+        console.error("Error checking username:", error);
+      } finally {
+        setCheckingUsername(false);
+      }
+    }, 500); // 500ms debounce
+
+    return () => clearTimeout(timeoutId);
+  }, [username]);
 
   const createProfileMutation = useMutation({
     mutationFn: async (profileData: any) => {
@@ -66,10 +113,19 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
     },
   });
 
+  const toggleInterest = (interest: string) => {
+    if (interests.includes(interest)) {
+      setInterests(interests.filter(i => i !== interest));
+    } else {
+      setInterests([...interests, interest]);
+    }
+  };
+
   const addInterest = () => {
     if (currentInterest.trim() && !interests.includes(currentInterest.trim())) {
       setInterests([...interests, currentInterest.trim()]);
       setCurrentInterest("");
+      setShowCustomInput(false);
     }
   };
 
@@ -78,10 +134,19 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   };
 
   const handleSubmit = () => {
-    if (!name || !age || !bio) {
+    if (!name || !username || !age || !bio) {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!usernameAvailable) {
+      toast({
+        title: "Invalid Username",
+        description: "Please choose a valid and available username",
         variant: "destructive",
       });
       return;
@@ -99,6 +164,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
 
     createProfileMutation.mutate({
       name,
+      username,
+      occupation: occupation || undefined,
+      education: education || undefined,
+      company: company || undefined,
       age: ageNum,
       bio,
       interests,
@@ -152,7 +221,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-foreground">Full Name</Label>
+                <Label htmlFor="name" className="text-foreground">Full Name *</Label>
                 <Input
                   id="name"
                   value={name}
@@ -164,7 +233,40 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="age" className="text-foreground">Age (18+ only)</Label>
+                <Label htmlFor="username" className="text-foreground">Username *</Label>
+                <div className="relative">
+                  <Input
+                    id="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    placeholder="Choose a unique username"
+                    data-testid="input-username"
+                    className="bg-card border-card-border pr-10"
+                  />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                    {checkingUsername && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
+                    {!checkingUsername && username && usernameAvailable === true && (
+                      <CheckCircle className="w-4 h-4 text-green-500" data-testid="icon-username-available" />
+                    )}
+                    {!checkingUsername && username && usernameAvailable === false && (
+                      <XCircle className="w-4 h-4 text-destructive" data-testid="icon-username-unavailable" />
+                    )}
+                  </div>
+                </div>
+                {username && usernameAvailable === false && (
+                  <p className="text-xs text-destructive" data-testid="text-username-error">
+                    Username is taken or invalid (3-30 chars, letters, numbers, underscores only)
+                  </p>
+                )}
+                {username && usernameAvailable === true && (
+                  <p className="text-xs text-green-500" data-testid="text-username-success">
+                    Username is available!
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="age" className="text-foreground">Age (18+ only) *</Label>
                 <Input
                   id="age"
                   type="number"
@@ -174,6 +276,42 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                   data-testid="input-age"
                   className="bg-card border-card-border"
                   min="18"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="occupation" className="text-foreground">Occupation</Label>
+                <Input
+                  id="occupation"
+                  value={occupation}
+                  onChange={(e) => setOccupation(e.target.value)}
+                  placeholder="e.g., Software Engineer (optional)"
+                  data-testid="input-occupation"
+                  className="bg-card border-card-border"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="education" className="text-foreground">Education</Label>
+                <Input
+                  id="education"
+                  value={education}
+                  onChange={(e) => setEducation(e.target.value)}
+                  placeholder="e.g., Computer Science (optional)"
+                  data-testid="input-education"
+                  className="bg-card border-card-border"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="company" className="text-foreground">Company</Label>
+                <Input
+                  id="company"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder="e.g., Tech Corp (optional)"
+                  data-testid="input-company"
+                  className="bg-card border-card-border"
                 />
               </div>
 
@@ -190,45 +328,99 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="interests" className="text-foreground">Interests</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="interests"
-                    value={currentInterest}
-                    onChange={(e) => setCurrentInterest(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && addInterest()}
-                    placeholder="Add an interest"
-                    data-testid="input-interest"
-                    className="bg-card border-card-border"
-                  />
-                  <Button
-                    type="button"
-                    onClick={addInterest}
-                    data-testid="button-add-interest"
-                    variant="secondary"
-                  >
-                    Add
-                  </Button>
-                </div>
-                {interests.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {interests.map((interest, idx) => (
+              <div className="space-y-3">
+                <Label className="text-foreground">Interests (Select or add your own)</Label>
+                
+                {/* Predefined interests */}
+                <div className="flex flex-wrap gap-2">
+                  {PREDEFINED_INTERESTS.map((interest) => {
+                    const isSelected = interests.includes(interest);
+                    return (
                       <Badge
-                        key={idx}
-                        variant="secondary"
-                        className="bg-primary/10 text-primary border-primary/20 pr-1"
-                        data-testid={`badge-interest-${idx}`}
+                        key={interest}
+                        onClick={() => toggleInterest(interest)}
+                        className={`cursor-pointer transition-all ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-primary to-chart-2 text-white border-transparent'
+                            : 'bg-card text-muted-foreground border-card-border hover-elevate'
+                        }`}
+                        data-testid={`interest-option-${interest.toLowerCase()}`}
                       >
                         {interest}
-                        <button
-                          onClick={() => removeInterest(interest)}
-                          className="ml-2 p-0.5 hover:bg-primary/20 rounded-full"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
+                        {isSelected && <Check className="w-3 h-3 ml-1" />}
                       </Badge>
-                    ))}
+                    );
+                  })}
+                </div>
+
+                {/* Selected interests (including custom ones) */}
+                {interests.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">Your selected interests:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {interests.map((interest, idx) => (
+                        <Badge
+                          key={idx}
+                          variant="secondary"
+                          className="bg-primary/10 text-primary border-primary/20 pr-1"
+                          data-testid={`badge-interest-${idx}`}
+                        >
+                          {interest}
+                          <button
+                            onClick={() => removeInterest(interest)}
+                            className="ml-2 p-0.5 hover:bg-primary/20 rounded-full"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Custom interest input */}
+                {!showCustomInput ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowCustomInput(true)}
+                    data-testid="button-add-custom-interest"
+                    className="w-full"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Custom Interest
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Input
+                      id="interests"
+                      value={currentInterest}
+                      onChange={(e) => setCurrentInterest(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && addInterest()}
+                      placeholder="Type a custom interest"
+                      data-testid="input-custom-interest"
+                      className="bg-card border-card-border"
+                      autoFocus
+                    />
+                    <Button
+                      type="button"
+                      onClick={addInterest}
+                      data-testid="button-save-custom-interest"
+                      variant="secondary"
+                    >
+                      Add
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        setShowCustomInput(false);
+                        setCurrentInterest("");
+                      }}
+                      variant="ghost"
+                      size="icon"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
                   </div>
                 )}
               </div>
@@ -238,7 +430,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
               size="lg"
               className="w-full rounded-full text-lg py-6"
               onClick={() => setStep(2)}
-              disabled={!name || !age || !bio || parseInt(age) < 18}
+              disabled={!name || !username || !usernameAvailable || !age || !bio || parseInt(age) < 18}
               data-testid="button-next-step"
             >
               Next: Set Preferences
