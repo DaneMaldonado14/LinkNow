@@ -153,6 +153,23 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
               Blocked Users
             </Button>
             <div className="space-y-2">
+              <Label className="text-foreground">Visibility Settings</Label>
+              <p className="text-sm text-muted-foreground">Control who can see you</p>
+              <div className="space-y-2">
+                {["Anyone", "Friends", "Mutual Interests"].map((mode) => (
+                  <Button
+                    key={mode}
+                    variant={profileData?.visibilityMode === mode ? 'default' : 'outline'}
+                    className="w-full"
+                    onClick={() => updateProfileMutation.mutate({ visibilityMode: mode })}
+                    data-testid={`button-visibility-settings-${mode.toLowerCase().replace(' ', '-')}`}
+                  >
+                    {mode}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
               <Label className="text-foreground">Allow Messages From</Label>
               <div className="flex gap-2">
                 <Button

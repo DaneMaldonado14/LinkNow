@@ -54,6 +54,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [maxAge, setMaxAge] = useState(99);
   const [maxDistance, setMaxDistance] = useState(500);
   const [distanceStep, setDistanceStep] = useState(distanceToStep(500));
+  const [visibilityMode, setVisibilityMode] = useState("Anyone");
 
   const handleDistanceChange = (step: number) => {
     setDistanceStep(step);
@@ -186,6 +187,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       minAge,
       maxAge,
       maxDistance,
+      visibilityMode,
       locationEnabled: true,
     });
   };
@@ -506,6 +508,40 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>50 ft</span>
                   <span>100 mi</span>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label className="text-foreground">Visibility Settings</Label>
+                <p className="text-sm text-muted-foreground">Control who can see you</p>
+                <div className="space-y-2">
+                  {["Anyone", "Friends", "Mutual Interests"].map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setVisibilityMode(mode)}
+                      data-testid={`button-visibility-${mode.toLowerCase().replace(' ', '-')}`}
+                      className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
+                        visibilityMode === mode
+                          ? 'border-primary bg-primary/10'
+                          : 'border-card-border bg-card hover-elevate'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-semibold text-foreground">{mode}</p>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {mode === "Anyone" && "Everyone nearby can see you"}
+                            {mode === "Friends" && "Only your connections can see you"}
+                            {mode === "Mutual Interests" && "People with shared interests can see you"}
+                          </p>
+                        </div>
+                        {visibilityMode === mode && (
+                          <Check className="w-5 h-5 text-primary" />
+                        )}
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>

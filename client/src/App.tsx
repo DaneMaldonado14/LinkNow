@@ -45,6 +45,18 @@ function Router() {
     return localStorage.getItem('premiumOfferShown') === 'true';
   });
 
+  const currentUser = user as any;
+
+  // Clear consent and premium offer flags if user doesn't have a profile (new user)
+  useEffect(() => {
+    if (isAuthenticated && !currentUser?.profile) {
+      localStorage.removeItem('consentAccepted');
+      localStorage.removeItem('premiumOfferShown');
+      setConsentAccepted(false);
+      setPremiumOfferShown(false);
+    }
+  }, [isAuthenticated, currentUser?.profile]);
+
   // Initialize location tracking for authenticated users
   useLocation();
 
@@ -65,8 +77,6 @@ function Router() {
     setPreviousTab(newTab);
     setViewState({ type: 'main', tab: newTab });
   };
-
-  const currentUser = user as any;
 
   const handleConsentAccept = () => {
     localStorage.setItem('consentAccepted', 'true');
