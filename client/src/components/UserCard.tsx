@@ -41,7 +41,7 @@ export default function UserCard({
     <div
       onClick={onClick}
       data-testid={`card-user-${id}`}
-      className="relative rounded-2xl overflow-hidden bg-card border border-card-border shadow-lg hover-elevate active-elevate-2 cursor-pointer group"
+      className="relative rounded-2xl overflow-hidden bg-card border border-card-border shadow-lg hover-elevate active-elevate-2 cursor-pointer group transition-opacity duration-200"
     >
       <div className="aspect-[3/4] relative">
         {photo ? (
@@ -56,16 +56,16 @@ export default function UserCard({
           </div>
         )}
         
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-200" />
         
         <div className="absolute top-3 right-3">
           <button
             onClick={handleSave}
             data-testid={`button-save-${id}`}
-            className={`p-2 rounded-full backdrop-blur-sm transition-all ${
+            className={`p-2 rounded-full backdrop-blur-md transition-all shadow-md hover-elevate active-elevate-2 ${
               isSaved 
                 ? 'bg-primary text-primary-foreground' 
-                : 'bg-background/20 text-white hover:bg-background/40'
+                : 'bg-background/30 text-white'
             }`}
           >
             <Bookmark className={`w-5 h-5 ${isSaved ? 'fill-current' : ''}`} />
@@ -73,7 +73,7 @@ export default function UserCard({
         </div>
 
         <div className="absolute top-3 left-3">
-          <Badge variant="secondary" className="bg-primary/90 text-primary-foreground border-0 backdrop-blur-sm">
+          <Badge variant="secondary" className="bg-primary/90 text-primary-foreground border-0 backdrop-blur-md shadow-md">
             <MapPin className="w-3 h-3 mr-1" />
             {formatProximityDistance(distance)}
           </Badge>
@@ -81,14 +81,14 @@ export default function UserCard({
 
         {isOnline && (
           <div className="absolute top-3 left-20">
-            <Badge variant="secondary" className="bg-chart-3/90 text-white border-0 backdrop-blur-sm">
+            <Badge variant="secondary" className="bg-chart-3/90 text-white border-0 backdrop-blur-md shadow-md">
               Online
             </Badge>
           </div>
         )}
 
         <div className="absolute bottom-0 left-0 right-0 p-4">
-          <h3 className="text-xl font-bold text-white mb-1">
+          <h3 className="text-xl font-bold text-white mb-1 drop-shadow-lg">
             {name}
           </h3>
           {bio && (

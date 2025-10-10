@@ -5,6 +5,7 @@ import SearchBar from "@/components/SearchBar";
 import ProximityMap from "@/components/ProximityMap";
 import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
+import SkeletonLoader from "@/components/SkeletonLoader";
 import { Button } from "@/components/ui/button";
 import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings } from "lucide-react";
 import { formatProximityDistance } from "@/lib/distanceUtils";
@@ -133,18 +134,18 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary">
-        <div className="absolute inset-0 bg-black/20" />
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary shadow-lg">
+        <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">
-            <h1 className="text-2xl font-bold text-white">Discover</h1>
+            <h1 className="text-2xl font-bold text-white drop-shadow-lg">Discover</h1>
             <div className="flex gap-2">
               <Button
                 size="icon"
                 variant="ghost"
                 onClick={() => queryClient.invalidateQueries({ queryKey: [`/api/nearby?maxDistance=${filters.maxDistance}`] })}
                 data-testid="button-refresh-users"
-                className="text-white/80 hover:text-white"
+                className="text-white/90"
               >
                 <RefreshCw className="w-5 h-5" />
               </Button>
@@ -153,7 +154,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 variant="ghost"
                 onClick={() => onSettingsClick?.()}
                 data-testid="button-settings-discover"
-                className="text-white/80 hover:text-white"
+                className="text-white/90"
               >
                 <Settings className="w-5 h-5" />
               </Button>
@@ -162,7 +163,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                 onClick={() => setViewMode('grid')}
                 data-testid="button-view-grid"
-                className={viewMode === 'grid' ? '' : 'text-white/80 hover:text-white'}
+                className={viewMode === 'grid' ? '' : 'text-white/90'}
               >
                 <Grid3x3 className="w-5 h-5" />
               </Button>
@@ -171,7 +172,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 variant={viewMode === 'map' ? 'secondary' : 'ghost'}
                 onClick={() => setViewMode('map')}
                 data-testid="button-view-map"
-                className={viewMode === 'map' ? '' : 'text-white/80 hover:text-white'}
+                className={viewMode === 'map' ? '' : 'text-white/90'}
               >
                 <Map className="w-5 h-5" />
               </Button>
@@ -202,9 +203,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
       <div className="flex-1 overflow-y-auto pb-20">
         {isLoading ? (
-          <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">Loading nearby users...</p>
-          </div>
+          <SkeletonLoader type="card" count={4} />
         ) : viewMode === 'grid' ? (
           <div className="space-y-4">
             {mappedUsers.length === 0 ? (
@@ -230,9 +229,9 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
             {/* Friend Requests Section - Grid View */}
             <div className="px-4">
-              <div className="bg-card rounded-xl p-4 border border-card-border">
+              <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
                 <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <UserPlus className="w-5 h-5 text-primary" />
+                  <UserPlus className="w-5 h-5 text-primary drop-shadow-sm" />
                   Friend Requests
                 </h3>
                 <div className="space-y-2">
@@ -269,9 +268,9 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
             {/* Recently Clicked Section - Grid View */}
             <div className="px-4 pb-4">
-              <div className="bg-card rounded-xl p-4 border border-card-border">
+              <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
                 <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary" />
+                  <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
                   Recently Clicked
                 </h3>
                 <div className="space-y-2">
@@ -310,9 +309,9 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             </div>
 
             {/* Friend Requests Section */}
-            <div className="bg-card rounded-xl p-4 border border-card-border">
+            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
               <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-primary" />
+                <UserPlus className="w-5 h-5 text-primary drop-shadow-sm" />
                 Friend Requests
               </h3>
               <div className="space-y-2">
@@ -347,9 +346,9 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             </div>
 
             {/* Recently Clicked Section */}
-            <div className="bg-card rounded-xl p-4 border border-card-border">
+            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
               <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-primary" />
+                <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
                 Recently Clicked
               </h3>
               <div className="space-y-2">
