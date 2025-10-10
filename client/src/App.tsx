@@ -182,6 +182,7 @@ function Router() {
         {activeTab === 'discover' && (
           <Discover 
             onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
+            onSettingsClick={() => setViewState({ type: 'settings' })}
           />
         )}
         {activeTab === 'messages' && (

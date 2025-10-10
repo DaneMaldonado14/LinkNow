@@ -14,9 +14,10 @@ import type { UserWithProfile } from "@shared/schema";
 
 interface DiscoverProps {
   onMessageClick?: (userId: string, userName: string) => void;
+  onSettingsClick?: () => void;
 }
 
-export default function Discover({ onMessageClick }: DiscoverProps) {
+export default function Discover({ onMessageClick, onSettingsClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
@@ -150,7 +151,7 @@ export default function Discover({ onMessageClick }: DiscoverProps) {
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => setFilterOpen(true)}
+                onClick={() => onSettingsClick?.()}
                 data-testid="button-settings-discover"
                 className="text-white/80 hover:text-white"
               >
