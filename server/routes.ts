@@ -358,6 +358,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
             userSockets.set(userId, ws);
             console.log(`User ${userId} connected via WebSocket`);
           }
+        } else if (message.type === 'message') {
+          // Handle chat message
+          if (userId && message.receiverId && message.content) {
+            try {
+              // Save message to storage
+              const savedMessage = await storage.createMessage({
+                senderId: userId,
+                receiverId: message.receiverId,
+                content: message.content,
+              });
+
+              // Send to receiver if they're connected
+              const receiverSocket = userSockets.get(message.receiverId);
+              if (receiverSocket && receiverSocket.readyState === WebSocket.OPEN) {
+                receiverSocket.send(JSON.stringify({
+                  type: 'message',
+                  id: savedMessage.id,
+                  senderId: userId,
+                  content: message.content,
+                  timestamp: savedMessage.createdAt,
+                }));
+              }
+
+              // Send confirmation back to sender
+              ws.send(JSON.stringify({
+                type: 'message_sent',
+                id: savedMessage.id,
+                timestamp: savedMessage.createdAt,
+              }));
+            } catch (error) {
+              console.error('Error saving message:', error);
+              ws.send(JSON.stringify({
+                type: 'error',
+                message: 'Failed to send message',
+              }));
+            }
+          }
         } else if (message.type === 'typing') {
           // Broadcast typing indicator
           const receiverSocket = userSockets.get(message.receiverId);

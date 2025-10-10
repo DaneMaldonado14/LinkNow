@@ -17,7 +17,7 @@ export default function Landing() {
           </h1>
           
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Connect with people nearby in real-time. Network, chat, and build connections within 50-500 feet.
+            Connect with people nearby in real-time. Network, chat, and build meaningful connections.
           </p>
 
           <Button
