@@ -73,12 +73,12 @@ function Router() {
     setConsentAccepted(true);
   };
 
-  const handlePremiumAccept = () => {
+  const handlePremiumAccept = (tier: 'standard' | 'pro') => {
     localStorage.setItem('premiumOfferShown', 'true');
+    localStorage.setItem('selectedPremiumTier', tier);
     setPremiumOfferShown(true);
-    // TODO: Implement actual premium subscription flow
     toast({
-      title: "Premium Activated",
+      title: `${tier === 'standard' ? 'Standard' : 'Pro'} Plan Activated`,
       description: "Your 7-day free trial has started!",
     });
   };

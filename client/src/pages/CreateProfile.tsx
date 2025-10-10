@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Plus, X, Check, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { PhotoUploader } from "@/components/PhotoUploader";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { useMutation } from "@tanstack/react-query";
@@ -46,6 +47,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [interests, setInterests] = useState<string[]>([]);
   const [currentInterest, setCurrentInterest] = useState("");
   const [showCustomInput, setShowCustomInput] = useState(false);
+  const [photoURL, setPhotoURL] = useState<string>("");
   
   // Step 2: Preferences
   const [minAge, setMinAge] = useState(18);
@@ -113,6 +115,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
     },
   });
 
+  const handlePhotoUploadComplete = (photoPath: string) => {
+    setPhotoURL(photoPath);
+  };
+
   const toggleInterest = (interest: string) => {
     if (interests.includes(interest)) {
       setInterests(interests.filter(i => i !== interest));
@@ -171,7 +177,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       age: ageNum,
       bio,
       interests,
-      photo: '',
+      photo: photoURL || '',
       minAge,
       maxAge,
       maxDistance,
@@ -204,19 +210,23 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
             <div className="flex flex-col items-center space-y-4">
               <div className="relative group">
                 <Avatar className="w-32 h-32 border-4 border-primary/20">
-                  <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20">
-                    <Camera className="w-12 h-12 text-muted-foreground" />
-                  </AvatarFallback>
+                  {photoURL ? (
+                    <AvatarImage src={photoURL} alt={name || "Profile"} />
+                  ) : (
+                    <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20">
+                      <Camera className="w-12 h-12 text-muted-foreground" />
+                    </AvatarFallback>
+                  )}
                 </Avatar>
-                <button
-                  onClick={() => console.log('Upload photo clicked')}
-                  data-testid="button-upload-photo"
-                  className="absolute bottom-0 right-0 p-2 bg-primary text-primary-foreground rounded-full hover-elevate active-elevate-2 shadow-lg"
-                >
-                  <Plus className="w-5 h-5" />
-                </button>
+                <div className="absolute bottom-0 right-0">
+                  <PhotoUploader
+                    onUploadComplete={handlePhotoUploadComplete}
+                    buttonClassName="p-2 bg-primary text-primary-foreground rounded-full hover-elevate active-elevate-2 shadow-lg"
+                    buttonContent={<Plus className="w-5 h-5" />}
+                  />
+                </div>
               </div>
-              <p className="text-sm text-muted-foreground">Add a profile photo</p>
+              <p className="text-sm text-muted-foreground">Upload your profile photo</p>
             </div>
 
             <div className="space-y-4">
