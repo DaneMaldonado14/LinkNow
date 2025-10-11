@@ -400,6 +400,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         senderId,
       });
       
+      // Check messaging privacy settings
+      const receiverProfile = await storage.getProfile(messageData.receiverId);
+      if (!receiverProfile) {
+        return res.status(404).json({ message: "Recipient not found" });
+      }
+      
+      const visibilityMode = receiverProfile.visibilityMode || "Anyone";
+      
+      if (visibilityMode === "Friends") {
+        // Check if they are connected
+        const connection = await storage.getConnectionsBetweenUsers(senderId, messageData.receiverId);
+        if (!connection || connection.status !== 'accepted') {
+          return res.status(403).json({ message: "You can only message your connections" });
+        }
+      } else if (visibilityMode === "Mutual Interests") {
+        // Check if they have shared interests
+        const senderProfile = await storage.getProfile(senderId);
+        if (!senderProfile) {
+          return res.status(404).json({ message: "Your profile not found" });
+        }
+        
+        const senderInterests = senderProfile.interests || [];
+        const receiverInterests = receiverProfile.interests || [];
+        const hasSharedInterests = senderInterests.some((interest: string) => 
+          receiverInterests.includes(interest)
+        );
+        
+        if (!hasSharedInterests) {
+          return res.status(403).json({ message: "You can only message people with shared interests" });
+        }
+      }
+      
       const message = await storage.sendMessage(messageData);
       
       // Send message via WebSocket if receiver is online
