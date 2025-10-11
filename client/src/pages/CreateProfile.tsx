@@ -512,8 +512,8 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
               </div>
 
               <div className="space-y-3">
-                <Label className="text-foreground">Visibility Settings</Label>
-                <p className="text-sm text-muted-foreground">Control who can see you</p>
+                <Label className="text-foreground">Messaging Privacy</Label>
+                <p className="text-sm text-muted-foreground">Control who can message you</p>
                 <div className="space-y-2">
                   {["Anyone", "Friends", "Mutual Interests"].map((mode) => (
                     <button
@@ -531,9 +531,9 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                         <div>
                           <p className="font-semibold text-foreground">{mode}</p>
                           <p className="text-sm text-muted-foreground mt-1">
-                            {mode === "Anyone" && "Everyone nearby can see you"}
-                            {mode === "Friends" && "Only your connections can see you"}
-                            {mode === "Mutual Interests" && "People with shared interests can see you"}
+                            {mode === "Anyone" && "Everyone nearby can message you"}
+                            {mode === "Friends" && "Only your connections can message you"}
+                            {mode === "Mutual Interests" && "People with shared interests can message you"}
                           </p>
                         </div>
                         {visibilityMode === mode && (

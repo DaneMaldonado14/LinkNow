@@ -194,8 +194,8 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
               Blocked Users
             </Button>
             <div className="space-y-2">
-              <Label className="text-foreground">Visibility Settings</Label>
-              <p className="text-sm text-muted-foreground">Control who can see you</p>
+              <Label className="text-foreground">Messaging Privacy</Label>
+              <p className="text-sm text-muted-foreground">Control who can message you</p>
               <div className="space-y-2">
                 {["Anyone", "Friends", "Mutual Interests"].map((mode) => (
                   <Button
@@ -208,27 +208,6 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
                     {mode}
                   </Button>
                 ))}
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-foreground">Allow Messages From</Label>
-              <div className="flex gap-2">
-                <Button
-                  variant={profileData?.allowMessagesFrom === 'friends' ? 'default' : 'outline'}
-                  className="flex-1"
-                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'friends' })}
-                  data-testid="button-messages-friends"
-                >
-                  Friends Only
-                </Button>
-                <Button
-                  variant={profileData?.allowMessagesFrom === 'anyone' ? 'default' : 'outline'}
-                  className="flex-1"
-                  onClick={() => updateProfileMutation.mutate({ allowMessagesFrom: 'anyone' })}
-                  data-testid="button-messages-anyone"
-                >
-                  Anyone
-                </Button>
               </div>
             </div>
           </CardContent>
