@@ -411,6 +411,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (visibilityMode === "Friends") {
         // Check if they are connected
         const connection = await storage.getConnectionsBetweenUsers(senderId, messageData.receiverId);
+        console.log('[Messaging Privacy] Checking connection:', { 
+          senderId, 
+          receiverId: messageData.receiverId, 
+          connection: connection ? { id: connection.id, status: connection.status, requesterId: connection.requesterId, receiverId: connection.receiverId } : null 
+        });
         if (!connection || connection.status !== 'accepted') {
           return res.status(403).json({ message: "You can only message your connections" });
         }
