@@ -52,21 +52,12 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         isOwnProfile={true}
         onEditProfile={onEditProfile || (() => console.log('Edit profile'))}
         onSettings={onSettings}
+        onAnalytics={onAnalytics}
         socialLinks={socialLinks}
         photo={profile.photo || undefined}
       />
 
       <div className="p-4">
-        {onAnalytics && (
-          <Button
-            className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold mt-3 mb-3"
-            onClick={onAnalytics}
-            data-testid="button-view-analytics"
-          >
-            View Analytics
-          </Button>
-        )}
-
         <div className="space-y-4">
         {(profile.occupation || profile.education || profile.company || profile.location) && (
           <Card className="p-4 bg-card border-card-border">

@@ -16,6 +16,7 @@ interface ProfileHeaderProps {
   isOwnProfile?: boolean;
   onEditProfile?: () => void;
   onSettings?: () => void;
+  onAnalytics?: () => void;
   socialLinks?: {
     instagram?: string;
     linkedin?: string;
@@ -36,6 +37,7 @@ export default function ProfileHeader({
   isOwnProfile = false,
   onEditProfile,
   onSettings,
+  onAnalytics,
   socialLinks = {}
 }: ProfileHeaderProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -123,6 +125,16 @@ export default function ProfileHeader({
                 </Badge>
               ))}
             </div>
+          )}
+
+          {onAnalytics && isOwnProfile && (
+            <Button
+              className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold"
+              onClick={onAnalytics}
+              data-testid="button-view-analytics"
+            >
+              View Analytics
+            </Button>
           )}
 
           {Object.keys(socialLinks).length > 0 && (
