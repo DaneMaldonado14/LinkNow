@@ -11,7 +11,7 @@ import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings } from "lucide-react
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { UserWithProfile } from "@shared/schema";
+import type { UserWithProfile, Profile } from "@shared/schema";
 
 interface DiscoverProps {
   onMessageClick?: (userId: string, userName: string) => void;
@@ -29,6 +29,22 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     interests: [],
   });
   const { toast } = useToast();
+
+  // Load user's profile to get saved distance preference
+  const { data: userProfile } = useQuery<Profile>({
+    queryKey: ["/api/profile"],
+  });
+
+  // Initialize filters from user's profile when it loads
+  useEffect(() => {
+    if (userProfile) {
+      setFilters(prev => ({
+        ...prev,
+        maxDistance: userProfile.maxDistance || 500,
+        ageRange: [userProfile.minAge || 18, userProfile.maxAge || 65],
+      }));
+    }
+  }, [userProfile]);
 
   const { data: nearbyUsers = [], isLoading, error } = useQuery<UserWithProfile[]>({
     queryKey: [`/api/nearby?maxDistance=${filters.maxDistance}`],
@@ -48,6 +64,15 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
     return () => clearInterval(interval);
   }, [filters.maxDistance]);
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (updates: Partial<Profile>) => {
+      await apiRequest("PATCH", "/api/profile", updates);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+    },
+  });
 
   const addConnectionMutation = useMutation({
     mutationFn: async (receiverId: string) => {
@@ -194,6 +219,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         currentFilters={filters}
         onApply={(newFilters) => {
           setFilters(newFilters);
+          // Save the new maxDistance preference to the user's profile
+          updateProfileMutation.mutate({
+            maxDistance: newFilters.maxDistance,
+            minAge: newFilters.ageRange[0],
+            maxAge: newFilters.ageRange[1],
+          });
           toast({
             title: "Filters Applied",
             description: `Showing users within ${newFilters.maxDistance}ft`,

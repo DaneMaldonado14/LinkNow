@@ -103,6 +103,14 @@ Preferred communication style: Simple, everyday language.
 - TypeScript for type safety
 - Tailwind CSS with PostCSS
 
+**Recent Updates (October 11, 2025):**
+- ✅ Distance preference persistence: maxDistance now loads from profile and persists across refreshes
+- ✅ Messaging Privacy wording: changed from "Visibility Settings" to "Messaging Privacy" (controls who can message)
+- ✅ Messaging restrictions backend: enforces Friends/Mutual Interests privacy modes via connection status
+- ✅ Premium tier spacing increased: gap-12 md:gap-16 for better visual separation
+- ✅ Multiline bio support: added whitespace-pre-line to preserve line breaks
+- ✅ View Analytics button relocated: now in ProfileHeader after interests section
+
 **Recent Updates (October 10, 2025):**
 - ✅ Fixed duplicate users in Discover page (deduplication in getNearbyUsers)
 - ✅ Removed phone verification requirement from onboarding
@@ -151,6 +159,7 @@ Preferred communication style: Simple, everyday language.
 **Completed Features:**
 - GPS-based proximity detection with configurable range (50ft-100mi)
 - Smart distance slider transitioning from feet to miles
+- Distance preference persistence (saves to profile, loads on refresh)
 - Rounded distance display (no exact distances shown)
 - Real-time WebSocket chat with message persistence and relay
 - Connection management system with Friend Requests UI
