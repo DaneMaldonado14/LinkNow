@@ -102,7 +102,7 @@ export default function ProfileHeader({
             )}
           </div>
 
-          <p className="text-sm text-foreground leading-relaxed">{bio}</p>
+          <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">{bio}</p>
 
           <div className="flex items-center gap-4">
             <div>
