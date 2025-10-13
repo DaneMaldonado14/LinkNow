@@ -87,10 +87,25 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
       setSelectedUser(null);
     },
-    onError: () => {
+    onError: (error: Error) => {
+      // Parse the error message from the backend
+      let errorMessage = "Failed to send connection request";
+      
+      // Error format from apiRequest is "STATUS: message"
+      const errorText = error.message;
+      if (errorText.includes("Connection already exists")) {
+        errorMessage = "You already have a connection with this user";
+      } else if (errorText.includes(":")) {
+        // Extract message after status code
+        const parts = errorText.split(":");
+        if (parts.length > 1) {
+          errorMessage = parts.slice(1).join(":").trim();
+        }
+      }
+      
       toast({
         title: "Error",
-        description: "Failed to send connection request",
+        description: errorMessage,
         variant: "destructive",
       });
     },

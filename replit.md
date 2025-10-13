@@ -103,6 +103,13 @@ Preferred communication style: Simple, everyday language.
 - TypeScript for type safety
 - Tailwind CSS with PostCSS
 
+**Recent Updates (October 13, 2025):**
+- ✅ Saved Profiles feature: Users can save/bookmark profiles from UserPopup, view them in Settings
+- ✅ Blocked Users feature: Users can block others from UserPopup dropdown, view blocked list in Settings
+- ✅ Basic plan features updated: Unlimited Discovery, Standard Messaging, Basic Analytics, Interest-Based Filtering
+- ✅ Premium/Pro plans now include Interest-Based Filtering feature
+- ✅ Friend request error handling: Shows specific error messages (e.g., "You already have a connection with this user")
+
 **Recent Updates (October 11, 2025):**
 - ✅ Distance preference persistence: maxDistance now loads from profile and persists across refreshes
 - ✅ Messaging Privacy wording: changed from "Visibility Settings" to "Messaging Privacy" (controls who can message)
@@ -179,6 +186,8 @@ Preferred communication style: Simple, everyday language.
 - Floating/swaying animation on proximity map markers
 - Directional page transitions for natural navigation flow
 - San Francisco system font throughout entire app
+- Saved Profiles: Bookmark users from UserPopup, view saved list in Settings
+- Blocked Users: Block users from UserPopup, manage blocked list in Settings
 
 **In Progress:**
 - Language localization support
