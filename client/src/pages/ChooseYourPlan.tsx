@@ -16,10 +16,10 @@ const PLANS = [
     billingType: "monthly" as const,
     description: "Perfect for getting started",
     features: [
-      "500ft proximity range",
-      "Basic discovery",
-      "Standard messaging",
-      "5 connections per day"
+      "Unlimited Discovery",
+      "Standard Messaging",
+      "Basic Analytics",
+      "Interest-Based Filtering"
     ],
     popular: false,
     cta: "Current Plan",
@@ -34,6 +34,7 @@ const PLANS = [
     features: [
       "Unlimited Discovery",
       "Advanced Analytics",
+      "Interest-Based Filtering",
       "Profile Boost",
       "Premium Badge",
       "Ad-Free Experience",
@@ -53,6 +54,7 @@ const PLANS = [
     features: [
       "Unlimited Discovery",
       "Advanced Analytics",
+      "Interest-Based Filtering",
       "Profile Boost",
       "Premium Badge",
       "Ad-Free Experience",
