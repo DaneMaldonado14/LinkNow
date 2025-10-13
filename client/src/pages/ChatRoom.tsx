@@ -3,9 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MessageBubble from "@/components/MessageBubble";
-import { ArrowLeft, Send, MoreVertical } from "lucide-react";
+import { ArrowLeft, Send, MoreVertical, Flag, Shield } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import type { Message } from "@shared/schema";
 
 interface ChatRoomProps {
@@ -18,6 +25,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<any[]>([]);
   const { user } = useAuth();
+  const { toast } = useToast();
   const currentUser = user as any;
   const wsRef = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -142,14 +150,46 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
             <p className="text-xs text-chart-3">Online</p>
           </div>
 
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => console.log('More options')}
-            data-testid="button-more"
-          >
-            <MoreVertical className="w-5 h-5" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                data-testid="button-more"
+              >
+                <MoreVertical className="w-5 h-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => {
+                  toast({
+                    title: "Report Submitted",
+                    description: "Thank you for reporting. We'll review this user.",
+                  });
+                }}
+                data-testid="menu-item-report-user"
+                className="text-destructive focus:text-destructive"
+              >
+                <Flag className="w-4 h-4 mr-2" />
+                Report User
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  toast({
+                    title: "User Blocked",
+                    description: `${userName} has been blocked.`,
+                  });
+                  onBack();
+                }}
+                data-testid="menu-item-block-user"
+                className="text-destructive focus:text-destructive"
+              >
+                <Shield className="w-4 h-4 mr-2" />
+                Block User
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 

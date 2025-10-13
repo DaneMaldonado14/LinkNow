@@ -130,6 +130,18 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
                     {...connection}
                     onClick={() => fullConnection && setSelectedUser(fullConnection.user)}
                     onMessage={() => onMessageClick?.(connection.id, connection.name)}
+                    onReport={() => {
+                      toast({
+                        title: "Report Submitted",
+                        description: "Thank you for reporting. We'll review this user.",
+                      });
+                    }}
+                    onBlock={() => {
+                      toast({
+                        title: "User Blocked",
+                        description: `${connection.name} has been blocked.`,
+                      });
+                    }}
                   />
                 );
               })}

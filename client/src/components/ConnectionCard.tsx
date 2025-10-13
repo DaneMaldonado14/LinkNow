@@ -1,7 +1,13 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MessageCircle, MapPin, X, Check } from "lucide-react";
+import { MessageCircle, MapPin, X, Check, MoreVertical, Flag, Shield } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface ConnectionCardProps {
   id: string;
@@ -15,6 +21,8 @@ interface ConnectionCardProps {
   onMessage?: () => void;
   onAccept?: () => void;
   onDecline?: () => void;
+  onReport?: () => void;
+  onBlock?: () => void;
 }
 
 export default function ConnectionCard({
@@ -28,7 +36,9 @@ export default function ConnectionCard({
   onClick,
   onMessage,
   onAccept,
-  onDecline
+  onDecline,
+  onReport,
+  onBlock
 }: ConnectionCardProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
 
@@ -65,17 +75,52 @@ export default function ConnectionCard({
 
       <div className="flex gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
         {status === 'connected' && (
-          <Button
-            size="icon"
-            variant="default"
-            onClick={() => {
-              onMessage?.();
-              console.log(`Message ${name}`);
-            }}
-            data-testid={`button-message-${id}`}
-          >
-            <MessageCircle className="w-5 h-5" />
-          </Button>
+          <>
+            <Button
+              size="icon"
+              variant="default"
+              onClick={() => {
+                onMessage?.();
+                console.log(`Message ${name}`);
+              }}
+              data-testid={`button-message-${id}`}
+            >
+              <MessageCircle className="w-5 h-5" />
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  data-testid={`button-more-${id}`}
+                >
+                  <MoreVertical className="w-5 h-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => {
+                    onReport?.();
+                  }}
+                  data-testid={`menu-item-report-${id}`}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Flag className="w-4 h-4 mr-2" />
+                  Report User
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    onBlock?.();
+                  }}
+                  data-testid={`menu-item-block-${id}`}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Block User
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
         )}
 
         {status === 'pending-received' && (

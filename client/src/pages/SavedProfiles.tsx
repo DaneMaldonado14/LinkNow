@@ -5,6 +5,7 @@ import { ArrowLeft, Bookmark, UserMinus } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import UserPopup from "@/components/UserPopup";
 import type { UserWithProfile } from "@shared/schema";
 
 interface SavedProfilesProps {
@@ -14,6 +15,7 @@ interface SavedProfilesProps {
 
 export default function SavedProfiles({ onBack, onUserClick }: SavedProfilesProps) {
   const { toast } = useToast();
+  const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
 
   const { data: savedProfiles = [], isLoading } = useQuery<UserWithProfile[]>({
     queryKey: ["/api/saved-profiles"],
@@ -93,7 +95,7 @@ export default function SavedProfiles({ onBack, onUserClick }: SavedProfilesProp
               >
                 <div className="flex items-center gap-3">
                   <div
-                    onClick={() => onUserClick?.(user.id, user.profile?.name || "User")}
+                    onClick={() => setSelectedUser(user)}
                     className="flex-1 flex items-center gap-3"
                   >
                     <div className="relative">
@@ -164,6 +166,33 @@ export default function SavedProfiles({ onBack, onUserClick }: SavedProfilesProp
           </div>
         )}
       </div>
+
+      {/* User Popup Modal */}
+      {selectedUser && (
+        <UserPopup
+          isOpen={!!selectedUser}
+          onClose={() => setSelectedUser(null)}
+          user={{
+            id: selectedUser.id,
+            name: selectedUser.profile?.name || '',
+            age: selectedUser.profile?.age || 0,
+            bio: selectedUser.profile?.bio || '',
+            interests: selectedUser.profile?.interests || [],
+            photo: selectedUser.profile?.photo || '',
+            distance: selectedUser.distance,
+            mutualConnections: selectedUser.mutualConnections,
+          }}
+          onMessage={() => {
+            if (selectedUser.profile) {
+              onUserClick?.(selectedUser.id, selectedUser.profile.name);
+            }
+            setSelectedUser(null);
+          }}
+          onAddFriend={() => {
+            setSelectedUser(null);
+          }}
+        />
+      )}
     </div>
   );
 }

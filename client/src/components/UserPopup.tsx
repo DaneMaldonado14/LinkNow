@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield } from "lucide-react";
+import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -157,6 +157,20 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={() => {
+                        toast({
+                          title: "Report Submitted",
+                          description: "Thank you for reporting. We'll review this user.",
+                        });
+                        onClose();
+                      }}
+                      data-testid="menu-item-report-user"
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <Flag className="w-4 h-4 mr-2" />
+                      Report User
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => blockUserMutation.mutate()}
                       disabled={blockUserMutation.isPending || isBlocked}

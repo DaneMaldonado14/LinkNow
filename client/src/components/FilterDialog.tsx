@@ -3,8 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
-import { X, SlidersHorizontal } from "lucide-react";
+import { X, SlidersHorizontal, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { 
   MIN_DISTANCE_STEP, 
   MAX_DISTANCE_STEP, 
@@ -31,9 +37,21 @@ const COMMON_INTERESTS = [
   "Gaming", "Photography", "Fitness", "Reading", "Movies", "Coffee"
 ];
 
+const ALL_INTERESTS = [
+  "Tech", "Music", "Art", "Sports", "Travel", "Food",
+  "Gaming", "Photography", "Fitness", "Reading", "Movies", "Coffee",
+  "Cooking", "Hiking", "Yoga", "Dancing", "Writing", "Fashion",
+  "Design", "Entrepreneurship", "Investing", "Crypto", "NFTs", "AI",
+  "Meditation", "Podcasts", "Volunteering", "Pets", "Cars", "Motorcycles",
+  "Cycling", "Running", "Swimming", "Basketball", "Soccer", "Tennis",
+  "Golf", "Baseball", "Football", "Hockey", "Skateboarding", "Surfing",
+  "Skiing", "Snowboarding", "Rock Climbing", "Camping", "Fishing", "Hunting"
+];
+
 export default function FilterDialog({ isOpen, onClose, onApply, currentFilters }: FilterDialogProps) {
   const [filters, setFilters] = useState<FilterOptions>(currentFilters);
   const [distanceStep, setDistanceStep] = useState(distanceToStep(currentFilters.maxDistance));
+  const [showAllInterests, setShowAllInterests] = useState(false);
 
   const handleApply = () => {
     onApply(filters);
@@ -153,7 +171,7 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
 
               {/* Interests Filter */}
               <div className="space-y-3">
-                <Label className="text-base font-semibold text-foreground">Interests</Label>
+                <Label className="text-base font-semibold text-foreground">Interest-Based Matching</Label>
                 <p className="text-sm text-muted-foreground">Select interests to match</p>
                 <div className="flex flex-wrap gap-2">
                   {COMMON_INTERESTS.map((interest) => (
@@ -171,6 +189,15 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
                       {interest}
                     </Badge>
                   ))}
+                  <Badge
+                    variant="outline"
+                    className="cursor-pointer transition-all border-primary text-primary hover:bg-primary/10"
+                    onClick={() => setShowAllInterests(true)}
+                    data-testid="badge-view-all-interests"
+                  >
+                    View All
+                    <ChevronRight className="w-3 h-3 ml-1" />
+                  </Badge>
                 </div>
               </div>
             </div>
@@ -196,6 +223,41 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
           </motion.div>
         </>
       )}
+
+      {/* All Interests Dialog */}
+      <Dialog open={showAllInterests} onOpenChange={setShowAllInterests}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">All Interests</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-wrap gap-2 p-4">
+            {ALL_INTERESTS.map((interest) => (
+              <Badge
+                key={interest}
+                variant={filters.interests.includes(interest) ? "default" : "outline"}
+                className={`cursor-pointer transition-all ${
+                  filters.interests.includes(interest)
+                    ? "bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white"
+                    : ""
+                }`}
+                onClick={() => toggleInterest(interest)}
+                data-testid={`badge-all-interest-${interest.toLowerCase()}`}
+              >
+                {interest}
+              </Badge>
+            ))}
+          </div>
+          <div className="flex justify-end gap-3 p-4 border-t">
+            <Button
+              variant="outline"
+              onClick={() => setShowAllInterests(false)}
+              data-testid="button-close-all-interests"
+            >
+              Done
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AnimatePresence>
   );
 }
