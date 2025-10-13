@@ -111,6 +111,13 @@ Preferred communication style: Simple, everyday language.
 - ✅ Friend request error handling: Shows specific error messages (e.g., "You already have a connection with this user")
 - ✅ Add Friend button visibility: Hides after connection exists, Message button centers automatically
 - ✅ Chat messages loading fix: Existing conversations now display message history correctly
+- ✅ Report functionality: Added Report option to UserPopup, Connections, and ChatRoom menus
+- ✅ Auto-dismiss toasts: Toast notifications now auto-dismiss after 3 seconds with animated progress bar
+- ✅ Connections page actions: 3-dot menu with Report and Block options for connected users
+- ✅ Saved Profiles navigation: Back button goes to Settings, clicking user opens popup (not chat)
+- ✅ ChatRoom actions menu: Functional 3-dot menu in header with Report and Block options
+- ✅ Expanded interests: View All button in filters shows 48 interests instead of just 12
+- ✅ Interest-Based Matching: Renamed from "Interests" in FilterDialog for clarity
 
 **Recent Updates (October 11, 2025):**
 - ✅ Distance preference persistence: maxDistance now loads from profile and persists across refreshes
