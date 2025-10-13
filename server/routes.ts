@@ -394,6 +394,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/connections/:otherUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      
+      // Check if connection exists
+      const connection = await storage.getConnectionsBetweenUsers(userId, otherUserId);
+      if (!connection) {
+        return res.status(404).json({ message: "Connection not found" });
+      }
+      
+      await storage.deleteConnection(userId, otherUserId);
+      res.json({ message: "Connection removed successfully" });
+    } catch (error) {
+      console.error("Error deleting connection:", error);
+      res.status(500).json({ message: "Failed to delete connection" });
+    }
+  });
+
   // Message routes
   app.get('/api/messages/:otherUserId', isAuthenticated, async (req: any, res) => {
     try {

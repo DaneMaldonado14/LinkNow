@@ -49,6 +49,7 @@ export interface IStorage {
   // Connection operations
   createConnection(connection: InsertConnection): Promise<Connection>;
   updateConnectionStatus(id: number, status: 'pending' | 'accepted' | 'declined' | 'blocked'): Promise<Connection | undefined>;
+  deleteConnection(userId1: string, userId2: string): Promise<void>;
   getConnectionsBetweenUsers(userId1: string, userId2: string): Promise<Connection | undefined>;
   getAcceptedConnections(userId: string): Promise<ConnectionWithUser[]>;
   getPendingReceivedConnections(userId: string): Promise<ConnectionWithUser[]>;
@@ -261,6 +262,23 @@ export class DatabaseStorage implements IStorage {
       .where(eq(connections.id, id))
       .returning();
     return connection;
+  }
+
+  async deleteConnection(userId1: string, userId2: string): Promise<void> {
+    await db
+      .delete(connections)
+      .where(
+        or(
+          and(
+            eq(connections.requesterId, userId1),
+            eq(connections.receiverId, userId2)
+          ),
+          and(
+            eq(connections.requesterId, userId2),
+            eq(connections.receiverId, userId1)
+          )
+        )
+      );
   }
 
   async getConnectionsBetweenUsers(

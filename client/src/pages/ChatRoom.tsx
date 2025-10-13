@@ -3,16 +3,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MessageBubble from "@/components/MessageBubble";
-import { ArrowLeft, Send, MoreVertical, Flag, Shield } from "lucide-react";
+import { ArrowLeft, Send, MoreVertical, Flag, Shield, UserMinus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Message } from "@shared/schema";
 
 interface ChatRoomProps {
@@ -33,6 +34,32 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   // Fetch existing messages
   const { data: conversationData } = useQuery({
     queryKey: ["/api/messages", userId],
+  });
+
+  // Unfriend mutation
+  const unfriendMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/connections/${userId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/connections/check/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-received"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
+      toast({
+        title: "Connection Removed",
+        description: `You are no longer connected with ${userName}.`,
+      });
+      onBack();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove connection",
+        variant: "destructive",
+      });
+    },
   });
 
   useEffect(() => {
@@ -161,6 +188,14 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => unfriendMutation.mutate()}
+                disabled={unfriendMutation.isPending}
+                data-testid="menu-item-unfriend"
+              >
+                <UserMinus className="w-4 h-4 mr-2" />
+                Unfriend
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
                   toast({

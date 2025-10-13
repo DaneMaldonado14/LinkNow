@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MessageCircle, MapPin, X, Check, MoreVertical, Flag, Shield } from "lucide-react";
+import { MessageCircle, MapPin, X, Check, MoreVertical, Flag, Shield, UserMinus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +23,7 @@ interface ConnectionCardProps {
   onDecline?: () => void;
   onReport?: () => void;
   onBlock?: () => void;
+  onUnfriend?: () => void;
 }
 
 export default function ConnectionCard({
@@ -38,7 +39,8 @@ export default function ConnectionCard({
   onAccept,
   onDecline,
   onReport,
-  onBlock
+  onBlock,
+  onUnfriend
 }: ConnectionCardProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
 
@@ -98,6 +100,15 @@ export default function ConnectionCard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => {
+                    onUnfriend?.();
+                  }}
+                  data-testid={`menu-item-unfriend-${id}`}
+                >
+                  <UserMinus className="w-4 h-4 mr-2" />
+                  Unfriend
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => {
                     onReport?.();

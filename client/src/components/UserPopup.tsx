@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield, Flag } from "lucide-react";
+import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield, Flag, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -107,6 +107,32 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
     },
   });
 
+  // Unfriend mutation
+  const unfriendMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/connections/${user.id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/connections/check/${user.id}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-received"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
+      toast({
+        title: "Connection Removed",
+        description: `You are no longer connected with ${user.name}.`,
+      });
+      onClose();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove connection",
+        variant: "destructive",
+      });
+    },
+  });
+
   if (!isOpen) return null;
 
   return (
@@ -129,7 +155,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-x-4 top-[10vh] max-w-md max-h-[80vh] mx-auto bg-gradient-to-br from-card/95 to-card/90 animate-gradient backdrop-blur-xl rounded-3xl shadow-2xl border border-card-border z-50 overflow-y-auto"
+            className="fixed inset-x-4 top-[10vh] max-w-md max-h-[65vh] mx-auto bg-gradient-to-br from-card/95 to-card/90 animate-gradient backdrop-blur-xl rounded-3xl shadow-2xl border border-card-border z-50 overflow-y-auto"
             data-testid="user-popup"
           >
             {/* Header Actions */}
@@ -157,6 +183,16 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    {hasConnection && connectionData?.status === 'accepted' && (
+                      <DropdownMenuItem
+                        onClick={() => unfriendMutation.mutate()}
+                        disabled={unfriendMutation.isPending}
+                        data-testid="menu-item-unfriend"
+                      >
+                        <UserMinus className="w-4 h-4 mr-2" />
+                        Unfriend
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       onClick={() => {
                         toast({

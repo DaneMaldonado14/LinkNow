@@ -45,7 +45,25 @@ const ALL_INTERESTS = [
   "Meditation", "Podcasts", "Volunteering", "Pets", "Cars", "Motorcycles",
   "Cycling", "Running", "Swimming", "Basketball", "Soccer", "Tennis",
   "Golf", "Baseball", "Football", "Hockey", "Skateboarding", "Surfing",
-  "Skiing", "Snowboarding", "Rock Climbing", "Camping", "Fishing", "Hunting"
+  "Skiing", "Snowboarding", "Rock Climbing", "Camping", "Fishing", "Hunting",
+  "Gardening", "Baking", "Wine Tasting", "Beer Brewing", "Mixology", "Tea",
+  "Board Games", "Video Editing", "Film Making", "Acting", "Theater", "Comedy",
+  "Stand-Up", "Magic", "Juggling", "Knitting", "Sewing", "Crafts",
+  "DIY Projects", "Woodworking", "Pottery", "Painting", "Drawing", "Sculpture",
+  "Architecture", "Interior Design", "Graphic Design", "UX Design", "Web Development",
+  "App Development", "Data Science", "Machine Learning", "Robotics", "Astronomy",
+  "Space Exploration", "Physics", "Chemistry", "Biology", "Zoology", "Marine Biology",
+  "Environmental Science", "Climate Change", "Sustainability", "Renewable Energy", "Electric Vehicles",
+  "Self-Driving Cars", "Drones", "VR", "AR", "3D Printing", "Blockchain",
+  "Web3", "DeFi", "Metaverse", "Streaming", "Content Creation", "YouTube",
+  "TikTok", "Instagram", "Twitter", "LinkedIn", "Networking", "Public Speaking",
+  "Leadership", "Coaching", "Mentoring", "Teaching", "Education", "Learning",
+  "Psychology", "Philosophy", "History", "Politics", "Economics", "Law",
+  "Medicine", "Healthcare", "Nutrition", "Wellness", "Mental Health", "Therapy",
+  "Mindfulness", "Spirituality", "Religion", "Martial Arts", "Boxing", "MMA",
+  "CrossFit", "Pilates", "Zumba", "Spin Class", "Rowing", "Kayaking",
+  "Sailing", "Scuba Diving", "Snorkeling", "Windsurfing", "Kitesurfing", "Paragliding",
+  "Skydiving", "Bungee Jumping", "Rock Climbing", "Bouldering", "Mountain Biking", "Trail Running"
 ];
 
 export default function FilterDialog({ isOpen, onClose, onApply, currentFilters }: FilterDialogProps) {

@@ -48,6 +48,30 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
     },
   });
 
+  const unfriendMutation = useMutation({
+    mutationFn: async ({ userId, name }: { userId: string; name: string }) => {
+      await apiRequest("DELETE", `/api/connections/${userId}`);
+      return name;
+    },
+    onSuccess: (name) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-received"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
+      toast({
+        title: "Connection Removed",
+        description: `You are no longer connected with ${name}.`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove connection",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleAccept = (connectionId: number) => {
     updateConnectionMutation.mutate({ id: connectionId, status: "accepted" });
     toast({
@@ -61,6 +85,10 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
     toast({
       title: "Connection declined",
     });
+  };
+
+  const handleUnfriend = (userId: string, name: string) => {
+    unfriendMutation.mutate({ userId, name });
   };
 
   // Map connections to match ConnectionCard props
@@ -142,6 +170,7 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
                         description: `${connection.name} has been blocked.`,
                       });
                     }}
+                    onUnfriend={() => handleUnfriend(connection.id, connection.name)}
                   />
                 );
               })}
