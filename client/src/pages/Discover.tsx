@@ -85,6 +85,10 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         description: "Your connection request has been sent",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      // Invalidate connection check for this specific user
+      if (selectedUser) {
+        queryClient.invalidateQueries({ queryKey: [`/api/connections/check/${selectedUser.id}`] });
+      }
       setSelectedUser(null);
     },
     onError: (error: Error) => {

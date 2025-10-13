@@ -372,6 +372,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/connections/check/:otherUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      
+      const connection = await storage.getConnectionsBetweenUsers(userId, otherUserId);
+      
+      if (!connection) {
+        return res.json({ hasConnection: false, status: null });
+      }
+      
+      res.json({ 
+        hasConnection: true, 
+        status: connection.status,
+        isRequester: connection.requesterId === userId
+      });
+    } catch (error) {
+      console.error("Error checking connection:", error);
+      res.status(500).json({ message: "Failed to check connection" });
+    }
+  });
+
   // Message routes
   app.get('/api/messages/:otherUserId', isAuthenticated, async (req: any, res) => {
     try {

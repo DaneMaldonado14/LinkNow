@@ -29,7 +29,8 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
 
   useEffect(() => {
     if (conversationData) {
-      const msgs = (conversationData as any).messages || [];
+      // conversationData is already an array of messages
+      const msgs = Array.isArray(conversationData) ? conversationData : [];
       setMessages(msgs.map((msg: Message) => ({
         id: msg.id.toString(),
         message: msg.content,

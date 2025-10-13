@@ -47,8 +47,15 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
     enabled: isOpen,
   });
 
+  // Check connection status
+  const { data: connectionData } = useQuery<{ hasConnection: boolean; status: string | null; isRequester: boolean }>({
+    queryKey: [`/api/connections/check/${user.id}`],
+    enabled: isOpen,
+  });
+
   const isSaved = isSavedData?.isSaved || false;
   const isBlocked = isBlockedData?.isBlocked || false;
+  const hasConnection = connectionData?.hasConnection || false;
 
   // Save/unsave profile mutation
   const saveProfileMutation = useMutation({
@@ -275,22 +282,24 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
             {/* Action Buttons */}
             <div className="flex gap-3 p-6">
               <Button
-                className="flex-1 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold py-6"
+                className={`${hasConnection ? 'flex-1' : 'flex-1'} rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold py-6`}
                 onClick={onMessage}
                 data-testid="button-message"
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
                 Message
               </Button>
-              <Button
-                variant="outline"
-                className="flex-1 rounded-full border-2 font-semibold py-6"
-                onClick={onAddFriend}
-                data-testid="button-add-friend"
-              >
-                <UserPlus className="w-5 h-5 mr-2" />
-                Add Friend
-              </Button>
+              {!hasConnection && (
+                <Button
+                  variant="outline"
+                  className="flex-1 rounded-full border-2 font-semibold py-6"
+                  onClick={onAddFriend}
+                  data-testid="button-add-friend"
+                >
+                  <UserPlus className="w-5 h-5 mr-2" />
+                  Add Friend
+                </Button>
+              )}
             </div>
           </motion.div>
         </>
