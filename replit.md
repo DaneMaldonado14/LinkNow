@@ -104,6 +104,10 @@ Preferred communication style: Simple, everyday language.
 - Tailwind CSS with PostCSS
 
 **Recent Updates (October 13, 2025):**
+- ✅ Unfriend functionality: Full unfriend feature with DELETE endpoint and UI in Connections, UserPopup, and ChatRoom
+- ✅ UserPopup size reduced: Changed from max-h-[80vh] to max-h-[65vh] for better mobile UX
+- ✅ Expanded interests to 150+: FilterDialog "View All" now shows comprehensive list with scrolling
+- ✅ Toast feedback timing fix: Success toasts now only show after mutation completes (not premature)
 - ✅ Saved Profiles feature: Users can save/bookmark profiles from UserPopup, view them in Settings
 - ✅ Blocked Users feature: Users can block others from UserPopup dropdown, view blocked list in Settings
 - ✅ Basic plan features updated: Unlimited Discovery, Standard Messaging, Basic Analytics, Interest-Based Filtering
@@ -116,7 +120,6 @@ Preferred communication style: Simple, everyday language.
 - ✅ Connections page actions: 3-dot menu with Report and Block options for connected users
 - ✅ Saved Profiles navigation: Back button goes to Settings, clicking user opens popup (not chat)
 - ✅ ChatRoom actions menu: Functional 3-dot menu in header with Report and Block options
-- ✅ Expanded interests: View All button in filters shows 48 interests instead of just 12
 - ✅ Interest-Based Matching: Renamed from "Interests" in FilterDialog for clarity
 
 **Recent Updates (October 11, 2025):**

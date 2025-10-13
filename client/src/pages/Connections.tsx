@@ -22,6 +22,17 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
     queryKey: ["/api/connections"],
   });
 
+  // Debug logging
+  console.log('[Connections] Raw acceptedConnections:', acceptedConnections);
+  console.log('[Connections] Mapped connections:', acceptedConnections.map(conn => ({
+    connId: conn.id,
+    userId: conn.user?.id,
+    userName: conn.user?.profile?.name,
+    userFirstName: conn.user?.firstName,
+    userLastName: conn.user?.lastName,
+    hasProfile: !!conn.user?.profile
+  })));
+
   const { data: pendingReceived = [], isLoading: isLoadingPending } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections/pending-received"],
   });
