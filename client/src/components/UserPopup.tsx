@@ -1,9 +1,19 @@
-import { X, MessageCircle, UserPlus, Bookmark, MoreVertical } from "lucide-react";
+import { useState } from "react";
+import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatProximityDistance } from "@/lib/distanceUtils";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserPopupProps {
   isOpen: boolean;
@@ -23,6 +33,73 @@ interface UserPopupProps {
 }
 
 export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFriend }: UserPopupProps) {
+  const { toast } = useToast();
+
+  // Check if profile is saved
+  const { data: isSavedData } = useQuery<{ isSaved: boolean }>({
+    queryKey: [`/api/saved-profiles/check/${user.id}`],
+    enabled: isOpen,
+  });
+
+  // Check if user is blocked
+  const { data: isBlockedData } = useQuery<{ isBlocked: boolean }>({
+    queryKey: [`/api/blocked-users/check/${user.id}`],
+    enabled: isOpen,
+  });
+
+  const isSaved = isSavedData?.isSaved || false;
+  const isBlocked = isBlockedData?.isBlocked || false;
+
+  // Save/unsave profile mutation
+  const saveProfileMutation = useMutation({
+    mutationFn: async () => {
+      if (isSaved) {
+        await apiRequest("DELETE", `/api/saved-profiles/${user.id}`, {});
+      } else {
+        await apiRequest("POST", `/api/saved-profiles/${user.id}`, {});
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/saved-profiles/check/${user.id}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/saved-profiles"] });
+      toast({
+        title: isSaved ? "Profile Unsaved" : "Profile Saved",
+        description: isSaved ? "Profile removed from saved" : "Profile saved successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update saved status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Block user mutation
+  const blockUserMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/blocked-users/${user.id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/blocked-users/check/${user.id}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/blocked-users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
+      toast({
+        title: "User Blocked",
+        description: "User has been blocked successfully",
+      });
+      onClose();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to block user",
+        variant: "destructive",
+      });
+    },
+  });
+
   if (!isOpen) return null;
 
   return (
@@ -53,21 +130,37 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={onClose}
-                data-testid="button-close-popup"
-                className="bg-background/80 backdrop-blur hover:bg-background/90"
+                onClick={() => saveProfileMutation.mutate()}
+                disabled={saveProfileMutation.isPending}
+                data-testid={isSaved ? "button-unsave-profile" : "button-save-profile"}
+                className={`bg-background/80 backdrop-blur hover:bg-background/90 ${isSaved ? "text-primary" : ""}`}
               >
-                <Bookmark className="w-5 h-5" />
+                <Bookmark className={`w-5 h-5 ${isSaved ? "fill-current" : ""}`} />
               </Button>
               <div className="flex gap-2">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  data-testid="button-more"
-                  className="bg-background/80 backdrop-blur hover:bg-background/90"
-                >
-                  <MoreVertical className="w-5 h-5" />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      data-testid="button-more"
+                      className="bg-background/80 backdrop-blur hover:bg-background/90"
+                    >
+                      <MoreVertical className="w-5 h-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={() => blockUserMutation.mutate()}
+                      disabled={blockUserMutation.isPending || isBlocked}
+                      data-testid="menu-item-block-user"
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <Shield className="w-4 h-4 mr-2" />
+                      {isBlocked ? "Already Blocked" : "Block User"}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button
                   size="icon"
                   variant="ghost"

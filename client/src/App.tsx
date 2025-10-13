@@ -20,6 +20,8 @@ import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
 import Analytics from "@/pages/Analytics";
 import ChooseYourPlan from "@/pages/ChooseYourPlan";
+import SavedProfiles from "@/pages/SavedProfiles";
+import BlockedUsers from "@/pages/BlockedUsers";
 import EditProfile from "@/components/EditProfile";
 import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
@@ -30,6 +32,8 @@ type ViewState =
   | { type: 'settings' }
   | { type: 'analytics' }
   | { type: 'choosePlan' }
+  | { type: 'savedProfiles' }
+  | { type: 'blockedUsers' }
   | { type: 'editProfile' };
 
 function Router() {
@@ -179,6 +183,8 @@ function Router() {
         <Settings 
           onBack={() => handleTabChange('profile')}
           onUpgrade={() => setViewState({ type: 'choosePlan' })}
+          onSavedProfiles={() => setViewState({ type: 'savedProfiles' })}
+          onBlockedUsers={() => setViewState({ type: 'blockedUsers' })}
         />
       </PageTransition>
     );
@@ -199,6 +205,27 @@ function Router() {
     return (
       <PageTransition pageKey="choosePlan" direction="none">
         <ChooseYourPlan 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'savedProfiles') {
+    return (
+      <PageTransition pageKey="savedProfiles" direction="none">
+        <SavedProfiles 
+          onBack={() => setViewState({ type: 'settings' })}
+          onUserClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'blockedUsers') {
+    return (
+      <PageTransition pageKey="blockedUsers" direction="none">
+        <BlockedUsers 
           onBack={() => setViewState({ type: 'settings' })}
         />
       </PageTransition>

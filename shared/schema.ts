@@ -91,6 +91,20 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const savedProfiles = pgTable("saved_profiles", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  savedUserId: varchar("saved_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const blockedUsers = pgTable("blocked_users", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  blockedUserId: varchar("blocked_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert Schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -130,6 +144,16 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
   createdAt: true,
 });
 
+export const insertSavedProfileSchema = createInsertSchema(savedProfiles).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBlockedUserSchema = createInsertSchema(blockedUsers).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Update Schemas
 export const updateProfileSchema = insertProfileSchema.partial().required({ userId: true }).extend({
   phoneVerified: z.boolean().optional(),
@@ -152,6 +176,12 @@ export type InsertConnection = z.infer<typeof insertConnectionSchema>;
 
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
+
+export type SavedProfile = typeof savedProfiles.$inferSelect;
+export type InsertSavedProfile = z.infer<typeof insertSavedProfileSchema>;
+
+export type BlockedUser = typeof blockedUsers.$inferSelect;
+export type InsertBlockedUser = z.infer<typeof insertBlockedUserSchema>;
 
 // Extended types for API responses
 export type UserWithProfile = {

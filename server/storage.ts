@@ -4,6 +4,8 @@ import {
   locations,
   connections,
   messages,
+  savedProfiles,
+  blockedUsers,
   type User,
   type UpsertUser,
   type Profile,
@@ -15,6 +17,10 @@ import {
   type InsertConnection,
   type Message,
   type InsertMessage,
+  type SavedProfile,
+  type InsertSavedProfile,
+  type BlockedUser,
+  type InsertBlockedUser,
   type UserWithProfile,
   type ConnectionWithUser,
   type ConversationPreview,
@@ -55,6 +61,18 @@ export interface IStorage {
   markMessagesAsRead(senderId: string, receiverId: string): Promise<void>;
   getConversations(userId: string): Promise<ConversationPreview[]>;
   getUnreadCount(userId: string): Promise<number>;
+  
+  // Saved profiles operations
+  saveProfile(savedProfile: InsertSavedProfile): Promise<SavedProfile>;
+  unsaveProfile(userId: string, savedUserId: string): Promise<void>;
+  getSavedProfiles(userId: string): Promise<UserWithProfile[]>;
+  isProfileSaved(userId: string, savedUserId: string): Promise<boolean>;
+  
+  // Blocked users operations
+  blockUser(blockedUser: InsertBlockedUser): Promise<BlockedUser>;
+  unblockUser(userId: string, blockedUserId: string): Promise<void>;
+  getBlockedUsers(userId: string): Promise<UserWithProfile[]>;
+  isUserBlocked(userId: string, blockedUserId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -534,6 +552,108 @@ export class DatabaseStorage implements IStorage {
         )
       );
     return count;
+  }
+
+  // Saved profiles operations
+  async saveProfile(savedProfileData: InsertSavedProfile): Promise<SavedProfile> {
+    const [savedProfile] = await db
+      .insert(savedProfiles)
+      .values(savedProfileData)
+      .returning();
+    return savedProfile;
+  }
+
+  async unsaveProfile(userId: string, savedUserId: string): Promise<void> {
+    await db
+      .delete(savedProfiles)
+      .where(
+        and(
+          eq(savedProfiles.userId, userId),
+          eq(savedProfiles.savedUserId, savedUserId)
+        )
+      );
+  }
+
+  async getSavedProfiles(userId: string): Promise<UserWithProfile[]> {
+    const saved = await db
+      .select()
+      .from(savedProfiles)
+      .where(eq(savedProfiles.userId, userId))
+      .orderBy(desc(savedProfiles.createdAt));
+
+    const savedUsers: UserWithProfile[] = [];
+    for (const s of saved) {
+      const user = await this.getUserWithProfile(s.savedUserId);
+      if (user) {
+        savedUsers.push(user);
+      }
+    }
+    return savedUsers;
+  }
+
+  async isProfileSaved(userId: string, savedUserId: string): Promise<boolean> {
+    const [saved] = await db
+      .select()
+      .from(savedProfiles)
+      .where(
+        and(
+          eq(savedProfiles.userId, userId),
+          eq(savedProfiles.savedUserId, savedUserId)
+        )
+      )
+      .limit(1);
+    return !!saved;
+  }
+
+  // Blocked users operations
+  async blockUser(blockedUserData: InsertBlockedUser): Promise<BlockedUser> {
+    const [blockedUser] = await db
+      .insert(blockedUsers)
+      .values(blockedUserData)
+      .returning();
+    return blockedUser;
+  }
+
+  async unblockUser(userId: string, blockedUserId: string): Promise<void> {
+    await db
+      .delete(blockedUsers)
+      .where(
+        and(
+          eq(blockedUsers.userId, userId),
+          eq(blockedUsers.blockedUserId, blockedUserId)
+        )
+      );
+  }
+
+  async getBlockedUsers(userId: string): Promise<UserWithProfile[]> {
+    const blocked = await db
+      .select()
+      .from(blockedUsers)
+      .where(eq(blockedUsers.userId, userId))
+      .orderBy(desc(blockedUsers.createdAt));
+
+    const blockedUsersList: UserWithProfile[] = [];
+    for (const b of blocked) {
+      const user = await this.getUserWithProfile(b.blockedUserId);
+      if (user) {
+        blockedUsersList.push(user);
+      }
+    }
+    return blockedUsersList;
+  }
+
+  async isUserBlocked(userId: string, blockedUserId: string): Promise<boolean> {
+    const [blocked] = await db
+      .select()
+      .from(blockedUsers)
+      .where(
+        and(
+          eq(blockedUsers.userId, userId),
+          eq(blockedUsers.blockedUserId, blockedUserId)
+        )
+      )
+      .limit(1);
+    return !!blocked;
   }
 }
 

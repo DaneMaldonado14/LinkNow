@@ -480,6 +480,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Saved profiles routes
+  app.get('/api/saved-profiles', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const savedProfiles = await storage.getSavedProfiles(userId);
+      res.json(savedProfiles);
+    } catch (error) {
+      console.error("Error fetching saved profiles:", error);
+      res.status(500).json({ message: "Failed to fetch saved profiles" });
+    }
+  });
+
+  app.post('/api/saved-profiles/:savedUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { savedUserId } = req.params;
+      
+      const savedProfile = await storage.saveProfile({
+        userId,
+        savedUserId,
+      });
+      res.json(savedProfile);
+    } catch (error) {
+      console.error("Error saving profile:", error);
+      res.status(500).json({ message: "Failed to save profile" });
+    }
+  });
+
+  app.delete('/api/saved-profiles/:savedUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { savedUserId } = req.params;
+      
+      await storage.unsaveProfile(userId, savedUserId);
+      res.json({ message: "Profile unsaved successfully" });
+    } catch (error) {
+      console.error("Error unsaving profile:", error);
+      res.status(500).json({ message: "Failed to unsave profile" });
+    }
+  });
+
+  app.get('/api/saved-profiles/check/:savedUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { savedUserId } = req.params;
+      
+      const isSaved = await storage.isProfileSaved(userId, savedUserId);
+      res.json({ isSaved });
+    } catch (error) {
+      console.error("Error checking if profile is saved:", error);
+      res.status(500).json({ message: "Failed to check if profile is saved" });
+    }
+  });
+
+  // Blocked users routes
+  app.get('/api/blocked-users', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const blockedUsers = await storage.getBlockedUsers(userId);
+      res.json(blockedUsers);
+    } catch (error) {
+      console.error("Error fetching blocked users:", error);
+      res.status(500).json({ message: "Failed to fetch blocked users" });
+    }
+  });
+
+  app.post('/api/blocked-users/:blockedUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { blockedUserId } = req.params;
+      
+      const blockedUser = await storage.blockUser({
+        userId,
+        blockedUserId,
+      });
+      res.json(blockedUser);
+    } catch (error) {
+      console.error("Error blocking user:", error);
+      res.status(500).json({ message: "Failed to block user" });
+    }
+  });
+
+  app.delete('/api/blocked-users/:blockedUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { blockedUserId } = req.params;
+      
+      await storage.unblockUser(userId, blockedUserId);
+      res.json({ message: "User unblocked successfully" });
+    } catch (error) {
+      console.error("Error unblocking user:", error);
+      res.status(500).json({ message: "Failed to unblock user" });
+    }
+  });
+
+  app.get('/api/blocked-users/check/:blockedUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { blockedUserId } = req.params;
+      
+      const isBlocked = await storage.isUserBlocked(userId, blockedUserId);
+      res.json({ isBlocked });
+    } catch (error) {
+      console.error("Error checking if user is blocked:", error);
+      res.status(500).json({ message: "Failed to check if user is blocked" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time messaging

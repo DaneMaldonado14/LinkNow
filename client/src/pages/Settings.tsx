@@ -26,9 +26,11 @@ import { useTheme } from "@/hooks/useTheme";
 interface SettingsProps {
   onBack: () => void;
   onUpgrade?: () => void;
+  onSavedProfiles?: () => void;
+  onBlockedUsers?: () => void;
 }
 
-export default function Settings({ onBack, onUpgrade }: SettingsProps) {
+export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlockedUsers }: SettingsProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -143,7 +145,7 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => toast({ title: "Coming Soon", description: "Saved profiles feature launching soon" })}
+              onClick={onSavedProfiles}
               data-testid="button-saved-profiles"
             >
               <Bookmark className="w-5 h-5 mr-2" />
@@ -188,7 +190,7 @@ export default function Settings({ onBack, onUpgrade }: SettingsProps) {
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => toast({ title: "Coming Soon", description: "Blocked users feature is coming soon" })}
+              onClick={onBlockedUsers}
               data-testid="button-blocked-users"
             >
               Blocked Users
