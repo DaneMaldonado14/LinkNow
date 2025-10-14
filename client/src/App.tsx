@@ -181,7 +181,7 @@ function Router() {
     return (
       <PageTransition pageKey="settings" direction="none">
         <Settings 
-          onBack={() => handleTabChange('profile')}
+          onBack={() => handleTabChange('discover')}
           onUpgrade={() => setViewState({ type: 'choosePlan' })}
           onSavedProfiles={() => setViewState({ type: 'savedProfiles' })}
           onBlockedUsers={() => setViewState({ type: 'blockedUsers' })}

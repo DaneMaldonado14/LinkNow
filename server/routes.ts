@@ -451,6 +451,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         senderId,
       });
+
+      // Check if either user has blocked the other
+      const senderBlockedReceiver = await storage.isUserBlocked(senderId, messageData.receiverId);
+      const receiverBlockedSender = await storage.isUserBlocked(messageData.receiverId, senderId);
+      
+      if (senderBlockedReceiver || receiverBlockedSender) {
+        return res.status(403).json({ message: "Cannot send message to this user" });
+      }
       
       // Check messaging privacy settings
       const receiverProfile = await storage.getProfile(messageData.receiverId);
@@ -663,6 +671,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const { blockedUserId } = req.params;
+      
+      // First, unfriend the user if they're connected
+      try {
+        await storage.unfriend(userId, blockedUserId);
+      } catch (error) {
+        // It's okay if they weren't friends - continue with blocking
+      }
       
       const blockedUser = await storage.blockUser({
         userId,

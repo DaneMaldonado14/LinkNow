@@ -318,12 +318,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
               </Button>
               <Button
                 size="icon"
-                variant="ghost"
-                onClick={() => onSettingsClick?.()}
-                data-testid="button-settings-discover"
-                className="text-white/90"
+                variant={viewMode === 'map' ? 'secondary' : 'ghost'}
+                onClick={() => setViewMode('map')}
+                data-testid="button-view-map"
+                className={viewMode === 'map' ? '' : 'text-white/90'}
               >
-                <Settings className="w-5 h-5" />
+                <Map className="w-5 h-5" />
               </Button>
               <Button
                 size="icon"
@@ -336,12 +336,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
               </Button>
               <Button
                 size="icon"
-                variant={viewMode === 'map' ? 'secondary' : 'ghost'}
-                onClick={() => setViewMode('map')}
-                data-testid="button-view-map"
-                className={viewMode === 'map' ? '' : 'text-white/90'}
+                variant="ghost"
+                onClick={() => onSettingsClick?.()}
+                data-testid="button-settings-discover"
+                className="text-white/90"
               >
-                <Map className="w-5 h-5" />
+                <Settings className="w-5 h-5" />
               </Button>
             </div>
           </div>

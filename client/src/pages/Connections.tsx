@@ -237,7 +237,6 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
             bio: selectedUser.profile?.bio || '',
             interests: selectedUser.profile?.interests || [],
             photo: selectedUser.profile?.photo || '',
-            distance: selectedUser.distance,
             mutualConnections: selectedUser.mutualConnections,
             engagementScore: selectedUser.profile?.engagementScore,
           }}
