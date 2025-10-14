@@ -7,7 +7,7 @@ import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import SkeletonLoader from "@/components/SkeletonLoader";
 import { Button } from "@/components/ui/button";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users } from "lucide-react";
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -257,9 +257,26 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         ) : viewMode === 'grid' ? (
           <div className="space-y-4">
             {mappedUsers.length === 0 ? (
-              <div className="px-4">
+              <div className="px-4 space-y-4">
                 <div className="bg-card rounded-xl p-6 border border-card-border shadow-lg flex items-center justify-center">
                   <p className="text-muted-foreground">No nearby users found</p>
+                </div>
+                {/* Nearby Stats */}
+                <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+                  <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <Users className="w-4 h-4 text-primary" />
+                    Proximity Overview
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-secondary/30 rounded-lg p-3">
+                      <p className="text-2xl font-bold text-foreground">0</p>
+                      <p className="text-xs text-muted-foreground">Within Range</p>
+                    </div>
+                    <div className="bg-secondary/30 rounded-lg p-3">
+                      <p className="text-2xl font-bold text-foreground">-</p>
+                      <p className="text-xs text-muted-foreground">Closest User</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -358,6 +375,26 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 onUserClick={handleMapUserClick}
                 onRecenter={() => console.log('Recenter map')}
               />
+            </div>
+
+            {/* Nearby Stats */}
+            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+              <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Users className="w-4 h-4 text-primary" />
+                Proximity Overview
+              </h3>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-2xl font-bold text-foreground">{mappedUsers.length}</p>
+                  <p className="text-xs text-muted-foreground">Within Range</p>
+                </div>
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-2xl font-bold text-foreground">
+                    {mappedUsers.length > 0 ? formatProximityDistance(Math.min(...mappedUsers.map(u => u.distance))) : '-'}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Closest User</p>
+                </div>
+              </div>
             </div>
 
             {/* Friend Requests Section */}
