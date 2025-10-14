@@ -22,6 +22,7 @@ import Analytics from "@/pages/Analytics";
 import ChooseYourPlan from "@/pages/ChooseYourPlan";
 import SavedProfiles from "@/pages/SavedProfiles";
 import BlockedUsers from "@/pages/BlockedUsers";
+import DeletedChats from "@/pages/DeletedChats";
 import EditProfile from "@/components/EditProfile";
 import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
@@ -34,6 +35,7 @@ type ViewState =
   | { type: 'choosePlan' }
   | { type: 'savedProfiles' }
   | { type: 'blockedUsers' }
+  | { type: 'deletedChats' }
   | { type: 'editProfile' };
 
 function Router() {
@@ -185,6 +187,7 @@ function Router() {
           onUpgrade={() => setViewState({ type: 'choosePlan' })}
           onSavedProfiles={() => setViewState({ type: 'savedProfiles' })}
           onBlockedUsers={() => setViewState({ type: 'blockedUsers' })}
+          onDeletedChats={() => setViewState({ type: 'deletedChats' })}
         />
       </PageTransition>
     );
@@ -226,6 +229,16 @@ function Router() {
     return (
       <PageTransition pageKey="blockedUsers" direction="none">
         <BlockedUsers 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'deletedChats') {
+    return (
+      <PageTransition pageKey="deletedChats" direction="none">
+        <DeletedChats 
           onBack={() => setViewState({ type: 'settings' })}
         />
       </PageTransition>

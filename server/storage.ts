@@ -81,6 +81,8 @@ export interface IStorage {
   muteConversation(userId: string, otherUserId: string): Promise<void>;
   unmuteConversation(userId: string, otherUserId: string): Promise<void>;
   deleteConversation(userId: string, otherUserId: string): Promise<void>;
+  getDeletedConversations(userId: string): Promise<ConversationPreview[]>;
+  restoreConversation(userId: string, otherUserId: string): Promise<void>;
   
   // Saved profiles operations
   saveProfile(savedProfile: InsertSavedProfile): Promise<SavedProfile>;
@@ -734,6 +736,98 @@ export class DatabaseStorage implements IStorage {
         isDeleted: true,
       });
     }
+  }
+
+  async getDeletedConversations(userId: string): Promise<ConversationPreview[]> {
+    // Get all unique users the current user has messaged with
+    const sentMessages = await db
+      .select({ otherUserId: messages.receiverId })
+      .from(messages)
+      .where(eq(messages.senderId, userId))
+      .groupBy(messages.receiverId);
+
+    const receivedMessages = await db
+      .select({ otherUserId: messages.senderId })
+      .from(messages)
+      .where(eq(messages.receiverId, userId))
+      .groupBy(messages.senderId);
+
+    const otherUserIds = new Set([
+      ...sentMessages.map(m => m.otherUserId),
+      ...receivedMessages.map(m => m.otherUserId),
+    ]);
+
+    const conversations: ConversationPreview[] = [];
+
+    for (const otherUserId of Array.from(otherUserIds)) {
+      const [metadata] = await db
+        .select()
+        .from(conversationMetadata)
+        .where(
+          and(
+            eq(conversationMetadata.userId, userId),
+            eq(conversationMetadata.otherUserId, otherUserId)
+          )
+        )
+        .limit(1);
+
+      // Only include deleted conversations
+      if (!metadata?.isDeleted) continue;
+
+      const [lastMessage] = await db
+        .select()
+        .from(messages)
+        .where(
+          or(
+            and(
+              eq(messages.senderId, userId),
+              eq(messages.receiverId, otherUserId)
+            ),
+            and(
+              eq(messages.senderId, otherUserId),
+              eq(messages.receiverId, userId)
+            )
+          )
+        )
+        .orderBy(desc(messages.createdAt))
+        .limit(1);
+
+      if (!lastMessage) continue;
+
+      const otherUser = await this.getUserWithProfile(otherUserId);
+      if (!otherUser || !otherUser.profile) continue;
+
+      conversations.push({
+        userId: otherUserId,
+        userName: otherUser.profile.name,
+        userPhoto: otherUser.profile.photo || '',
+        lastMessage: lastMessage.content,
+        lastMessageTime: lastMessage.createdAt,
+        unreadCount: 0,
+        isOnline: otherUser.isOnline || false,
+        isPinned: false,
+        isMuted: false,
+      });
+    }
+
+    // Sort by most recent message
+    conversations.sort((a, b) => 
+      new Date(b.lastMessageTime).getTime() - new Date(a.lastMessageTime).getTime()
+    );
+
+    return conversations;
+  }
+
+  async restoreConversation(userId: string, otherUserId: string): Promise<void> {
+    await db
+      .update(conversationMetadata)
+      .set({ isDeleted: false, updatedAt: new Date() })
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      );
   }
 
   // Saved profiles operations

@@ -457,7 +457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const receiverBlockedSender = await storage.isUserBlocked(messageData.receiverId, senderId);
       
       if (senderBlockedReceiver || receiverBlockedSender) {
-        return res.status(403).json({ message: "Cannot send message to this user" });
+        return res.status(403).json({ message: "You or this user has blocked the other. Messages cannot be sent." });
       }
       
       // Check messaging privacy settings
@@ -601,6 +601,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/conversations/deleted', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const deletedConversations = await storage.getDeletedConversations(userId);
+      res.json(deletedConversations);
+    } catch (error) {
+      console.error("Error fetching deleted conversations:", error);
+      res.status(500).json({ message: "Failed to fetch deleted conversations" });
+    }
+  });
+
+  app.post('/api/conversations/:otherUserId/restore', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      await storage.restoreConversation(userId, otherUserId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error restoring conversation:", error);
+      res.status(500).json({ message: "Failed to restore conversation" });
+    }
+  });
+
   // Saved profiles routes
   app.get('/api/saved-profiles', isAuthenticated, async (req: any, res) => {
     try {
@@ -674,7 +697,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // First, unfriend the user if they're connected
       try {
-        await storage.unfriend(userId, blockedUserId);
+        await storage.deleteConnection(userId, blockedUserId);
       } catch (error) {
         // It's okay if they weren't friends - continue with blocking
       }
@@ -926,6 +949,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Handle chat message
           if (userId && message.receiverId && message.content) {
             try {
+              // Check if either user has blocked the other
+              const senderBlockedReceiver = await storage.isUserBlocked(userId, message.receiverId);
+              const receiverBlockedSender = await storage.isUserBlocked(message.receiverId, userId);
+              
+              if (senderBlockedReceiver || receiverBlockedSender) {
+                ws.send(JSON.stringify({
+                  type: 'error',
+                  message: 'You or this user has blocked the other. Messages cannot be sent.',
+                }));
+                return;
+              }
+
               // Save message to storage
               const savedMessage = await storage.sendMessage({
                 senderId: userId,

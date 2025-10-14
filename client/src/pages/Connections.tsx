@@ -83,6 +83,32 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
     },
   });
 
+  const blockUserMutation = useMutation({
+    mutationFn: async ({ userId, name }: { userId: string; name: string }) => {
+      await apiRequest("POST", `/api/blocked-users/${userId}`, {});
+      return name;
+    },
+    onSuccess: (name) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-received"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/blocked-users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      toast({
+        title: "User Blocked",
+        description: `${name} has been blocked and removed from your connections.`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to block user",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleAccept = (connectionId: number) => {
     updateConnectionMutation.mutate({ id: connectionId, status: "accepted" });
     toast({
@@ -176,18 +202,7 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
                     {...connection}
                     onClick={() => fullConnection && setSelectedUser(fullConnection.user)}
                     onMessage={() => onMessageClick?.(connection.id, connection.name)}
-                    onReport={() => {
-                      toast({
-                        title: "Report Submitted",
-                        description: "Thank you for reporting. We'll review this user.",
-                      });
-                    }}
-                    onBlock={() => {
-                      toast({
-                        title: "User Blocked",
-                        description: `${connection.name} has been blocked.`,
-                      });
-                    }}
+                    onBlock={() => blockUserMutation.mutate({ userId: connection.id, name: connection.name })}
                     onUnfriend={() => handleUnfriend(connection.id, connection.name)}
                   />
                 );

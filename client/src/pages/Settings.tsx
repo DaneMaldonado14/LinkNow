@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { 
   ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
-  Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark
+  Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark, MessageCircleOff
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -36,9 +36,10 @@ interface SettingsProps {
   onUpgrade?: () => void;
   onSavedProfiles?: () => void;
   onBlockedUsers?: () => void;
+  onDeletedChats?: () => void;
 }
 
-export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlockedUsers }: SettingsProps) {
+export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats }: SettingsProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -205,6 +206,15 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
               data-testid="button-blocked-users"
             >
               Blocked Users
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={onDeletedChats}
+              data-testid="button-deleted-chats"
+            >
+              <MessageCircleOff className="w-5 h-5 mr-2" />
+              Deleted Chats
             </Button>
             <div className="space-y-2">
               <Label className="text-foreground">Messaging Privacy</Label>

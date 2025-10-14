@@ -118,6 +118,13 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
             isSent: false,
             status: 'delivered' as const,
           }]);
+        } else if (data.type === 'error') {
+          // Handle error messages (e.g., blocked user)
+          toast({
+            title: "Cannot send message",
+            description: data.message || "An error occurred",
+            variant: "destructive",
+          });
         }
       } catch (error) {
         console.error('Error parsing WebSocket message:', error);
