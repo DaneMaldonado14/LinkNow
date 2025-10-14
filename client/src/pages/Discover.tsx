@@ -36,7 +36,7 @@ interface DiscoverProps {
 
 export default function Discover({ onMessageClick, onSettingsClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
