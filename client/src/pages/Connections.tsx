@@ -239,6 +239,7 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
             photo: selectedUser.profile?.photo || '',
             distance: selectedUser.distance,
             mutualConnections: selectedUser.mutualConnections,
+            engagementScore: selectedUser.profile?.engagementScore,
           }}
           onMessage={() => {
             if (selectedUser.profile) {

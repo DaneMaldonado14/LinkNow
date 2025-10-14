@@ -181,6 +181,7 @@ export default function SavedProfiles({ onBack, onUserClick }: SavedProfilesProp
             photo: selectedUser.profile?.photo || '',
             distance: selectedUser.distance,
             mutualConnections: selectedUser.mutualConnections,
+            engagementScore: selectedUser.profile?.engagementScore,
           }}
           onMessage={() => {
             if (selectedUser.profile) {

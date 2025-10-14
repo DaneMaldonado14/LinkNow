@@ -443,6 +443,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             photo: selectedUser.profile?.photo || '',
             distance: selectedUser.distance,
             mutualConnections: selectedUser.mutualConnections,
+            engagementScore: selectedUser.profile?.engagementScore,
           }}
           onMessage={() => {
             if (onMessageClick && selectedUser) {
