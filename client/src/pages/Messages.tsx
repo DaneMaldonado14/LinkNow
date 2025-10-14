@@ -89,7 +89,9 @@ export default function Messages({ onChatClick }: MessagesProps) {
     lastMessage: chat.lastMessage,
     timestamp: new Date(chat.lastMessageTime),
     unreadCount: chat.unreadCount,
-    isOnline: chat.isOnline
+    isOnline: chat.isOnline,
+    isPinned: chat.isPinned,
+    isMuted: chat.isMuted
   }));
 
   return (
