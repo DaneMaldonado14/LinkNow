@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ChatPreview from "@/components/ChatPreview";
 import SearchBar from "@/components/SearchBar";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { ConversationPreview } from "@shared/schema";
 
 interface MessagesProps {
@@ -12,10 +13,60 @@ interface MessagesProps {
 export default function Messages({ onChatClick }: MessagesProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: conversations = [], isLoading, error } = useQuery<ConversationPreview[]>({
     queryKey: ["/api/conversations"],
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      await apiRequest("DELETE", `/api/conversations/${userId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      toast({
+        title: "Conversation deleted",
+        description: "This conversation has been removed",
+      });
+    },
+  });
+
+  const pinMutation = useMutation({
+    mutationFn: async ({ userId, isPinned }: { userId: string; isPinned: boolean }) => {
+      const endpoint = isPinned ? "unpin" : "pin";
+      await apiRequest("POST", `/api/conversations/${userId}/${endpoint}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+    },
+  });
+
+  const muteMutation = useMutation({
+    mutationFn: async ({ userId, isMuted }: { userId: string; isMuted: boolean }) => {
+      const endpoint = isMuted ? "unmute" : "mute";
+      await apiRequest("POST", `/api/conversations/${userId}/${endpoint}`);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      toast({
+        title: variables.isMuted ? "Notifications unmuted" : "Notifications muted",
+        description: variables.isMuted ? "You'll receive notifications from this chat" : "You won't receive notifications from this chat",
+      });
+    },
+  });
+
+  const handleDelete = (userId: string) => {
+    deleteMutation.mutate(userId);
+  };
+
+  const handleTogglePin = (userId: string, isPinned: boolean) => {
+    pinMutation.mutate({ userId, isPinned });
+  };
+
+  const handleToggleMute = (userId: string, isMuted: boolean) => {
+    muteMutation.mutate({ userId, isMuted });
+  };
 
   if (error) {
     toast({
@@ -66,6 +117,9 @@ export default function Messages({ onChatClick }: MessagesProps) {
                 key={chat.id}
                 {...chat}
                 onClick={() => onChatClick?.(chat.id, chat.userName)}
+                onDelete={handleDelete}
+                onTogglePin={(id) => handleTogglePin(id, chat.isPinned || false)}
+                onToggleMute={(id) => handleToggleMute(id, chat.isMuted || false)}
               />
             ))}
           </div>

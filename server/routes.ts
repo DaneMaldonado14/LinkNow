@@ -532,6 +532,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Conversation metadata routes
+  app.post('/api/conversations/:otherUserId/pin', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      await storage.pinConversation(userId, otherUserId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error pinning conversation:", error);
+      res.status(500).json({ message: "Failed to pin conversation" });
+    }
+  });
+
+  app.post('/api/conversations/:otherUserId/unpin', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      await storage.unpinConversation(userId, otherUserId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unpinning conversation:", error);
+      res.status(500).json({ message: "Failed to unpin conversation" });
+    }
+  });
+
+  app.post('/api/conversations/:otherUserId/mute', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      await storage.muteConversation(userId, otherUserId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error muting conversation:", error);
+      res.status(500).json({ message: "Failed to mute conversation" });
+    }
+  });
+
+  app.post('/api/conversations/:otherUserId/unmute', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      await storage.unmuteConversation(userId, otherUserId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error unmuting conversation:", error);
+      res.status(500).json({ message: "Failed to unmute conversation" });
+    }
+  });
+
+  app.delete('/api/conversations/:otherUserId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      await storage.deleteConversation(userId, otherUserId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting conversation:", error);
+      res.status(500).json({ message: "Failed to delete conversation" });
+    }
+  });
+
   // Saved profiles routes
   app.get('/api/saved-profiles', isAuthenticated, async (req: any, res) => {
     try {

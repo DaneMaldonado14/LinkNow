@@ -98,6 +98,16 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const conversationMetadata = pgTable("conversation_metadata", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  otherUserId: varchar("other_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  isPinned: boolean("is_pinned").notNull().default(false),
+  isMuted: boolean("is_muted").notNull().default(false),
+  isDeleted: boolean("is_deleted").notNull().default(false),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const savedProfiles = pgTable("saved_profiles", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -175,6 +185,11 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
   createdAt: true,
 });
 
+export const insertConversationMetadataSchema = createInsertSchema(conversationMetadata).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export const insertSavedProfileSchema = createInsertSchema(savedProfiles).omit({
   id: true,
   createdAt: true,
@@ -227,6 +242,9 @@ export type InsertConnection = z.infer<typeof insertConnectionSchema>;
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 
+export type ConversationMetadata = typeof conversationMetadata.$inferSelect;
+export type InsertConversationMetadata = z.infer<typeof insertConversationMetadataSchema>;
+
 export type SavedProfile = typeof savedProfiles.$inferSelect;
 export type InsertSavedProfile = z.infer<typeof insertSavedProfileSchema>;
 
@@ -278,4 +296,6 @@ export type ConversationPreview = {
   lastMessageTime: Date;
   unreadCount: number;
   isOnline: boolean;
+  isPinned?: boolean;
+  isMuted?: boolean;
 };

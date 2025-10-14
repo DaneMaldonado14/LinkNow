@@ -4,6 +4,7 @@ import {
   locations,
   connections,
   messages,
+  conversationMetadata,
   savedProfiles,
   blockedUsers,
   events,
@@ -19,6 +20,8 @@ import {
   type InsertConnection,
   type Message,
   type InsertMessage,
+  type ConversationMetadata,
+  type InsertConversationMetadata,
   type SavedProfile,
   type InsertSavedProfile,
   type BlockedUser,
@@ -68,6 +71,13 @@ export interface IStorage {
   markMessagesAsRead(senderId: string, receiverId: string): Promise<void>;
   getConversations(userId: string): Promise<ConversationPreview[]>;
   getUnreadCount(userId: string): Promise<number>;
+  
+  // Conversation metadata operations
+  pinConversation(userId: string, otherUserId: string): Promise<void>;
+  unpinConversation(userId: string, otherUserId: string): Promise<void>;
+  muteConversation(userId: string, otherUserId: string): Promise<void>;
+  unmuteConversation(userId: string, otherUserId: string): Promise<void>;
+  deleteConversation(userId: string, otherUserId: string): Promise<void>;
   
   // Saved profiles operations
   saveProfile(savedProfile: InsertSavedProfile): Promise<SavedProfile>;
@@ -559,6 +569,21 @@ export class DatabaseStorage implements IStorage {
       const otherUser = await this.getUserWithProfile(otherUserId);
       if (!otherUser || !otherUser.profile) continue;
 
+      // Get conversation metadata
+      const [metadata] = await db
+        .select()
+        .from(conversationMetadata)
+        .where(
+          and(
+            eq(conversationMetadata.userId, userId),
+            eq(conversationMetadata.otherUserId, otherUserId)
+          )
+        )
+        .limit(1);
+
+      // Skip deleted conversations
+      if (metadata?.isDeleted) continue;
+
       conversations.push({
         userId: otherUserId,
         userName: otherUser.profile.name,
@@ -567,13 +592,17 @@ export class DatabaseStorage implements IStorage {
         lastMessageTime: lastMessage.createdAt,
         unreadCount: count,
         isOnline: otherUser.isOnline || false,
+        isPinned: metadata?.isPinned || false,
+        isMuted: metadata?.isMuted || false,
       });
     }
 
-    // Sort by most recent message
-    conversations.sort((a, b) => 
-      new Date(b.lastMessageTime).getTime() - new Date(a.lastMessageTime).getTime()
-    );
+    // Sort pinned conversations first, then by most recent message
+    conversations.sort((a, b) => {
+      if (a.isPinned && !b.isPinned) return -1;
+      if (!a.isPinned && b.isPinned) return 1;
+      return new Date(b.lastMessageTime).getTime() - new Date(a.lastMessageTime).getTime();
+    });
 
     return conversations;
   }
@@ -589,6 +618,115 @@ export class DatabaseStorage implements IStorage {
         )
       );
     return count;
+  }
+
+  // Conversation metadata operations
+  async pinConversation(userId: string, otherUserId: string): Promise<void> {
+    const [existing] = await db
+      .select()
+      .from(conversationMetadata)
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      )
+      .limit(1);
+
+    if (existing) {
+      await db
+        .update(conversationMetadata)
+        .set({ isPinned: true, updatedAt: new Date() })
+        .where(eq(conversationMetadata.id, existing.id));
+    } else {
+      await db.insert(conversationMetadata).values({
+        userId,
+        otherUserId,
+        isPinned: true,
+        isMuted: false,
+        isDeleted: false,
+      });
+    }
+  }
+
+  async unpinConversation(userId: string, otherUserId: string): Promise<void> {
+    await db
+      .update(conversationMetadata)
+      .set({ isPinned: false, updatedAt: new Date() })
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      );
+  }
+
+  async muteConversation(userId: string, otherUserId: string): Promise<void> {
+    const [existing] = await db
+      .select()
+      .from(conversationMetadata)
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      )
+      .limit(1);
+
+    if (existing) {
+      await db
+        .update(conversationMetadata)
+        .set({ isMuted: true, updatedAt: new Date() })
+        .where(eq(conversationMetadata.id, existing.id));
+    } else {
+      await db.insert(conversationMetadata).values({
+        userId,
+        otherUserId,
+        isPinned: false,
+        isMuted: true,
+        isDeleted: false,
+      });
+    }
+  }
+
+  async unmuteConversation(userId: string, otherUserId: string): Promise<void> {
+    await db
+      .update(conversationMetadata)
+      .set({ isMuted: false, updatedAt: new Date() })
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      );
+  }
+
+  async deleteConversation(userId: string, otherUserId: string): Promise<void> {
+    const [existing] = await db
+      .select()
+      .from(conversationMetadata)
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      )
+      .limit(1);
+
+    if (existing) {
+      await db
+        .update(conversationMetadata)
+        .set({ isDeleted: true, updatedAt: new Date() })
+        .where(eq(conversationMetadata.id, existing.id));
+    } else {
+      await db.insert(conversationMetadata).values({
+        userId,
+        otherUserId,
+        isPinned: false,
+        isMuted: false,
+        isDeleted: true,
+      });
+    }
   }
 
   // Saved profiles operations
