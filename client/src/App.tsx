@@ -13,7 +13,6 @@ import Consent from "@/pages/Consent";
 import CreateProfile from "@/pages/CreateProfile";
 import PremiumOffer from "@/pages/PremiumOffer";
 import Discover from "@/pages/Discover";
-import Events from "@/pages/Events";
 import Messages from "@/pages/Messages";
 import ChatRoom from "@/pages/ChatRoom";
 import Connections from "@/pages/Connections";
@@ -28,7 +27,7 @@ import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
 
 type ViewState = 
-  | { type: 'main'; tab: 'discover' | 'events' | 'messages' | 'connections' | 'profile' }
+  | { type: 'main'; tab: 'discover' | 'messages' | 'connections' | 'profile' }
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'settings' }
   | { type: 'analytics' }
@@ -41,7 +40,7 @@ function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [viewState, setViewState] = useState<ViewState>({ type: 'main', tab: 'discover' });
-  const [previousTab, setPreviousTab] = useState<'discover' | 'events' | 'messages' | 'connections' | 'profile'>('discover');
+  const [previousTab, setPreviousTab] = useState<'discover' | 'messages' | 'connections' | 'profile'>('discover');
   const [transitionDirection, setTransitionDirection] = useState<'left' | 'right' | 'none'>('none');
   const [consentAccepted, setConsentAccepted] = useState(() => {
     return localStorage.getItem('consentAccepted') === 'true';
@@ -66,8 +65,8 @@ function Router() {
   useLocation();
 
   // Calculate transition direction when tab changes
-  const handleTabChange = (newTab: 'discover' | 'events' | 'messages' | 'connections' | 'profile') => {
-    const tabOrder = ['discover', 'events', 'messages', 'connections', 'profile'];
+  const handleTabChange = (newTab: 'discover' | 'messages' | 'connections' | 'profile') => {
+    const tabOrder = ['discover', 'messages', 'connections', 'profile'];
     const previousIndex = tabOrder.indexOf(previousTab);
     const newIndex = tabOrder.indexOf(newTab);
     
@@ -254,9 +253,6 @@ function Router() {
             onSettingsClick={() => setViewState({ type: 'settings' })}
           />
         )}
-        {activeTab === 'events' && (
-          <Events />
-        )}
         {activeTab === 'messages' && (
           <Messages 
             onChatClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
@@ -273,6 +269,7 @@ function Router() {
             onAnalytics={() => setViewState({ type: 'analytics' })}
             onUpgrade={() => setViewState({ type: 'choosePlan' })}
             onEditProfile={() => setViewState({ type: 'editProfile' })}
+            onConnections={() => handleTabChange('connections')}
           />
         )}
       </PageTransition>

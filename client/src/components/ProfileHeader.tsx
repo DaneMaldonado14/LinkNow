@@ -17,6 +17,7 @@ interface ProfileHeaderProps {
   onEditProfile?: () => void;
   onSettings?: () => void;
   onAnalytics?: () => void;
+  onConnectionsClick?: () => void;
   socialLinks?: {
     instagram?: string;
     linkedin?: string;
@@ -38,6 +39,7 @@ export default function ProfileHeader({
   onEditProfile,
   onSettings,
   onAnalytics,
+  onConnectionsClick,
   socialLinks = {}
 }: ProfileHeaderProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -107,7 +109,11 @@ export default function ProfileHeader({
           <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">{bio}</p>
 
           <div className="flex items-center gap-4">
-            <div>
+            <div 
+              className={isOwnProfile && onConnectionsClick ? "cursor-pointer hover-elevate active-elevate-2 p-2 rounded-lg -m-2" : ""}
+              onClick={isOwnProfile && onConnectionsClick ? onConnectionsClick : undefined}
+              data-testid="button-connections-count"
+            >
               <p className="text-lg font-bold text-foreground">{connections}</p>
               <p className="text-xs text-muted-foreground">Connections</p>
             </div>
