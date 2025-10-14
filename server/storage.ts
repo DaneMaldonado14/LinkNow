@@ -6,6 +6,8 @@ import {
   messages,
   savedProfiles,
   blockedUsers,
+  events,
+  eventAttendees,
   type User,
   type UpsertUser,
   type Profile,
@@ -21,6 +23,10 @@ import {
   type InsertSavedProfile,
   type BlockedUser,
   type InsertBlockedUser,
+  type Event,
+  type InsertEvent,
+  type EventAttendee,
+  type InsertEventAttendee,
   type UserWithProfile,
   type ConnectionWithUser,
   type ConversationPreview,
@@ -74,6 +80,19 @@ export interface IStorage {
   unblockUser(userId: string, blockedUserId: string): Promise<void>;
   getBlockedUsers(userId: string): Promise<UserWithProfile[]>;
   isUserBlocked(userId: string, blockedUserId: string): Promise<boolean>;
+  
+  // Event operations
+  createEvent(event: InsertEvent): Promise<Event>;
+  getNearbyEvents(latitude: number, longitude: number, maxDistanceFeet: number): Promise<Event[]>;
+  getEvent(eventId: number): Promise<Event | undefined>;
+  updateEvent(eventId: number, event: Partial<InsertEvent>): Promise<Event | undefined>;
+  deleteEvent(eventId: number): Promise<void>;
+  
+  // Event attendee operations
+  addEventAttendee(attendee: InsertEventAttendee): Promise<EventAttendee>;
+  removeEventAttendee(eventId: number, userId: string): Promise<void>;
+  getEventAttendees(eventId: number): Promise<EventAttendee[]>;
+  getUserEventStatus(eventId: number, userId: string): Promise<EventAttendee | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -672,6 +691,116 @@ export class DatabaseStorage implements IStorage {
       )
       .limit(1);
     return !!blocked;
+  }
+
+  // Event operations
+  async createEvent(eventData: InsertEvent): Promise<Event> {
+    const [event] = await db
+      .insert(events)
+      .values({
+        ...eventData,
+        startTime: new Date(eventData.startTime),
+        endTime: new Date(eventData.endTime),
+      })
+      .returning();
+    return event;
+  }
+
+  async getNearbyEvents(
+    latitude: number,
+    longitude: number,
+    maxDistanceFeet: number
+  ): Promise<Event[]> {
+    const earthRadiusFeet = 20902230;
+    
+    const nearbyEvents = await db
+      .select()
+      .from(events)
+      .where(
+        sql`(
+          ${earthRadiusFeet} * 
+          acos(
+            cos(radians(${latitude})) * 
+            cos(radians(${events.latitude})) * 
+            cos(radians(${events.longitude}) - radians(${longitude})) + 
+            sin(radians(${latitude})) * 
+            sin(radians(${events.latitude}))
+          )
+        ) <= ${maxDistanceFeet}`
+      )
+      .orderBy(asc(events.startTime));
+    
+    return nearbyEvents;
+  }
+
+  async getEvent(eventId: number): Promise<Event | undefined> {
+    const [event] = await db
+      .select()
+      .from(events)
+      .where(eq(events.id, eventId));
+    return event;
+  }
+
+  async updateEvent(eventId: number, eventData: Partial<InsertEvent>): Promise<Event | undefined> {
+    const updateData: any = { ...eventData, updatedAt: new Date() };
+    if (eventData.startTime) {
+      updateData.startTime = new Date(eventData.startTime);
+    }
+    if (eventData.endTime) {
+      updateData.endTime = new Date(eventData.endTime);
+    }
+    
+    const [event] = await db
+      .update(events)
+      .set(updateData)
+      .where(eq(events.id, eventId))
+      .returning();
+    return event;
+  }
+
+  async deleteEvent(eventId: number): Promise<void> {
+    await db.delete(events).where(eq(events.id, eventId));
+  }
+
+  // Event attendee operations
+  async addEventAttendee(attendeeData: InsertEventAttendee): Promise<EventAttendee> {
+    const [attendee] = await db
+      .insert(eventAttendees)
+      .values(attendeeData)
+      .returning();
+    return attendee;
+  }
+
+  async removeEventAttendee(eventId: number, userId: string): Promise<void> {
+    await db
+      .delete(eventAttendees)
+      .where(
+        and(
+          eq(eventAttendees.eventId, eventId),
+          eq(eventAttendees.userId, userId)
+        )
+      );
+  }
+
+  async getEventAttendees(eventId: number): Promise<EventAttendee[]> {
+    return await db
+      .select()
+      .from(eventAttendees)
+      .where(eq(eventAttendees.eventId, eventId));
+  }
+
+  async getUserEventStatus(eventId: number, userId: string): Promise<EventAttendee | undefined> {
+    const [attendee] = await db
+      .select()
+      .from(eventAttendees)
+      .where(
+        and(
+          eq(eventAttendees.eventId, eventId),
+          eq(eventAttendees.userId, userId)
+        )
+      )
+      .limit(1);
+    return attendee;
   }
 }
 

@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema } from "@shared/schema";
+import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertEventSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
@@ -637,6 +637,166 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error checking if user is blocked:", error);
       res.status(500).json({ message: "Failed to check if user is blocked" });
+    }
+  });
+
+  // Events routes
+  app.post('/api/events', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const eventData = insertEventSchema.parse({
+        ...req.body,
+        creatorId: userId,
+      });
+      
+      const event = await storage.createEvent(eventData);
+      res.json(event);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid event data", errors: error.errors });
+      }
+      console.error("Error creating event:", error);
+      res.status(500).json({ message: "Failed to create event" });
+    }
+  });
+
+  app.get('/api/events/nearby', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const userLocation = await storage.getLastLocation(userId);
+      
+      if (!userLocation) {
+        return res.json([]);
+      }
+      
+      const maxDistance = req.query.maxDistance ? parseInt(req.query.maxDistance as string) : 5280; // 1 mile default
+      const events = await storage.getNearbyEvents(
+        userLocation.latitude,
+        userLocation.longitude,
+        maxDistance
+      );
+      
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching nearby events:", error);
+      res.status(500).json({ message: "Failed to fetch nearby events" });
+    }
+  });
+
+  app.get('/api/events/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const event = await storage.getEvent(parseInt(id));
+      
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      
+      res.json(event);
+    } catch (error) {
+      console.error("Error fetching event:", error);
+      res.status(500).json({ message: "Failed to fetch event" });
+    }
+  });
+
+  app.patch('/api/events/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      const event = await storage.getEvent(parseInt(id));
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      
+      if (event.creatorId !== userId) {
+        return res.status(403).json({ message: "Not authorized to update this event" });
+      }
+      
+      const updatedEvent = await storage.updateEvent(parseInt(id), req.body);
+      res.json(updatedEvent);
+    } catch (error) {
+      console.error("Error updating event:", error);
+      res.status(500).json({ message: "Failed to update event" });
+    }
+  });
+
+  app.delete('/api/events/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      const event = await storage.getEvent(parseInt(id));
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      
+      if (event.creatorId !== userId) {
+        return res.status(403).json({ message: "Not authorized to delete this event" });
+      }
+      
+      await storage.deleteEvent(parseInt(id));
+      res.json({ message: "Event deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting event:", error);
+      res.status(500).json({ message: "Failed to delete event" });
+    }
+  });
+
+  // Event attendee routes
+  app.post('/api/events/:id/attend', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      const { status } = req.body;
+      
+      const attendee = await storage.addEventAttendee({
+        eventId: parseInt(id),
+        userId,
+        status: status || 'going',
+      });
+      
+      res.json(attendee);
+    } catch (error) {
+      console.error("Error adding event attendee:", error);
+      res.status(500).json({ message: "Failed to add event attendee" });
+    }
+  });
+
+  app.delete('/api/events/:id/attend', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      await storage.removeEventAttendee(parseInt(id), userId);
+      res.json({ message: "Removed from event successfully" });
+    } catch (error) {
+      console.error("Error removing event attendee:", error);
+      res.status(500).json({ message: "Failed to remove event attendee" });
+    }
+  });
+
+  app.get('/api/events/:id/attendees', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const attendees = await storage.getEventAttendees(parseInt(id));
+      res.json(attendees);
+    } catch (error) {
+      console.error("Error fetching event attendees:", error);
+      res.status(500).json({ message: "Failed to fetch event attendees" });
+    }
+  });
+
+  app.get('/api/events/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      const status = await storage.getUserEventStatus(parseInt(id), userId);
+      res.json({ status: status?.status || null });
+    } catch (error) {
+      console.error("Error fetching event status:", error);
+      res.status(500).json({ message: "Failed to fetch event status" });
     }
   });
 
