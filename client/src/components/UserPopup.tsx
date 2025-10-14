@@ -3,6 +3,7 @@ import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield, Flag, UserM
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import ReportDialog from "@/components/ReportDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +48,7 @@ interface UserPopupProps {
 export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFriend }: UserPopupProps) {
   const { toast } = useToast();
   const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
+  const [showReportDialog, setShowReportDialog] = useState(false);
 
   // Check if profile is saved
   const { data: isSavedData } = useQuery<{ isSaved: boolean }>({
@@ -208,13 +210,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
-                      onClick={() => {
-                        toast({
-                          title: "Report Submitted",
-                          description: "Thank you for reporting. We'll review this user.",
-                        });
-                        onClose();
-                      }}
+                      onClick={() => setShowReportDialog(true)}
                       data-testid="menu-item-report-user"
                       className="text-destructive focus:text-destructive"
                     >
@@ -411,6 +407,14 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Report User Dialog */}
+      <ReportDialog
+        userId={user.id}
+        userName={user.name}
+        open={showReportDialog}
+        onOpenChange={setShowReportDialog}
+      />
     </>
   );
 }

@@ -7,6 +7,7 @@ import {
   conversationMetadata,
   savedProfiles,
   blockedUsers,
+  reports,
   events,
   eventAttendees,
   type User,
@@ -26,6 +27,8 @@ import {
   type InsertSavedProfile,
   type BlockedUser,
   type InsertBlockedUser,
+  type Report,
+  type InsertReport,
   type Event,
   type InsertEvent,
   type EventAttendee,
@@ -90,6 +93,10 @@ export interface IStorage {
   unblockUser(userId: string, blockedUserId: string): Promise<void>;
   getBlockedUsers(userId: string): Promise<UserWithProfile[]>;
   isUserBlocked(userId: string, blockedUserId: string): Promise<boolean>;
+  
+  // Report operations
+  createReport(report: InsertReport): Promise<Report>;
+  getReportsByReporter(reporterId: string): Promise<Report[]>;
   
   // Event operations
   createEvent(event: InsertEvent): Promise<Event>;
@@ -829,6 +836,23 @@ export class DatabaseStorage implements IStorage {
       )
       .limit(1);
     return !!blocked;
+  }
+
+  // Report operations
+  async createReport(reportData: InsertReport): Promise<Report> {
+    const [report] = await db
+      .insert(reports)
+      .values(reportData)
+      .returning();
+    return report;
+  }
+
+  async getReportsByReporter(reporterId: string): Promise<Report[]> {
+    return await db
+      .select()
+      .from(reports)
+      .where(eq(reports.reporterId, reporterId))
+      .orderBy(desc(reports.createdAt));
   }
 
   // Event operations

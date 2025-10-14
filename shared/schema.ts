@@ -122,6 +122,17 @@ export const blockedUsers = pgTable("blocked_users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const reports = pgTable("reports", {
+  id: serial("id").primaryKey(),
+  reporterId: varchar("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reportedUserId: varchar("reported_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  category: varchar("category", { length: 100 }).notNull(),
+  description: text("description").notNull(),
+  evidencePhoto: text("evidence_photo"),
+  status: varchar("status", { length: 50 }).notNull().default("pending"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const events = pgTable("events", {
   id: serial("id").primaryKey(),
   creatorId: varchar("creator_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -200,6 +211,12 @@ export const insertBlockedUserSchema = createInsertSchema(blockedUsers).omit({
   createdAt: true,
 });
 
+export const insertReportSchema = createInsertSchema(reports).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+});
+
 export const insertEventSchema = createInsertSchema(events).omit({
   id: true,
   createdAt: true,
@@ -250,6 +267,9 @@ export type InsertSavedProfile = z.infer<typeof insertSavedProfileSchema>;
 
 export type BlockedUser = typeof blockedUsers.$inferSelect;
 export type InsertBlockedUser = z.infer<typeof insertBlockedUserSchema>;
+
+export type Report = typeof reports.$inferSelect;
+export type InsertReport = z.infer<typeof insertReportSchema>;
 
 export type Event = typeof events.$inferSelect;
 export type InsertEvent = z.infer<typeof insertEventSchema>;

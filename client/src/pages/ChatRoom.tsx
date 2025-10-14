@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MessageBubble from "@/components/MessageBubble";
+import ReportDialog from "@/components/ReportDialog";
 import { ArrowLeft, Send, MoreVertical, Flag, Shield, UserMinus } from "lucide-react";
 import {
   DropdownMenu,
@@ -36,6 +37,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<any[]>([]);
   const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
+  const [showReportDialog, setShowReportDialog] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
   const currentUser = user as any;
@@ -208,12 +210,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
                 Unfriend
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => {
-                  toast({
-                    title: "Report Submitted",
-                    description: "Thank you for reporting. We'll review this user.",
-                  });
-                }}
+                onClick={() => setShowReportDialog(true)}
                 data-testid="menu-item-report-user"
                 className="text-destructive focus:text-destructive"
               >
@@ -300,6 +297,14 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Report User Dialog */}
+      <ReportDialog
+        userId={userId}
+        userName={userName}
+        open={showReportDialog}
+        onOpenChange={setShowReportDialog}
+      />
     </div>
   );
 }
