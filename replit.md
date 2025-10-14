@@ -104,6 +104,16 @@ Preferred communication style: Simple, everyday language.
 - Tailwind CSS with PostCSS
 
 **Recent Updates (October 14, 2025):**
+- ✅ Toggle button styling reverted: Simplified toggle switches from gradient design to cleaner h-5 w-9 size
+- ✅ Nearby users statistics: Added proximity overview section showing user count and closest distance (privacy-conscious with rounded buckets)
+- ✅ Events feature complete: Full event creation and discovery system with GPS-based proximity
+  - Database schema with events and event_attendees tables
+  - Backend API routes for creating events, fetching nearby events, and managing attendance
+  - Events page UI with event list, create dialog, category filtering
+  - Event validation: enforces endTime > startTime, requires geolocation before submission
+  - Location caching: fetches GPS coordinates when dialog opens, validates before submit
+  - Event categories: Conference, Meetup, Workshop, Social, Networking, Hackathon, Other
+  - Events tab added to bottom navigation between Discover and Messages
 - ✅ Unfriend confirmation dialog: Added "Are you sure?" confirmation before unfriending in Connections, UserPopup, and ChatRoom
 - ✅ Report a Problem dialog: Functional dialog in Settings with category dropdown and description field
 - ✅ Analytics premium titles visible: Premium section titles now clearly visible for non-premium users while content remains blurred
