@@ -531,7 +531,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                   </div>
                 </div>
               </div>
-            ) : (
+            ) : mappedUsers.length > 0 ? (
               <div className="grid grid-cols-2 gap-4 p-4">
                 {mappedUsers.map(user => (
                   <UserCard

@@ -6,10 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Plus, X, ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { ALL_INTERESTS } from "@/components/FilterDialog";
 
 interface EditProfileProps {
   onBack: () => void;
@@ -82,10 +84,20 @@ export default function EditProfile({ onBack }: EditProfileProps) {
     },
   });
 
+  const [showAllInterests, setShowAllInterests] = useState(false);
+
   const addInterest = () => {
     if (currentInterest.trim() && !interests.includes(currentInterest.trim()) && interests.length < 10) {
       setInterests([...interests, currentInterest.trim()]);
       setCurrentInterest("");
+    }
+  };
+
+  const toggleInterest = (interest: string) => {
+    if (interests.includes(interest)) {
+      setInterests(interests.filter(i => i !== interest));
+    } else if (interests.length < 10) {
+      setInterests([...interests, interest]);
     }
   };
 
@@ -223,7 +235,44 @@ export default function EditProfile({ onBack }: EditProfileProps) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-foreground">Interests (Max 10)</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-foreground">Interests (Max 10)</Label>
+              <Dialog open={showAllInterests} onOpenChange={setShowAllInterests}>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="sm" data-testid="button-view-all-interests">
+                    View All
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md max-h-[70vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Select Interests (Max 10)</DialogTitle>
+                  </DialogHeader>
+                  <div className="py-4">
+                    <div className="flex flex-wrap gap-2">
+                      {ALL_INTERESTS.map((interest) => {
+                        const isSelected = interests.includes(interest);
+                        return (
+                          <Badge
+                            key={interest}
+                            variant={isSelected ? "default" : "outline"}
+                            className={`cursor-pointer hover-elevate ${
+                              isSelected 
+                                ? "bg-primary text-primary-foreground" 
+                                : "hover:bg-primary/10"
+                            }`}
+                            onClick={() => toggleInterest(interest)}
+                            data-testid={`interest-option-${interest}`}
+                          >
+                            {interest}
+                            {isSelected && <X className="w-3 h-3 ml-1" />}
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
             <div className="flex gap-2">
               <Input
                 value={currentInterest}

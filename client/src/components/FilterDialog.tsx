@@ -32,12 +32,12 @@ export interface FilterOptions {
   interests: string[];
 }
 
-const COMMON_INTERESTS = [
+export const COMMON_INTERESTS = [
   "Tech", "Music", "Art", "Sports", "Travel", "Food",
   "Gaming", "Photography", "Fitness", "Reading", "Movies", "Coffee"
 ];
 
-const ALL_INTERESTS = [
+export const ALL_INTERESTS = [
   "Tech", "Music", "Art", "Sports", "Travel", "Food",
   "Gaming", "Photography", "Fitness", "Reading", "Movies", "Coffee",
   "Cooking", "Hiking", "Yoga", "Dancing", "Writing", "Fashion",
