@@ -118,8 +118,35 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
             isSent: false,
             status: 'delivered' as const,
           }]);
+        } else if (data.type === 'message_sent') {
+          // Server confirmation - replace optimistic message with real one
+          setMessages(prev => {
+            // Remove the most recent optimistic message and replace with real message
+            const optimisticIndex = prev.findIndex(msg => msg.id.startsWith('optimistic-'));
+            if (optimisticIndex !== -1) {
+              const updatedMessages = [...prev];
+              updatedMessages[optimisticIndex] = {
+                id: data.id?.toString() || Date.now().toString(),
+                message: updatedMessages[optimisticIndex].message,
+                timestamp: new Date(data.timestamp),
+                isSent: true,
+                status: 'delivered' as const,
+              };
+              return updatedMessages;
+            }
+            return prev;
+          });
         } else if (data.type === 'error') {
           // Handle error messages (e.g., blocked user)
+          // Remove the most recent optimistic message that failed
+          setMessages(prev => {
+            const optimisticIndex = prev.findIndex(msg => msg.id.startsWith('optimistic-'));
+            if (optimisticIndex !== -1) {
+              return prev.filter((_, index) => index !== optimisticIndex);
+            }
+            return prev;
+          });
+          
           toast({
             title: "Cannot send message",
             description: data.message || "An error occurred",
@@ -151,6 +178,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
 
   const handleSend = () => {
     if (message.trim() && wsRef.current?.readyState === WebSocket.OPEN) {
+      const now = Date.now();
       const newMessage = {
         type: 'message',
         receiverId: userId,
@@ -159,11 +187,13 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
 
       wsRef.current.send(JSON.stringify(newMessage));
 
-      // Optimistically add message to UI
+      // Optimistically add message to UI with timestamp in ID for tracking
+      const optimisticId = `optimistic-${now}`;
+      
       setMessages(prev => [...prev, {
-        id: Date.now().toString(),
+        id: optimisticId,
         message: message.trim(),
-        timestamp: new Date(),
+        timestamp: new Date(now),
         isSent: true,
         status: 'sent' as const,
       }]);
