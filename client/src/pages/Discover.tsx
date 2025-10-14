@@ -7,11 +7,27 @@ import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import SkeletonLoader from "@/components/SkeletonLoader";
 import { Button } from "@/components/ui/button";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus } from "lucide-react";
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { UserWithProfile, Profile } from "@shared/schema";
+import { format } from "date-fns";
+import type { UserWithProfile, Profile, Event } from "@shared/schema";
+
+const EVENT_CATEGORIES = [
+  "Conference",
+  "Meetup",
+  "Workshop",
+  "Social",
+  "Networking",
+  "Hackathon",
+  "Other"
+];
 
 interface DiscoverProps {
   onMessageClick?: (userId: string, userName: string) => void;
@@ -27,6 +43,17 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     maxDistance: 500,
     ageRange: [18, 65],
     interests: [],
+  });
+  const [createEventDialogOpen, setCreateEventDialogOpen] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [eventFormData, setEventFormData] = useState({
+    title: "",
+    description: "",
+    category: "Networking",
+    venue: "",
+    startTime: "",
+    endTime: "",
+    maxAttendees: "",
   });
   const { toast } = useToast();
 
@@ -55,6 +82,10 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   });
 
   const connectionsData = (connections as any[]) || [];
+
+  const { data: events = [] } = useQuery<Event[]>({
+    queryKey: ["/api/events/nearby"],
+  });
 
   // Auto-refresh every 45 seconds
   useEffect(() => {
@@ -114,6 +145,98 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       });
     },
   });
+
+  const createEventMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest("POST", "/api/events", data);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events/nearby"] });
+      setCreateEventDialogOpen(false);
+      setEventFormData({
+        title: "",
+        description: "",
+        category: "Networking",
+        venue: "",
+        startTime: "",
+        endTime: "",
+        maxAttendees: "",
+      });
+      toast({
+        title: "Event created!",
+        description: "Your event has been created successfully.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create event",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Get user location when create event dialog opens
+  useEffect(() => {
+    if (createEventDialogOpen && !userLocation) {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            setUserLocation({
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            });
+          },
+          (error) => {
+            toast({
+              title: "Location required",
+              description: "Please enable location services to create events.",
+              variant: "destructive",
+            });
+            setCreateEventDialogOpen(false);
+          }
+        );
+      } else {
+        toast({
+          title: "Location not supported",
+          description: "Your device doesn't support location services.",
+          variant: "destructive",
+        });
+        setCreateEventDialogOpen(false);
+      }
+    }
+  }, [createEventDialogOpen, userLocation, toast]);
+
+  const handleCreateEvent = () => {
+    if (!userLocation) {
+      toast({
+        title: "Location required",
+        description: "Unable to get your location. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createEventMutation.mutate({
+      ...eventFormData,
+      latitude: userLocation.latitude,
+      longitude: userLocation.longitude,
+      maxAttendees: eventFormData.maxAttendees ? parseInt(eventFormData.maxAttendees) : null,
+    });
+  };
+
+  const getEventTimeStatus = (startTime: Date) => {
+    const now = new Date();
+    const eventStart = new Date(startTime);
+    const diffMs = eventStart.getTime() - now.getTime();
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffHours < 1) return { text: "Starting soon", color: "bg-chart-3 text-white" };
+    if (diffHours < 24) return { text: `In ${diffHours}h`, color: "bg-primary/10 text-primary border-primary/20" };
+    return { text: `In ${diffDays}d`, color: "bg-secondary/30 text-foreground" };
+  };
 
   // Show error toast when query fails
   useEffect(() => {
@@ -261,13 +384,104 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 <div className="bg-card rounded-xl p-6 border border-card-border shadow-lg flex items-center justify-center">
                   <p className="text-muted-foreground">No nearby users found</p>
                 </div>
-                {/* Nearby Stats */}
+                {/* Proximity Overview with Events */}
                 <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
-                  <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-primary" />
-                    Proximity Overview
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                      <Users className="w-4 h-4 text-primary" />
+                      Proximity Overview
+                    </h3>
+                    <Dialog open={createEventDialogOpen} onOpenChange={setCreateEventDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button size="sm" variant="outline" data-testid="button-create-event">
+                          <Plus className="w-4 h-4 mr-1" />
+                          Create Event
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-h-[70vh] overflow-y-auto">
+                        <DialogHeader>
+                          <DialogTitle>Create New Event</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                          <div>
+                            <Input
+                              placeholder="Event Title"
+                              value={eventFormData.title}
+                              onChange={(e) => setEventFormData({ ...eventFormData, title: e.target.value })}
+                              data-testid="input-event-title"
+                            />
+                          </div>
+                          <div>
+                            <Textarea
+                              placeholder="Description (optional)"
+                              value={eventFormData.description}
+                              onChange={(e) => setEventFormData({ ...eventFormData, description: e.target.value })}
+                              data-testid="input-event-description"
+                            />
+                          </div>
+                          <div>
+                            <Select value={eventFormData.category} onValueChange={(value) => setEventFormData({ ...eventFormData, category: value })}>
+                              <SelectTrigger data-testid="select-event-category">
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {EVENT_CATEGORIES.map((cat) => (
+                                  <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Input
+                              placeholder="Venue (optional)"
+                              value={eventFormData.venue}
+                              onChange={(e) => setEventFormData({ ...eventFormData, venue: e.target.value })}
+                              data-testid="input-event-venue"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-xs text-muted-foreground">Start Time</label>
+                              <Input
+                                type="datetime-local"
+                                value={eventFormData.startTime}
+                                onChange={(e) => setEventFormData({ ...eventFormData, startTime: e.target.value })}
+                                data-testid="input-event-start-time"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-xs text-muted-foreground">End Time</label>
+                              <Input
+                                type="datetime-local"
+                                value={eventFormData.endTime}
+                                onChange={(e) => setEventFormData({ ...eventFormData, endTime: e.target.value })}
+                                data-testid="input-event-end-time"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <Input
+                              type="number"
+                              placeholder="Max Attendees (optional)"
+                              value={eventFormData.maxAttendees}
+                              onChange={(e) => setEventFormData({ ...eventFormData, maxAttendees: e.target.value })}
+                              data-testid="input-event-max-attendees"
+                            />
+                          </div>
+                          <Button 
+                            onClick={handleCreateEvent} 
+                            className="w-full"
+                            disabled={createEventMutation.isPending || !eventFormData.title || !eventFormData.startTime || !eventFormData.endTime || !userLocation}
+                            data-testid="button-submit-event"
+                          >
+                            {createEventMutation.isPending ? "Creating..." : !userLocation ? "Getting location..." : "Create Event"}
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-3 mb-4">
                     <div className="bg-secondary/30 rounded-lg p-3">
                       <p className="text-2xl font-bold text-foreground">0</p>
                       <p className="text-xs text-muted-foreground">Within Range</p>
@@ -275,6 +489,44 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     <div className="bg-secondary/30 rounded-lg p-3">
                       <p className="text-2xl font-bold text-foreground">-</p>
                       <p className="text-xs text-muted-foreground">Closest User</p>
+                    </div>
+                  </div>
+
+                  {/* Nearby Events */}
+                  <div className="border-t border-card-border pt-3">
+                    <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-2">
+                      <Calendar className="w-3 h-3 text-primary" />
+                      Nearby Events
+                    </h4>
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                      {events.length > 0 ? (
+                        events.map((event) => {
+                          const timeStatus = getEventTimeStatus(event.startTime);
+                          return (
+                            <div key={event.id} className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" data-testid={`event-${event.id}`}>
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1 min-w-0">
+                                  <h5 className="font-medium text-sm text-foreground truncate">{event.title}</h5>
+                                  {event.venue && (
+                                    <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                                      <MapPin className="w-3 h-3" />
+                                      {event.venue}
+                                    </p>
+                                  )}
+                                  <p className="text-xs text-muted-foreground mt-0.5">
+                                    {format(new Date(event.startTime), "MMM d, h:mm a")}
+                                  </p>
+                                </div>
+                                <Badge variant="secondary" className={`${timeStatus.color} text-xs whitespace-nowrap`}>
+                                  {timeStatus.text}
+                                </Badge>
+                              </div>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <p className="text-xs text-muted-foreground text-center py-2">No nearby events</p>
+                      )}
                     </div>
                   </div>
                 </div>
