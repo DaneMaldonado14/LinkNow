@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Users, MessageCircle, TrendingUp, Star, Zap, Target, Award, Clock, MapPin, Activity } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-import type { ConnectionWithUser } from "@shared/schema";
+import type { ConnectionWithUser, Profile } from "@shared/schema";
+import { getEngagementLevel, getNextLevel, getProgressToNextLevel } from "@/lib/engagementLevels";
 
 interface AnalyticsProps {
   onBack: () => void;
@@ -15,6 +16,10 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
   const currentUser = user as any;
   const userTier = localStorage.getItem('selectedTier') || 'basic';
   const isPremium = userTier !== 'basic';
+
+  const { data: profile } = useQuery<Profile>({
+    queryKey: ["/api/profile"],
+  });
 
   const { data: connections } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],
@@ -154,42 +159,69 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
           </Card>
         </div>
 
-        {/* Engagement Score */}
+        {/* Engagement Level */}
         <Card className="border-2 border-primary/20">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Award className="w-5 h-5 text-primary" />
-              Your Engagement Score
+              Your Engagement Level
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex-1">
-                <div className="flex items-end gap-2 mb-2">
-                  <p className="text-4xl font-bold text-primary">
-                    {Math.min(100, totalConnections * 10 + conversationsData.length * 5)}
+            {profile && (() => {
+              const engagementScore = profile.engagementScore || 0;
+              const currentLevel = getEngagementLevel(engagementScore);
+              const nextLevel = getNextLevel(engagementScore);
+              const progress = getProgressToNextLevel(engagementScore);
+              
+              return (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-3">
+                        <span className="text-4xl">{currentLevel.icon}</span>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className={`text-2xl font-bold bg-gradient-to-r ${currentLevel.color} bg-clip-text text-transparent`}>
+                              {currentLevel.name}
+                            </p>
+                            <span className="text-sm px-2 py-0.5 rounded-full bg-primary/20 text-primary font-semibold">
+                              Level {currentLevel.level}
+                            </span>
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {engagementScore} points
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {nextLevel && (
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="text-xs text-muted-foreground">
+                              Progress to {nextLevel.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground">{progress}%</p>
+                          </div>
+                          <div className="w-full bg-muted rounded-full h-2">
+                            <div 
+                              className={`bg-gradient-to-r ${currentLevel.color} h-2 rounded-full transition-all`}
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-2">
+                            {nextLevel.minScore - engagementScore} more points to reach {nextLevel.name}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Earn 10 points each time someone accepts your connection request!
                   </p>
-                  <p className="text-lg text-muted-foreground mb-1">/100</p>
                 </div>
-                <div className="w-full bg-muted rounded-full h-3">
-                  <div 
-                    className="bg-gradient-to-r from-primary to-chart-2 h-3 rounded-full transition-all"
-                    style={{ width: `${Math.min(100, totalConnections * 10 + conversationsData.length * 5)}%` }}
-                  />
-                </div>
-              </div>
-              <div className="ml-6 p-4 rounded-full bg-primary/10">
-                <Star className="w-8 h-8 text-primary" />
-              </div>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {totalConnections < 5 
-                ? "Keep connecting to unlock your potential!" 
-                : totalConnections < 10
-                ? "Great progress! You're building a solid network."
-                : "Outstanding! You're a networking superstar! 🌟"
-              }
-            </p>
+              );
+            })()}
           </CardContent>
         </Card>
 

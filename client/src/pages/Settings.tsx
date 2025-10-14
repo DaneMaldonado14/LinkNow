@@ -507,18 +507,18 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
 
       {/* Report a Problem Dialog */}
       <AlertDialog open={showReportDialog} onOpenChange={setShowReportDialog}>
-        <AlertDialogContent className="bg-card border-card-border">
+        <AlertDialogContent className="bg-card border-card-border max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle>Report a Problem</AlertDialogTitle>
-            <AlertDialogDescription>
-              Help us improve LinkNow by describing the issue you're experiencing.
+            <AlertDialogTitle className="text-lg">Report a Problem</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm">
+              Help us improve by describing the issue.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="report-category">Problem Category</Label>
+          <div className="space-y-3 py-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="report-category" className="text-sm">Category</Label>
               <Select value={reportCategory} onValueChange={setReportCategory}>
-                <SelectTrigger id="report-category" data-testid="select-report-category">
+                <SelectTrigger id="report-category" data-testid="select-report-category" className="h-9">
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -531,25 +531,26 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="report-description">Description</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="report-description" className="text-sm">Description</Label>
               <Textarea
                 id="report-description"
-                placeholder="Please describe the issue in detail..."
+                placeholder="Describe the issue..."
                 value={reportDescription}
                 onChange={(e) => setReportDescription(e.target.value)}
-                className="min-h-[120px] resize-none"
+                className="min-h-[80px] resize-none text-sm"
                 data-testid="textarea-report-description"
               />
             </div>
           </div>
-          <AlertDialogFooter>
+          <AlertDialogFooter className="gap-2">
             <AlertDialogCancel
               onClick={() => {
                 setReportCategory("");
                 setReportDescription("");
               }}
               data-testid="button-cancel-report"
+              className="m-0"
             >
               Cancel
             </AlertDialogCancel>
@@ -557,7 +558,7 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
               onClick={() => {
                 toast({
                   title: "Report Submitted",
-                  description: "Thank you for helping us improve LinkNow. We'll look into this issue.",
+                  description: "Thank you for helping us improve LinkNow.",
                 });
                 setReportCategory("");
                 setReportDescription("");
@@ -566,7 +567,7 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
               disabled={!reportCategory || !reportDescription.trim()}
               data-testid="button-submit-report"
             >
-              Submit Report
+              Submit
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

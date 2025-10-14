@@ -24,6 +24,7 @@ import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { getEngagementLevel } from "@/lib/engagementLevels";
 
 interface UserPopupProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ interface UserPopupProps {
     photo?: string;
     distance?: number;
     mutualConnections?: number;
+    engagementScore?: number;
   };
   onMessage: () => void;
   onAddFriend: () => void;
@@ -265,6 +267,22 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                   <span className="text-xl">👑</span>
                 </div>
                 <p className="text-muted-foreground mt-1">@{user.name.toLowerCase().replace(' ', '_')}</p>
+                
+                {/* Engagement Level Badge */}
+                {user.engagementScore !== undefined && (() => {
+                  const level = getEngagementLevel(user.engagementScore);
+                  return (
+                    <div className="flex items-center justify-center gap-2 mt-2">
+                      <span className="text-lg">{level.icon}</span>
+                      <span className={`text-sm font-semibold bg-gradient-to-r ${level.color} bg-clip-text text-transparent`}>
+                        {level.name}
+                      </span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary font-semibold">
+                        Lvl {level.level}
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Stats */}

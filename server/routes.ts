@@ -332,6 +332,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Connection not found" });
       }
       
+      // If connection is accepted, increment the requester's engagement score by 10
+      if (status === 'accepted') {
+        const requesterProfile = await storage.getProfile(connection.requesterId);
+        if (requesterProfile) {
+          await storage.updateProfile({
+            userId: connection.requesterId,
+            engagementScore: (requesterProfile.engagementScore || 0) + 10
+          });
+        }
+      }
+      
       res.json(connection);
     } catch (error) {
       console.error("Error updating connection:", error);

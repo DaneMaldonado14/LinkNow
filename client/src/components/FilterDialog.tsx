@@ -45,7 +45,7 @@ const ALL_INTERESTS = [
   "Meditation", "Podcasts", "Volunteering", "Pets", "Cars", "Motorcycles",
   "Cycling", "Running", "Swimming", "Basketball", "Soccer", "Tennis",
   "Golf", "Baseball", "Football", "Hockey", "Skateboarding", "Surfing",
-  "Skiing", "Snowboarding", "Rock Climbing", "Camping", "Fishing", "Hunting",
+  "Skiing", "Snowboarding", "Camping", "Fishing", "Hunting",
   "Gardening", "Baking", "Wine Tasting", "Beer Brewing", "Mixology", "Tea",
   "Board Games", "Video Editing", "Film Making", "Acting", "Theater", "Comedy",
   "Stand-Up", "Magic", "Juggling", "Knitting", "Sewing", "Crafts",

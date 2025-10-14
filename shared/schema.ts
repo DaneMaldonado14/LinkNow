@@ -64,6 +64,10 @@ export const profiles = pgTable("profiles", {
   connectionNotificationsEnabled: boolean("connection_notifications_enabled").notNull().default(true),
   nearbyNotificationsEnabled: boolean("nearby_notifications_enabled").notNull().default(true),
   visibilityMode: text("visibility_mode").notNull().default("Anyone"), // "Friends", "Anyone", "Mutual Interests"
+  
+  // Engagement
+  engagementScore: integer("engagement_score").notNull().default(0),
+  
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
