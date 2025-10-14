@@ -53,6 +53,9 @@ export const profiles = pgTable("profiles", {
   linkedinUrl: text("linkedin_url"),
   twitterUrl: text("twitter_url"),
   githubUrl: text("github_url"),
+  tiktokUrl: text("tiktok_url"),
+  youtubeUrl: text("youtube_url"),
+  facebookUrl: text("facebook_url"),
   
   // Settings
   locationEnabled: boolean("location_enabled").notNull().default(true),

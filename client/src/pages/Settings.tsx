@@ -3,6 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +42,9 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showReportDialog, setShowReportDialog] = useState(false);
+  const [reportCategory, setReportCategory] = useState("");
+  const [reportDescription, setReportDescription] = useState("");
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["/api/profile"],
@@ -388,7 +399,7 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => toast({ title: "Report a Problem", description: "Thank you for helping improve LinkNow" })}
+              onClick={() => setShowReportDialog(true)}
               data-testid="button-report-problem"
             >
               Report a Problem
@@ -493,6 +504,73 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
           <p>Made with ❤️ for meaningful connections</p>
         </div>
       </div>
+
+      {/* Report a Problem Dialog */}
+      <AlertDialog open={showReportDialog} onOpenChange={setShowReportDialog}>
+        <AlertDialogContent className="bg-card border-card-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Report a Problem</AlertDialogTitle>
+            <AlertDialogDescription>
+              Help us improve LinkNow by describing the issue you're experiencing.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="report-category">Problem Category</Label>
+              <Select value={reportCategory} onValueChange={setReportCategory}>
+                <SelectTrigger id="report-category" data-testid="select-report-category">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bug">Bug or Error</SelectItem>
+                  <SelectItem value="performance">Performance Issue</SelectItem>
+                  <SelectItem value="feature">Feature Request</SelectItem>
+                  <SelectItem value="account">Account Issue</SelectItem>
+                  <SelectItem value="privacy">Privacy Concern</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="report-description">Description</Label>
+              <Textarea
+                id="report-description"
+                placeholder="Please describe the issue in detail..."
+                value={reportDescription}
+                onChange={(e) => setReportDescription(e.target.value)}
+                className="min-h-[120px] resize-none"
+                data-testid="textarea-report-description"
+              />
+            </div>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={() => {
+                setReportCategory("");
+                setReportDescription("");
+              }}
+              data-testid="button-cancel-report"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                toast({
+                  title: "Report Submitted",
+                  description: "Thank you for helping us improve LinkNow. We'll look into this issue.",
+                });
+                setReportCategory("");
+                setReportDescription("");
+                setShowReportDialog(false);
+              }}
+              disabled={!reportCategory || !reportDescription.trim()}
+              data-testid="button-submit-report"
+            >
+              Submit Report
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

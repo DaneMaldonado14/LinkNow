@@ -194,7 +194,7 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
         </Card>
 
         {/* Peak Activity Times - Premium Feature */}
-        <Card className={isPremium ? "" : "relative overflow-hidden"}>
+        <Card className={isPremium ? "" : "relative"}>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Activity className="w-5 h-5 text-primary" />
@@ -206,38 +206,40 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent className={!isPremium ? "blur-sm select-none pointer-events-none" : ""}>
-            <p className="text-sm text-muted-foreground mb-3">When you're most likely to connect:</p>
-            <div className="space-y-2">
-              {peakHours.map((time, idx) => (
-                <div key={idx} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
-                  <div className="p-2 rounded-full bg-chart-3/10">
-                    <Clock className="w-4 h-4 text-chart-3" />
+          <div className={!isPremium ? "relative overflow-hidden" : ""}>
+            <CardContent className={!isPremium ? "blur-sm select-none pointer-events-none" : ""}>
+              <p className="text-sm text-muted-foreground mb-3">When you're most likely to connect:</p>
+              <div className="space-y-2">
+                {peakHours.map((time, idx) => (
+                  <div key={idx} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
+                    <div className="p-2 rounded-full bg-chart-3/10">
+                      <Clock className="w-4 h-4 text-chart-3" />
+                    </div>
+                    <p className="font-medium text-foreground">{time}</p>
                   </div>
-                  <p className="font-medium text-foreground">{time}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-          {!isPremium && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-              <div className="text-center p-4">
-                <p className="text-sm font-medium text-foreground mb-2">Unlock Premium Analytics</p>
-                <Button 
-                  size="sm" 
-                  className="bg-gradient-to-r from-primary to-chart-2"
-                  onClick={onUpgrade}
-                  data-testid="button-upgrade-times"
-                >
-                  Upgrade Now
-                </Button>
+                ))}
               </div>
-            </div>
-          )}
+            </CardContent>
+            {!isPremium && (
+              <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+                <div className="text-center p-4">
+                  <p className="text-sm font-medium text-foreground mb-2">Unlock Premium Analytics</p>
+                  <Button 
+                    size="sm" 
+                    className="bg-gradient-to-r from-primary to-chart-2"
+                    onClick={onUpgrade}
+                    data-testid="button-upgrade-times"
+                  >
+                    Upgrade Now
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </Card>
 
         {/* Demographics - Premium Feature */}
-        <Card className={isPremium ? "" : "relative overflow-hidden"}>
+        <Card className={isPremium ? "" : "relative"}>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Users className="w-5 h-5 text-primary" />
@@ -249,62 +251,64 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent className={!isPremium ? "blur-sm select-none pointer-events-none" : ""}>
-            <p className="text-sm text-muted-foreground mb-4">Gender distribution in your network:</p>
-            <div className="space-y-3">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-medium text-foreground">Male</p>
-                  <p className="text-sm text-muted-foreground">{demographics.male}%</p>
+          <div className={!isPremium ? "relative overflow-hidden" : ""}>
+            <CardContent className={!isPremium ? "blur-sm select-none pointer-events-none" : ""}>
+              <p className="text-sm text-muted-foreground mb-4">Gender distribution in your network:</p>
+              <div className="space-y-3">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-foreground">Male</p>
+                    <p className="text-sm text-muted-foreground">{demographics.male}%</p>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div 
+                      className="bg-primary h-2 rounded-full transition-all"
+                      style={{ width: `${demographics.male}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-primary h-2 rounded-full transition-all"
-                    style={{ width: `${demographics.male}%` }}
-                  />
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-foreground">Female</p>
+                    <p className="text-sm text-muted-foreground">{demographics.female}%</p>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div 
+                      className="bg-chart-2 h-2 rounded-full transition-all"
+                      style={{ width: `${demographics.female}%` }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-foreground">Other</p>
+                    <p className="text-sm text-muted-foreground">{demographics.other}%</p>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div 
+                      className="bg-chart-3 h-2 rounded-full transition-all"
+                      style={{ width: `${demographics.other}%` }}
+                    />
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-medium text-foreground">Female</p>
-                  <p className="text-sm text-muted-foreground">{demographics.female}%</p>
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-chart-2 h-2 rounded-full transition-all"
-                    style={{ width: `${demographics.female}%` }}
-                  />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-medium text-foreground">Other</p>
-                  <p className="text-sm text-muted-foreground">{demographics.other}%</p>
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-chart-3 h-2 rounded-full transition-all"
-                    style={{ width: `${demographics.other}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </CardContent>
-          {!isPremium && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-              <div className="text-center p-4">
-                <p className="text-sm font-medium text-foreground mb-2">Unlock Premium Analytics</p>
-                <Button 
-                  size="sm" 
-                  className="bg-gradient-to-r from-primary to-chart-2"
-                  onClick={onUpgrade}
-                  data-testid="button-upgrade-demographics"
+            </CardContent>
+            {!isPremium && (
+              <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+                <div className="text-center p-4">
+                  <p className="text-sm font-medium text-foreground mb-2">Unlock Premium Analytics</p>
+                  <Button 
+                    size="sm" 
+                    className="bg-gradient-to-r from-primary to-chart-2"
+                    onClick={onUpgrade}
+                    data-testid="button-upgrade-demographics"
                 >
                   Upgrade Now
                 </Button>
               </div>
             </div>
-          )}
+            )}
+          </div>
         </Card>
 
         {/* Networking Goals */}

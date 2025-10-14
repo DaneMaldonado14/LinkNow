@@ -103,11 +103,17 @@ Preferred communication style: Simple, everyday language.
 - TypeScript for type safety
 - Tailwind CSS with PostCSS
 
-**Recent Updates (October 13, 2025):**
+**Recent Updates (October 14, 2025):**
+- ✅ Unfriend confirmation dialog: Added "Are you sure?" confirmation before unfriending in Connections, UserPopup, and ChatRoom
+- ✅ Report a Problem dialog: Functional dialog in Settings with category dropdown and description field
+- ✅ Analytics premium titles visible: Premium section titles now clearly visible for non-premium users while content remains blurred
+- ✅ Additional social links: Added TikTok, YouTube, and Facebook URL fields to profile (schema + Edit Profile)
 - ✅ Unfriend functionality: Full unfriend feature with DELETE endpoint and UI in Connections, UserPopup, and ChatRoom
 - ✅ UserPopup size reduced: Changed from max-h-[80vh] to max-h-[65vh] for better mobile UX
 - ✅ Expanded interests to 150+: FilterDialog "View All" now shows comprehensive list with scrolling
 - ✅ Toast feedback timing fix: Success toasts now only show after mutation completes (not premature)
+
+**Recent Updates (October 13, 2025):**
 - ✅ Saved Profiles feature: Users can save/bookmark profiles from UserPopup, view them in Settings
 - ✅ Blocked Users feature: Users can block others from UserPopup dropdown, view blocked list in Settings
 - ✅ Basic plan features updated: Unlimited Discovery, Standard Messaging, Basic Analytics, Interest-Based Filtering

@@ -9,6 +9,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -34,6 +44,7 @@ interface UserPopupProps {
 
 export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFriend }: UserPopupProps) {
   const { toast } = useToast();
+  const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
 
   // Check if profile is saved
   const { data: isSavedData } = useQuery<{ isSaved: boolean }>({
@@ -136,11 +147,12 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -185,7 +197,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                   <DropdownMenuContent align="end">
                     {hasConnection && connectionData?.status === 'accepted' && (
                       <DropdownMenuItem
-                        onClick={() => unfriendMutation.mutate()}
+                        onClick={() => setShowUnfriendConfirm(true)}
                         disabled={unfriendMutation.isPending}
                         data-testid="menu-item-unfriend"
                       >
@@ -353,7 +365,34 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
             </div>
           </motion.div>
         </>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+
+      {/* Unfriend Confirmation Dialog */}
+      <AlertDialog open={showUnfriendConfirm} onOpenChange={setShowUnfriendConfirm}>
+        <AlertDialogContent className="bg-card border-card-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Connection?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to unfriend {user.name}? You'll need to send a new connection request to reconnect.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-unfriend">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                unfriendMutation.mutate();
+                setShowUnfriendConfirm(false);
+                onClose();
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-unfriend"
+            >
+              Unfriend
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

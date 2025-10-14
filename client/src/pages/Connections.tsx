@@ -7,6 +7,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { ConnectionWithUser, UserWithProfile } from "@shared/schema";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface ConnectionsProps {
   onUserClick?: (userId: string) => void;
@@ -16,22 +26,12 @@ interface ConnectionsProps {
 export default function Connections({ onUserClick, onMessageClick }: ConnectionsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
+  const [unfriendConfirm, setUnfriendConfirm] = useState<{ userId: string; name: string } | null>(null);
   const { toast } = useToast();
 
   const { data: acceptedConnections = [], isLoading: isLoadingAccepted } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],
   });
-
-  // Debug logging
-  console.log('[Connections] Raw acceptedConnections:', acceptedConnections);
-  console.log('[Connections] Mapped connections:', acceptedConnections.map(conn => ({
-    connId: conn.id,
-    userId: conn.user?.id,
-    userName: conn.user?.profile?.name,
-    userFirstName: conn.user?.firstName,
-    userLastName: conn.user?.lastName,
-    hasProfile: !!conn.user?.profile
-  })));
 
   const { data: pendingReceived = [], isLoading: isLoadingPending } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections/pending-received"],
@@ -99,7 +99,14 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
   };
 
   const handleUnfriend = (userId: string, name: string) => {
-    unfriendMutation.mutate({ userId, name });
+    setUnfriendConfirm({ userId, name });
+  };
+
+  const confirmUnfriend = () => {
+    if (unfriendConfirm) {
+      unfriendMutation.mutate({ userId: unfriendConfirm.userId, name: unfriendConfirm.name });
+      setUnfriendConfirm(null);
+    }
   };
 
   // Map connections to match ConnectionCard props
@@ -244,6 +251,28 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
           }}
         />
       )}
+
+      {/* Unfriend Confirmation Dialog */}
+      <AlertDialog open={!!unfriendConfirm} onOpenChange={(open) => !open && setUnfriendConfirm(null)}>
+        <AlertDialogContent className="bg-card border-card-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Connection?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to unfriend {unfriendConfirm?.name}? You'll need to send a new connection request to reconnect.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-unfriend">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmUnfriend}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-unfriend"
+            >
+              Unfriend
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

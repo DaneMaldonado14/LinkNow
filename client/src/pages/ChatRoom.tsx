@@ -10,6 +10,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -25,6 +35,7 @@ interface ChatRoomProps {
 export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<any[]>([]);
+  const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
   const currentUser = user as any;
@@ -189,7 +200,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                onClick={() => unfriendMutation.mutate()}
+                onClick={() => setShowUnfriendConfirm(true)}
                 disabled={unfriendMutation.isPending}
                 data-testid="menu-item-unfriend"
               >
@@ -264,6 +275,31 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
           </Button>
         </div>
       </div>
+
+      {/* Unfriend Confirmation Dialog */}
+      <AlertDialog open={showUnfriendConfirm} onOpenChange={setShowUnfriendConfirm}>
+        <AlertDialogContent className="bg-card border-card-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Connection?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to unfriend {userName}? You'll need to send a new connection request to reconnect.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-unfriend">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                unfriendMutation.mutate();
+                setShowUnfriendConfirm(false);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-unfriend"
+            >
+              Unfriend
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

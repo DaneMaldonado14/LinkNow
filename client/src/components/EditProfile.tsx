@@ -36,6 +36,9 @@ export default function EditProfile({ onBack }: EditProfileProps) {
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [twitterUrl, setTwitterUrl] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
+  const [tiktokUrl, setTiktokUrl] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
 
   useEffect(() => {
     if (profile) {
@@ -50,6 +53,9 @@ export default function EditProfile({ onBack }: EditProfileProps) {
       setLinkedinUrl((profile as any).linkedinUrl || "");
       setTwitterUrl((profile as any).twitterUrl || "");
       setGithubUrl((profile as any).githubUrl || "");
+      setTiktokUrl((profile as any).tiktokUrl || "");
+      setYoutubeUrl((profile as any).youtubeUrl || "");
+      setFacebookUrl((profile as any).facebookUrl || "");
     }
   }, [profile]);
 
@@ -109,6 +115,9 @@ export default function EditProfile({ onBack }: EditProfileProps) {
       linkedinUrl: linkedinUrl || undefined,
       twitterUrl: twitterUrl || undefined,
       githubUrl: githubUrl || undefined,
+      tiktokUrl: tiktokUrl || undefined,
+      youtubeUrl: youtubeUrl || undefined,
+      facebookUrl: facebookUrl || undefined,
     });
   };
 
@@ -286,6 +295,30 @@ export default function EditProfile({ onBack }: EditProfileProps) {
               onChange={(e) => setGithubUrl(e.target.value)}
               placeholder="GitHub URL"
               data-testid="input-github"
+              className="bg-card border-card-border"
+            />
+
+            <Input
+              value={tiktokUrl}
+              onChange={(e) => setTiktokUrl(e.target.value)}
+              placeholder="TikTok URL"
+              data-testid="input-tiktok"
+              className="bg-card border-card-border"
+            />
+
+            <Input
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
+              placeholder="YouTube URL"
+              data-testid="input-youtube"
+              className="bg-card border-card-border"
+            />
+
+            <Input
+              value={facebookUrl}
+              onChange={(e) => setFacebookUrl(e.target.value)}
+              placeholder="Facebook URL"
+              data-testid="input-facebook"
               className="bg-card border-card-border"
             />
           </div>
