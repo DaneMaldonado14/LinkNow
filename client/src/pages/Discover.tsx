@@ -394,7 +394,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                   <div className="grid grid-cols-2 gap-3 mb-4">
                     <div className="bg-secondary/30 rounded-lg p-3">
                       <p className="text-2xl font-bold text-foreground">0</p>
-                      <p className="text-xs text-muted-foreground">Within Range</p>
+                      <p className="text-xs text-muted-foreground">Nearby Users</p>
                     </div>
                     <div className="bg-secondary/30 rounded-lg p-3">
                       <p className="text-2xl font-bold text-foreground">-</p>
@@ -531,7 +531,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                   </div>
                 </div>
               </div>
-            ) : mappedUsers.length > 0 ? (
+            ) : (
               <div className="grid grid-cols-2 gap-4 p-4">
                 {mappedUsers.map(user => (
                   <UserCard
@@ -629,22 +629,151 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
               />
             </div>
 
-            {/* Nearby Stats */}
+            {/* Proximity Overview with Events */}
             <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
               <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                 <Users className="w-4 h-4 text-primary" />
                 Proximity Overview
               </h3>
-              <div className="grid grid-cols-2 gap-3">
+              
+              <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="bg-secondary/30 rounded-lg p-3">
                   <p className="text-2xl font-bold text-foreground">{mappedUsers.length}</p>
-                  <p className="text-xs text-muted-foreground">Within Range</p>
+                  <p className="text-xs text-muted-foreground">Nearby Users</p>
                 </div>
                 <div className="bg-secondary/30 rounded-lg p-3">
                   <p className="text-2xl font-bold text-foreground">
                     {mappedUsers.length > 0 ? formatProximityDistance(Math.min(...mappedUsers.map(u => u.distance))) : '-'}
                   </p>
                   <p className="text-xs text-muted-foreground">Closest User</p>
+                </div>
+              </div>
+
+              {/* Nearby Events */}
+              <div className="border-t border-card-border pt-3">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
+                    <Calendar className="w-3 h-3 text-primary" />
+                    Nearby Events
+                  </h4>
+                  <Dialog open={createEventDialogOpen} onOpenChange={setCreateEventDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline" data-testid="button-create-event-map">
+                        <Plus className="w-3 h-3 mr-1" />
+                        Create Event
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md max-h-[70vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>Create New Event</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div>
+                          <Input
+                            placeholder="Event Title"
+                            value={eventFormData.title}
+                            onChange={(e) => setEventFormData({ ...eventFormData, title: e.target.value })}
+                            data-testid="input-event-title-map"
+                          />
+                        </div>
+                        <div>
+                          <Textarea
+                            placeholder="Description (optional)"
+                            value={eventFormData.description}
+                            onChange={(e) => setEventFormData({ ...eventFormData, description: e.target.value })}
+                            data-testid="input-event-description-map"
+                          />
+                        </div>
+                        <div>
+                          <Select value={eventFormData.category} onValueChange={(value) => setEventFormData({ ...eventFormData, category: value })}>
+                            <SelectTrigger data-testid="select-event-category-map">
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {EVENT_CATEGORIES.map((cat) => (
+                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Input
+                            placeholder="Venue (optional)"
+                            value={eventFormData.venue}
+                            onChange={(e) => setEventFormData({ ...eventFormData, venue: e.target.value })}
+                            data-testid="input-event-venue-map"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-xs text-muted-foreground">Start Time</label>
+                            <Input
+                              type="datetime-local"
+                              value={eventFormData.startTime}
+                              onChange={(e) => setEventFormData({ ...eventFormData, startTime: e.target.value })}
+                              data-testid="input-event-start-time-map"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs text-muted-foreground">End Time</label>
+                            <Input
+                              type="datetime-local"
+                              value={eventFormData.endTime}
+                              onChange={(e) => setEventFormData({ ...eventFormData, endTime: e.target.value })}
+                              data-testid="input-event-end-time-map"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Input
+                            type="number"
+                            placeholder="Max Attendees (optional)"
+                            value={eventFormData.maxAttendees}
+                            onChange={(e) => setEventFormData({ ...eventFormData, maxAttendees: e.target.value })}
+                            data-testid="input-event-max-attendees-map"
+                          />
+                        </div>
+                        <Button 
+                          onClick={handleCreateEvent} 
+                          className="w-full"
+                          disabled={createEventMutation.isPending || !eventFormData.title || !eventFormData.startTime || !eventFormData.endTime || !userLocation}
+                          data-testid="button-submit-event-map"
+                        >
+                          {createEventMutation.isPending ? "Creating..." : !userLocation ? "Getting location..." : "Create Event"}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {events.length > 0 ? (
+                    events.map((event) => {
+                      const timeStatus = getEventTimeStatus(event.startTime);
+                      return (
+                        <div key={event.id} className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" data-testid={`event-map-${event.id}`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <h5 className="font-medium text-sm text-foreground truncate">{event.title}</h5>
+                              {event.venue && (
+                                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                                  <MapPin className="w-3 h-3" />
+                                  {event.venue}
+                                </p>
+                              )}
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                {format(new Date(event.startTime), "MMM d, h:mm a")}
+                              </p>
+                            </div>
+                            <Badge variant="secondary" className={`${timeStatus.color} text-xs whitespace-nowrap`}>
+                              {timeStatus.text}
+                            </Badge>
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="text-xs text-muted-foreground text-center py-2">No nearby events</p>
+                  )}
                 </div>
               </div>
             </div>
