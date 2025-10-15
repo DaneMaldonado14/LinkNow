@@ -677,13 +677,13 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                           return (
                             <div 
                               key={event.id} 
-                              className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" 
+                              className="bg-secondary/40 rounded-lg p-2.5 hover-elevate cursor-pointer border border-primary/20" 
                               onClick={() => setSelectedEvent(event)}
                               data-testid={`event-${event.id}`}
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
-                                  <h5 className="font-medium text-sm text-foreground truncate">{event.title}</h5>
+                                  <h5 className="font-semibold text-sm text-foreground truncate">{event.title}</h5>
                                   {event.venue && (
                                     <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                                       <MapPin className="w-3 h-3" />
@@ -975,13 +975,13 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                       return (
                         <div 
                           key={event.id} 
-                          className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" 
+                          className="bg-secondary/40 rounded-lg p-2.5 hover-elevate cursor-pointer border border-primary/20" 
                           onClick={() => setSelectedEvent(event)}
                           data-testid={`event-map-${event.id}`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
-                              <h5 className="font-medium text-sm text-foreground truncate">{event.title}</h5>
+                              <h5 className="font-semibold text-sm text-foreground truncate">{event.title}</h5>
                               {event.venue && (
                                 <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                                   <MapPin className="w-3 h-3" />
