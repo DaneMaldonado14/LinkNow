@@ -64,13 +64,14 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
   const unfriendMutation = useMutation({
     mutationFn: async ({ userId, name }: { userId: string; name: string }) => {
       await apiRequest("DELETE", `/api/connections/${userId}`);
-      return name;
+      return { userId, name };
     },
-    onSuccess: (name) => {
+    onSuccess: ({ userId, name }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
       queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-received"] });
       queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
       queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/connections/check/${userId}`] });
       toast({
         title: "Connection Removed",
         description: `You are no longer connected with ${name}.`,
@@ -88,15 +89,16 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
   const blockUserMutation = useMutation({
     mutationFn: async ({ userId, name }: { userId: string; name: string }) => {
       await apiRequest("POST", `/api/blocked-users/${userId}`, {});
-      return name;
+      return { userId, name };
     },
-    onSuccess: (name) => {
+    onSuccess: ({ userId, name }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
       queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-received"] });
       queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
       queryClient.invalidateQueries({ queryKey: ["/api/blocked-users"] });
       queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/connections/check/${userId}`] });
       toast({
         title: "User Blocked",
         description: `${name} has been blocked and removed from your connections.`,
