@@ -28,6 +28,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Feature Specifications
 - **Proximity**: GPS-based discovery (50ft-100mi range), smart distance slider (feet to miles), rounded distance display, proximity overview showing "Nearby Users" count and closest user distance.
+- **Global Search**: Platform-wide user search by name and interests, results ranked by proximity (nearest first) and interest match count, 300ms debounced input, automatic switching between nearby users and global search results.
 - **Messaging**: Real-time WebSocket chat with message persistence.
 - **Connections**: Connection management system, friend requests, unfriend functionality, blocking, clickable connections count on profile.
 - **User Interface**: Interactive proximity map with user popups, advanced filtering (distance, age, interests), comprehensive settings, directional page transitions, grid/map view toggle on Discover page.
