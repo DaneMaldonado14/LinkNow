@@ -400,6 +400,15 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
+  async getConnectionById(id: number): Promise<Connection | undefined> {
+    const [connection] = await db
+      .select()
+      .from(connections)
+      .where(eq(connections.id, id))
+      .limit(1);
+    return connection;
+  }
+
   async getConnectionsBetweenUsers(
     userId1: string,
     userId2: string

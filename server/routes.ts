@@ -361,9 +361,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { status } = req.body;
+      const userId = req.user.claims.sub;
       
       if (!['accepted', 'declined', 'blocked'].includes(status)) {
         return res.status(400).json({ message: "Invalid status" });
+      }
+      
+      // Get the connection first to verify authorization
+      const existingConnection = await storage.getConnectionById(parseInt(id));
+      
+      if (!existingConnection) {
+        return res.status(404).json({ message: "Connection not found" });
+      }
+      
+      // Verify that the authenticated user is the receiver of this connection request
+      // (only the receiver should be able to accept/decline)
+      if (existingConnection.receiverId !== userId) {
+        return res.status(403).json({ message: "Unauthorized: You can only respond to connection requests sent to you" });
       }
       
       const connection = await storage.updateConnectionStatus(parseInt(id), status);
@@ -372,13 +386,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Connection not found" });
       }
       
-      // If connection is accepted, increment the requester's engagement score by 10
+      // If connection is accepted, increment both the requester's and receiver's engagement scores by 10
       if (status === 'accepted') {
+        // Increment requester's engagement score (person who sent the request)
         const requesterProfile = await storage.getProfile(connection.requesterId);
         if (requesterProfile) {
           await storage.updateProfile({
             userId: connection.requesterId,
             engagementScore: (requesterProfile.engagementScore || 0) + 10
+          });
+        }
+        
+        // Increment receiver's engagement score (person who accepted the request)
+        const receiverProfile = await storage.getProfile(connection.receiverId);
+        if (receiverProfile) {
+          await storage.updateProfile({
+            userId: connection.receiverId,
+            engagementScore: (receiverProfile.engagementScore || 0) + 10
           });
         }
       }
