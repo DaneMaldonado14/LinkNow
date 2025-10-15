@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import UserCard from "@/components/UserCard";
 import SearchBar from "@/components/SearchBar";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -56,7 +56,10 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     startTime: "",
     endTime: "",
     maxAttendees: "",
+    image: "",
   });
+  const [eventImageUploading, setEventImageUploading] = useState(false);
+  const eventImageInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   // Recently clicked users tracking (persistent with localStorage)
@@ -224,6 +227,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         startTime: "",
         endTime: "",
         maxAttendees: "",
+        image: "",
       });
       toast({
         title: "Event created!",
@@ -286,6 +290,76 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       longitude: userLocation.longitude,
       maxAttendees: eventFormData.maxAttendees ? parseInt(eventFormData.maxAttendees) : null,
     });
+  };
+
+  const handleEventImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image under 10MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please select an image file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setEventImageUploading(true);
+
+    try {
+      const uploadRes = await fetch('/api/objects/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!uploadRes.ok) {
+        throw new Error('Failed to get upload URL');
+      }
+
+      const { uploadURL } = await uploadRes.json();
+
+      const uploadFileRes = await fetch(uploadURL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': file.type,
+        },
+        body: file,
+      });
+
+      if (!uploadFileRes.ok) {
+        throw new Error('Failed to upload file');
+      }
+
+      const imageURL = uploadURL.split('?')[0];
+      setEventFormData({ ...eventFormData, image: imageURL });
+
+      toast({
+        title: "Image Uploaded",
+        description: "Event image has been uploaded",
+      });
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Failed to upload image",
+        variant: "destructive",
+      });
+    } finally {
+      setEventImageUploading(false);
+      if (eventImageInputRef.current) {
+        eventImageInputRef.current.value = '';
+      }
+    }
   };
 
   const getEventTimeStatus = (startTime: Date) => {
@@ -556,6 +630,33 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                                 onChange={(e) => setEventFormData({ ...eventFormData, maxAttendees: e.target.value })}
                                 data-testid="input-event-max-attendees"
                               />
+                            </div>
+                            <div>
+                              <input
+                                ref={eventImageInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={handleEventImageUpload}
+                                className="hidden"
+                                data-testid="input-event-image-file"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => eventImageInputRef.current?.click()}
+                                disabled={eventImageUploading}
+                                className="w-full"
+                                data-testid="button-upload-event-image"
+                              >
+                                {eventImageUploading ? (
+                                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                ) : eventFormData.image ? (
+                                  <ImageIcon className="w-4 h-4 mr-2" />
+                                ) : (
+                                  <Upload className="w-4 h-4 mr-2" />
+                                )}
+                                {eventFormData.image ? "Image Uploaded" : "Upload Event Image (optional)"}
+                              </Button>
                             </div>
                             <Button 
                               onClick={handleCreateEvent} 
@@ -828,6 +929,33 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                             data-testid="input-event-max-attendees-map"
                           />
                         </div>
+                        <div>
+                          <input
+                            ref={eventImageInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleEventImageUpload}
+                            className="hidden"
+                            data-testid="input-event-image-file-map"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => eventImageInputRef.current?.click()}
+                            disabled={eventImageUploading}
+                            className="w-full"
+                            data-testid="button-upload-event-image-map"
+                          >
+                            {eventImageUploading ? (
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            ) : eventFormData.image ? (
+                              <ImageIcon className="w-4 h-4 mr-2" />
+                            ) : (
+                              <Upload className="w-4 h-4 mr-2" />
+                            )}
+                            {eventFormData.image ? "Image Uploaded" : "Upload Event Image (optional)"}
+                          </Button>
+                        </div>
                         <Button 
                           onClick={handleCreateEvent} 
                           className="w-full"
@@ -1001,6 +1129,16 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
           </DialogHeader>
           {selectedEvent && (
             <div className="space-y-4 py-4">
+              {selectedEvent.image && (
+                <div className="w-full h-48 rounded-lg overflow-hidden bg-secondary/30">
+                  <img 
+                    src={selectedEvent.image} 
+                    alt={selectedEvent.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              
               <div className="flex items-center gap-2">
                 <Badge variant="secondary" className={getEventTimeStatus(selectedEvent.startTime).color}>
                   {getEventTimeStatus(selectedEvent.startTime).text}
