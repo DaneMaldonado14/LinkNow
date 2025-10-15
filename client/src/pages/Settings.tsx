@@ -214,7 +214,7 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
               data-testid="button-deleted-chats"
             >
               <MessageCircleOff className="w-5 h-5 mr-2" />
-              Deleted Chats
+              Deleted Conversations
             </Button>
             <div className="space-y-2">
               <Label className="text-foreground">Messaging Privacy</Label>

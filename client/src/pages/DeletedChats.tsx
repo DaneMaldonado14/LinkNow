@@ -25,7 +25,7 @@ export default function DeletedChats({ onBack }: DeletedChatsProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations/deleted"] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
       toast({
-        title: "Chat restored",
+        title: "Conversation restored",
         description: "This conversation has been moved back to your messages",
       });
     },
@@ -49,14 +49,14 @@ export default function DeletedChats({ onBack }: DeletedChatsProps) {
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="text-2xl font-bold text-white">Deleted Chats</h1>
+          <h1 className="text-2xl font-bold text-white">Deleted Conversations</h1>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto pb-20">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">Loading deleted chats...</p>
+            <p className="text-muted-foreground">Loading deleted conversations...</p>
           </div>
         ) : deletedConversations.length > 0 ? (
           <div>
@@ -88,7 +88,7 @@ export default function DeletedChats({ onBack }: DeletedChatsProps) {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center h-64 px-8 text-center">
-            <p className="text-muted-foreground text-lg mb-2">No deleted chats</p>
+            <p className="text-muted-foreground text-lg mb-2">No deleted conversations</p>
             <p className="text-sm text-muted-foreground">Deleted conversations will appear here</p>
           </div>
         )}
