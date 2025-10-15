@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import ConnectionCard from "@/components/ConnectionCard";
 import SearchBar from "@/components/SearchBar";
 import UserPopup from "@/components/UserPopup";
+import ReportDialog from "@/components/ReportDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -27,6 +28,7 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const [unfriendConfirm, setUnfriendConfirm] = useState<{ userId: string; name: string } | null>(null);
+  const [reportUser, setReportUser] = useState<{ userId: string; userName: string } | null>(null);
   const { toast } = useToast();
 
   const { data: acceptedConnections = [], isLoading: isLoadingAccepted } = useQuery<ConnectionWithUser[]>({
@@ -202,6 +204,7 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
                     {...connection}
                     onClick={() => fullConnection && setSelectedUser(fullConnection.user)}
                     onMessage={() => onMessageClick?.(connection.id, connection.name)}
+                    onReport={() => setReportUser({ userId: connection.id, userName: connection.name })}
                     onBlock={() => blockUserMutation.mutate({ userId: connection.id, name: connection.name })}
                     onUnfriend={() => handleUnfriend(connection.id, connection.name)}
                   />
@@ -288,6 +291,16 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Report User Dialog */}
+      {reportUser && (
+        <ReportDialog
+          userId={reportUser.userId}
+          userName={reportUser.userName}
+          open={!!reportUser}
+          onOpenChange={(open) => !open && setReportUser(null)}
+        />
+      )}
     </div>
   );
 }
