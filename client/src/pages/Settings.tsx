@@ -517,7 +517,7 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
 
       {/* Report a Problem Dialog */}
       <AlertDialog open={showReportDialog} onOpenChange={setShowReportDialog}>
-        <AlertDialogContent className="bg-card border-card-border max-w-md">
+        <AlertDialogContent className="bg-card border-card-border max-w-sm">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg">Report a Problem</AlertDialogTitle>
             <AlertDialogDescription className="text-sm">

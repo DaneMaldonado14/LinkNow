@@ -243,7 +243,7 @@ export default function EditProfile({ onBack }: EditProfileProps) {
                     View All
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md max-h-[70vh] overflow-y-auto">
+                <DialogContent className="max-w-sm max-h-[70vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Select Interests (Max 10)</DialogTitle>
                   </DialogHeader>

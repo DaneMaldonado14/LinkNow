@@ -244,7 +244,7 @@ export default function FilterDialog({ isOpen, onClose, onApply, currentFilters 
 
       {/* All Interests Dialog */}
       <Dialog open={showAllInterests} onOpenChange={setShowAllInterests}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">All Interests</DialogTitle>
           </DialogHeader>

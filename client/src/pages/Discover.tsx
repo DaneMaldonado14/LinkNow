@@ -561,7 +561,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                             Create Event
                           </Button>
                         </DialogTrigger>
-                        <DialogContent className="max-w-md max-h-[70vh] overflow-y-auto">
+                        <DialogContent className="max-w-sm max-h-[70vh] overflow-y-auto">
                           <DialogHeader>
                             <DialogTitle>Create New Event</DialogTitle>
                           </DialogHeader>
@@ -859,7 +859,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         Create Event
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="max-w-md max-h-[70vh] overflow-y-auto">
+                    <DialogContent className="max-w-sm max-h-[70vh] overflow-y-auto">
                       <DialogHeader>
                         <DialogTitle>Create New Event</DialogTitle>
                       </DialogHeader>
@@ -1123,7 +1123,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
       {/* Event Details Dialog */}
       <Dialog open={!!selectedEvent} onOpenChange={() => setSelectedEvent(null)}>
-        <DialogContent className="max-w-md" data-testid="event-details-dialog">
+        <DialogContent className="max-w-sm" data-testid="event-details-dialog">
           <DialogHeader>
             <DialogTitle>{selectedEvent?.title}</DialogTitle>
           </DialogHeader>
