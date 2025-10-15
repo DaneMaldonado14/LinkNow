@@ -30,13 +30,13 @@ Preferred communication style: Simple, everyday language.
 - **Proximity**: GPS-based discovery (50ft-100mi range), smart distance slider (feet to miles), rounded distance display, proximity overview showing "Nearby Users" count and closest user distance.
 - **Global Search**: Platform-wide user search by name and interests, results ranked by proximity (nearest first) and interest match count, 300ms debounced input, automatic switching between nearby users and global search results.
 - **Messaging**: Real-time WebSocket chat with message persistence.
-- **Connections**: Connection management system, friend requests, unfriend functionality, blocking, clickable connections count on profile.
+- **Connections**: Connection management system, friend requests, unfriend functionality, blocking, clickable connections count on profile. Engagement score increases by 10 for both parties when a connection is accepted (requester and receiver).
 - **User Interface**: Interactive proximity map with user popups, advanced filtering (distance, age, interests), comprehensive settings, directional page transitions, grid/map view toggle on Discover page.
 - **Profile Management**: Full profile editing (photo upload via Replit Object Storage, bio, interests with "View All" dialog showing 100+ predefined interests, social links including TikTok/YouTube/Facebook), username validation.
 - **Monetization**: Premium offer with 3 tiers (Basic Free, Standard, Pro), tier selection tracking, premium feature gating.
 - **Onboarding**: Consent and terms acceptance flow (18+, ToS, Privacy Policy), location permission, profile creation.
-- **Events**: Full event creation and discovery system integrated into Discover page (both grid and map views), GPS-based proximity, categories, attendance tracking, Create Event dialog optimized for mobile (max-w-md, max-h-[70vh]), positioned to the right of "Nearby Events" heading.
-- **Reporting**: Report user functionality with categories and descriptions.
+- **Events**: Full event creation and discovery system with image upload capability integrated into Discover page (both grid and map views), GPS-based proximity, categories, attendance tracking, clickable event cards for detailed view, Create Event dialog optimized for mobile (max-w-md, max-h-[70vh]), enhanced visual prominence with semibold titles and subtle borders.
+- **Reporting**: Report user functionality with categories, descriptions, and evidence photo upload. Dialog optimized for mobile (max-w-sm, max-h-[70vh]) with scrollable content.
 - **Analytics**: Basic analytics dashboard for user engagement, demographics.
 - **Design Enhancements**: Dark mode, gradient accents, glassmorphism, shimmer loading, refined shadows, map marker animations, San Francisco font, mobile-optimized dialogs.
 
