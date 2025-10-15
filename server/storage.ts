@@ -57,6 +57,7 @@ export interface IStorage {
   updateLocation(location: InsertLocation): Promise<Location>;
   getLastLocation(userId: string): Promise<Location | undefined>;
   getNearbyUsers(latitude: number, longitude: number, maxDistanceFeet: number): Promise<UserWithProfile[]>;
+  searchUsers(currentUserId: string, searchQuery: string, userLatitude: number, userLongitude: number): Promise<UserWithProfile[]>;
   
   // Connection operations
   createConnection(connection: InsertConnection): Promise<Connection>;
@@ -277,6 +278,86 @@ export class DatabaseStorage implements IStorage {
         }
       }
     }
+
+    return usersWithDistance;
+  }
+
+  async searchUsers(
+    currentUserId: string,
+    searchQuery: string,
+    userLatitude: number,
+    userLongitude: number
+  ): Promise<UserWithProfile[]> {
+    const earthRadiusFeet = 20902230;
+    const searchLower = searchQuery.toLowerCase();
+
+    // Get all profiles that match the search query
+    const matchingProfiles = await db
+      .select()
+      .from(profiles)
+      .where(
+        or(
+          sql`LOWER(${profiles.name}) LIKE ${`%${searchLower}%`}`,
+          sql`EXISTS (
+            SELECT 1 FROM unnest(${profiles.interests}) AS interest
+            WHERE LOWER(interest) LIKE ${`%${searchLower}%`}
+          )`
+        )
+      );
+
+    const usersWithDistance: Array<UserWithProfile & { distance: number; interestMatchCount: number }> = [];
+
+    for (const profile of matchingProfiles) {
+      // Skip current user
+      if (profile.userId === currentUserId) continue;
+
+      const userWithProfile = await this.getUserWithProfile(profile.userId);
+      if (!userWithProfile || !userWithProfile.profile) continue;
+
+      // Get user's last location to calculate distance
+      const lastLocation = await this.getLastLocation(profile.userId);
+      let distance = Infinity;
+
+      if (lastLocation) {
+        const dLat = ((lastLocation.latitude - userLatitude) * Math.PI) / 180;
+        const dLon = ((lastLocation.longitude - userLongitude) * Math.PI) / 180;
+        const lat1 = (userLatitude * Math.PI) / 180;
+        const lat2 = (lastLocation.latitude * Math.PI) / 180;
+
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        distance = earthRadiusFeet * c;
+      }
+
+      // Count interest matches
+      const interestMatchCount = profile.interests.filter(interest =>
+        interest.toLowerCase().includes(searchLower)
+      ).length;
+
+      usersWithDistance.push({
+        ...userWithProfile,
+        distance: Math.round(distance),
+        interestMatchCount,
+      });
+    }
+
+    // Sort by distance (nearest first) then by interest match count (most matches first)
+    usersWithDistance.sort((a, b) => {
+      // If both have valid distances, sort by distance first
+      if (a.distance !== Infinity && b.distance !== Infinity) {
+        if (Math.abs(a.distance - b.distance) > 1000) { // If distance difference > 1000 feet
+          return a.distance - b.distance;
+        }
+        // If distances are similar, sort by interest matches
+        return b.interestMatchCount - a.interestMatchCount;
+      }
+      // If one has infinite distance, put it last
+      if (a.distance === Infinity) return 1;
+      if (b.distance === Infinity) return -1;
+      return 0;
+    });
 
     return usersWithDistance;
   }

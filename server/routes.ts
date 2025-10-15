@@ -284,6 +284,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/users/search', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const searchQuery = req.query.q as string;
+      
+      if (!searchQuery || searchQuery.trim().length === 0) {
+        return res.json([]);
+      }
+      
+      const currentLocation = await storage.getLastLocation(userId);
+      if (!currentLocation) {
+        return res.json([]);
+      }
+      
+      const searchResults = await storage.searchUsers(
+        userId,
+        searchQuery,
+        currentLocation.latitude,
+        currentLocation.longitude
+      );
+      
+      // Filter out users with location disabled
+      const filteredResults = searchResults.filter(u => 
+        u.profile && 
+        u.profile.locationEnabled
+      );
+      
+      // Get mutual connections for each user
+      for (const user of filteredResults) {
+        const mutualCount = await storage.getMutualConnectionsCount(userId, user.id);
+        user.mutualConnections = mutualCount;
+      }
+      
+      res.json(filteredResults);
+    } catch (error) {
+      console.error("Error searching users:", error);
+      res.status(500).json({ message: "Failed to search users" });
+    }
+  });
+
   // Connection routes
   app.post('/api/connections', isAuthenticated, async (req: any, res) => {
     try {
