@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X } from "lucide-react";
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -57,6 +57,39 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     maxAttendees: "",
   });
   const { toast } = useToast();
+
+  // Recently clicked users tracking (persistent with localStorage)
+  const [recentlyClickedIds, setRecentlyClickedIds] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem('recentlyClickedUsers');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Sync recently clicked to localStorage
+  useEffect(() => {
+    localStorage.setItem('recentlyClickedUsers', JSON.stringify(recentlyClickedIds));
+  }, [recentlyClickedIds]);
+
+  // Add user to recently clicked (max 5, most recent first)
+  const addToRecentlyClicked = (userId: string) => {
+    setRecentlyClickedIds(prev => {
+      const filtered = prev.filter(id => id !== userId);
+      return [userId, ...filtered].slice(0, 5);
+    });
+  };
+
+  // Remove user from recently clicked
+  const removeFromRecentlyClicked = (userId: string) => {
+    setRecentlyClickedIds(prev => prev.filter(id => id !== userId));
+  };
+
+  // Get recently clicked users with full data
+  const recentlyClickedUsers = recentlyClickedIds
+    .map(id => displayedUsers.find(u => u.id === id))
+    .filter((u): u is UserWithProfile => u !== undefined);
 
   // Debounce search query
   useEffect(() => {
@@ -291,6 +324,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   const handleMapUserClick = (userId: string) => {
     const user = displayedUsers.find(u => u.id === userId);
     if (user) {
+      addToRecentlyClicked(user.id);
       setSelectedUser(user);
     }
   };
@@ -576,6 +610,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     onClick={() => {
                       const fullUser = displayedUsers.find(u => u.id === user.id);
                       if (fullUser) {
+                        addToRecentlyClicked(fullUser.id);
                         setSelectedUser(fullUser);
                       }
                     }}
@@ -624,35 +659,53 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             </div>
 
             {/* Recently Clicked Section - Grid View */}
-            <div className="px-4 pb-4">
-              <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
-                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
-                  Recently Clicked
-                </h3>
-                <div className="space-y-2">
-                  {mappedUsers.slice(0, 3).map((user, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
-                      onClick={() => {
-                        const fullUser = displayedUsers.find(u => u.id === user.id);
-                        if (fullUser) setSelectedUser(fullUser);
-                      }}
-                      data-testid={`recently-clicked-${idx}`}
-                    >
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
-                        {user.name.split(' ').map(n => n[0]).join('')}
+            {recentlyClickedUsers.length > 0 && (
+              <div className="px-4 pb-4">
+                <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+                  <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
+                    Recently Clicked
+                  </h3>
+                  <div className="space-y-2">
+                    {recentlyClickedUsers.map((user, idx) => (
+                      <div
+                        key={user.id}
+                        className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate group"
+                        data-testid={`recently-clicked-${idx}`}
+                      >
+                        <div
+                          className="flex items-center gap-3 flex-1 cursor-pointer"
+                          onClick={() => {
+                            addToRecentlyClicked(user.id);
+                            setSelectedUser(user);
+                          }}
+                        >
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                            {user.profile?.name.split(' ').map(n => n[0]).join('')}
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-medium text-foreground text-sm">{user.profile?.name}</p>
+                            <p className="text-xs text-muted-foreground">{user.distance ? formatProximityDistance(user.distance) : '-'} away</p>
+                          </div>
+                        </div>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeFromRecentlyClicked(user.id);
+                          }}
+                          data-testid={`remove-recently-clicked-${idx}`}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-foreground text-sm">{user.name}</p>
-                        <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)} away</p>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         ) : (
           <div className="h-full p-4 space-y-4 overflow-y-auto">
@@ -852,33 +905,51 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             </div>
 
             {/* Recently Clicked Section */}
-            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
-              <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
-                Recently Clicked
-              </h3>
-              <div className="space-y-2">
-                {mappedUsers.slice(0, 3).map((user, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
-                    onClick={() => {
-                      const fullUser = nearbyUsers.find(u => u.id === user.id);
-                      if (fullUser) setSelectedUser(fullUser);
-                    }}
-                    data-testid={`recently-clicked-${idx}`}
-                  >
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
-                      {user.name.split(' ').map(n => n[0]).join('')}
+            {recentlyClickedUsers.length > 0 && (
+              <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
+                  Recently Clicked
+                </h3>
+                <div className="space-y-2">
+                  {recentlyClickedUsers.map((user, idx) => (
+                    <div
+                      key={user.id}
+                      className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate group"
+                      data-testid={`recently-clicked-${idx}`}
+                    >
+                      <div
+                        className="flex items-center gap-3 flex-1 cursor-pointer"
+                        onClick={() => {
+                          addToRecentlyClicked(user.id);
+                          setSelectedUser(user);
+                        }}
+                      >
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                          {user.profile?.name.split(' ').map(n => n[0]).join('')}
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-medium text-foreground text-sm">{user.profile?.name}</p>
+                          <p className="text-xs text-muted-foreground">{user.distance ? formatProximityDistance(user.distance) : '-'} away</p>
+                        </div>
+                      </div>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeFromRecentlyClicked(user.id);
+                        }}
+                        data-testid={`remove-recently-clicked-${idx}`}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
                     </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-foreground text-sm">{user.name}</p>
-                      <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)} away</p>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
       </div>
