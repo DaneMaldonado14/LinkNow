@@ -31,6 +31,8 @@ export default function Events() {
     description: "",
     category: "Networking",
     venue: "",
+    address: "",
+    virtualLink: "",
     startTime: "",
     endTime: "",
     maxAttendees: "",
@@ -54,6 +56,8 @@ export default function Events() {
         description: "",
         category: "Networking",
         venue: "",
+        address: "",
+        virtualLink: "",
         startTime: "",
         endTime: "",
         maxAttendees: "",
@@ -190,13 +194,32 @@ export default function Events() {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-foreground">Venue (Optional)</label>
+                  <label className="text-sm font-medium text-foreground">Venue Name (Optional)</label>
                   <Input
                     value={formData.venue}
                     onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-                    placeholder="Event venue or address"
+                    placeholder="e.g., Tech Hub Conference Center"
                     data-testid="input-event-venue"
                   />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground">Address <span className="text-destructive">*</span></label>
+                  <Input
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    placeholder="123 Main St, City, State, ZIP"
+                    data-testid="input-event-address"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground">Virtual Link (Optional)</label>
+                  <Input
+                    value={formData.virtualLink}
+                    onChange={(e) => setFormData({ ...formData, virtualLink: e.target.value })}
+                    placeholder="https://zoom.us/j/... or https://meet.google.com/..."
+                    data-testid="input-event-virtual-link"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">For online or hybrid events</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
@@ -231,7 +254,7 @@ export default function Events() {
                 <Button 
                   onClick={handleCreateEvent} 
                   className="w-full"
-                  disabled={createEventMutation.isPending || !formData.title || !formData.startTime || !formData.endTime || !userLocation}
+                  disabled={createEventMutation.isPending || !formData.title || !formData.address || !formData.startTime || !formData.endTime || !userLocation}
                   data-testid="button-submit-event"
                 >
                   {createEventMutation.isPending ? "Creating..." : !userLocation ? "Getting location..." : "Create Event"}

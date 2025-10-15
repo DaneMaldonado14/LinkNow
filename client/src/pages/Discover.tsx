@@ -12,8 +12,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
 import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon } from "lucide-react";
-import { formatProximityDistance } from "@/lib/distanceUtils";
+import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
@@ -46,6 +47,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     ageRange: [18, 65],
     interests: [],
   });
+  const [eventRadius, setEventRadius] = useState(10); // Event radius in miles (10-100 range)
   const [createEventDialogOpen, setCreateEventDialogOpen] = useState(false);
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [eventFormData, setEventFormData] = useState({
@@ -53,6 +55,8 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     description: "",
     category: "Networking",
     venue: "",
+    address: "",
+    virtualLink: "",
     startTime: "",
     endTime: "",
     maxAttendees: "",
@@ -89,11 +93,6 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   const removeFromRecentlyClicked = (userId: string) => {
     setRecentlyClickedIds(prev => prev.filter(id => id !== userId));
   };
-
-  // Get recently clicked users with full data
-  const recentlyClickedUsers = recentlyClickedIds
-    .map(id => displayedUsers.find(u => u.id === id))
-    .filter((u): u is UserWithProfile => u !== undefined);
 
   // Debounce search query
   useEffect(() => {
@@ -145,6 +144,11 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   // Use search results if searching, otherwise use nearby users
   const displayedUsers = debouncedSearchQuery ? searchResults : nearbyUsers;
   const displayIsLoading = debouncedSearchQuery ? isSearching : isLoading;
+
+  // Get recently clicked users with full data (must be after displayedUsers is defined)
+  const recentlyClickedUsers = recentlyClickedIds
+    .map(id => displayedUsers.find(u => u.id === id))
+    .filter((u): u is UserWithProfile => u !== undefined);
 
   const connectionsData = (connections as any[]) || [];
 
@@ -224,6 +228,8 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         description: "",
         category: "Networking",
         venue: "",
+        address: "",
+        virtualLink: "",
         startTime: "",
         endTime: "",
         maxAttendees: "",
@@ -243,34 +249,30 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     },
   });
 
-  // Get user location when create event dialog opens
+  // Get user location on mount for event filtering
+  useEffect(() => {
+    if (!userLocation && "geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+        },
+        (error) => {
+          console.warn("Unable to get location for event filtering:", error);
+        }
+      );
+    }
+  }, [userLocation]);
+
+  // Show error if location is needed for event creation
   useEffect(() => {
     if (createEventDialogOpen && !userLocation) {
-      if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            setUserLocation({
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-            });
-          },
-          (error) => {
-            toast({
-              title: "Location required",
-              description: "Please enable location services to create events.",
-              variant: "destructive",
-            });
-            setCreateEventDialogOpen(false);
-          }
-        );
-      } else {
-        toast({
-          title: "Location not supported",
-          description: "Your device doesn't support location services.",
-          variant: "destructive",
-        });
-        setCreateEventDialogOpen(false);
-      }
+      toast({
+        title: "Getting location...",
+        description: "Please wait while we get your location for the event.",
+      });
     }
   }, [createEventDialogOpen, userLocation, toast]);
 
@@ -596,11 +598,28 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                             </div>
                             <div>
                               <Input
-                                placeholder="Venue (optional)"
+                                placeholder="Venue Name (optional)"
                                 value={eventFormData.venue}
                                 onChange={(e) => setEventFormData({ ...eventFormData, venue: e.target.value })}
                                 data-testid="input-event-venue"
                               />
+                            </div>
+                            <div>
+                              <Input
+                                placeholder="Address *"
+                                value={eventFormData.address}
+                                onChange={(e) => setEventFormData({ ...eventFormData, address: e.target.value })}
+                                data-testid="input-event-address"
+                              />
+                            </div>
+                            <div>
+                              <Input
+                                placeholder="Virtual Link (optional)"
+                                value={eventFormData.virtualLink}
+                                onChange={(e) => setEventFormData({ ...eventFormData, virtualLink: e.target.value })}
+                                data-testid="input-event-virtual-link"
+                              />
+                              <p className="text-xs text-muted-foreground mt-1">For online or hybrid events</p>
                             </div>
                             <div className="grid grid-cols-2 gap-2">
                               <div>
@@ -661,7 +680,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                             <Button 
                               onClick={handleCreateEvent} 
                               className="w-full"
-                              disabled={createEventMutation.isPending || !eventFormData.title || !eventFormData.startTime || !eventFormData.endTime || !userLocation}
+                              disabled={createEventMutation.isPending || !eventFormData.title || !eventFormData.address || !eventFormData.startTime || !eventFormData.endTime || !userLocation}
                               data-testid="button-submit-event"
                             >
                               {createEventMutation.isPending ? "Creating..." : !userLocation ? "Getting location..." : "Create Event"}
@@ -670,17 +689,52 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         </DialogContent>
                       </Dialog>
                     </div>
+                    
+                    {/* Event Radius Control */}
+                    <div className="mb-3 px-1">
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="text-xs text-muted-foreground">Event Radius</label>
+                        <span className="text-xs font-medium text-primary">{eventRadius} miles</span>
+                      </div>
+                      <Slider
+                        value={[eventRadius]}
+                        onValueChange={([value]) => setEventRadius(value)}
+                        min={10}
+                        max={100}
+                        step={1}
+                        className="w-full"
+                        data-testid="slider-event-radius"
+                      />
+                      <div className="flex justify-between mt-1">
+                        <span className="text-xs text-muted-foreground">10 mi</span>
+                        <span className="text-xs text-muted-foreground">100 mi</span>
+                      </div>
+                    </div>
+
                     <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {events.length > 0 ? (
-                        events.map((event) => {
-                          const timeStatus = getEventTimeStatus(event.startTime);
-                          return (
-                            <div 
-                              key={event.id} 
-                              className="bg-secondary/40 rounded-lg p-2.5 hover-elevate cursor-pointer border border-primary/20" 
-                              onClick={() => setSelectedEvent(event)}
-                              data-testid={`event-${event.id}`}
-                            >
+                      {(() => {
+                        const filteredEvents = userLocation 
+                          ? events.filter(event => {
+                              const distance = calculateDistance(
+                                userLocation.latitude,
+                                userLocation.longitude,
+                                event.latitude,
+                                event.longitude
+                              );
+                              return distance <= eventRadius;
+                            })
+                          : events;
+                        
+                        return filteredEvents.length > 0 ? (
+                          filteredEvents.map((event) => {
+                            const timeStatus = getEventTimeStatus(event.startTime);
+                            return (
+                              <div 
+                                key={event.id} 
+                                className="bg-secondary/40 rounded-lg p-2.5 hover-elevate cursor-pointer border border-primary/20" 
+                                onClick={() => setSelectedEvent(event)}
+                                data-testid={`event-${event.id}`}
+                              >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
                                   <h5 className="font-semibold text-sm text-foreground truncate">{event.title}</h5>
@@ -703,7 +757,8 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         })
                       ) : (
                         <p className="text-xs text-muted-foreground text-center py-2">No nearby events</p>
-                      )}
+                      );
+                    })()}
                     </div>
                   </div>
                 </div>
@@ -894,11 +949,28 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         </div>
                         <div>
                           <Input
-                            placeholder="Venue (optional)"
+                            placeholder="Venue Name (optional)"
                             value={eventFormData.venue}
                             onChange={(e) => setEventFormData({ ...eventFormData, venue: e.target.value })}
                             data-testid="input-event-venue-map"
                           />
+                        </div>
+                        <div>
+                          <Input
+                            placeholder="Address *"
+                            value={eventFormData.address}
+                            onChange={(e) => setEventFormData({ ...eventFormData, address: e.target.value })}
+                            data-testid="input-event-address-map"
+                          />
+                        </div>
+                        <div>
+                          <Input
+                            placeholder="Virtual Link (optional)"
+                            value={eventFormData.virtualLink}
+                            onChange={(e) => setEventFormData({ ...eventFormData, virtualLink: e.target.value })}
+                            data-testid="input-event-virtual-link-map"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1">For online or hybrid events</p>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
@@ -959,7 +1031,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         <Button 
                           onClick={handleCreateEvent} 
                           className="w-full"
-                          disabled={createEventMutation.isPending || !eventFormData.title || !eventFormData.startTime || !eventFormData.endTime || !userLocation}
+                          disabled={createEventMutation.isPending || !eventFormData.title || !eventFormData.address || !eventFormData.startTime || !eventFormData.endTime || !userLocation}
                           data-testid="button-submit-event-map"
                         >
                           {createEventMutation.isPending ? "Creating..." : !userLocation ? "Getting location..." : "Create Event"}
@@ -969,16 +1041,29 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                   </Dialog>
                 </div>
                 <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {events.length > 0 ? (
-                    events.map((event) => {
-                      const timeStatus = getEventTimeStatus(event.startTime);
-                      return (
-                        <div 
-                          key={event.id} 
-                          className="bg-secondary/40 rounded-lg p-2.5 hover-elevate cursor-pointer border border-primary/20" 
-                          onClick={() => setSelectedEvent(event)}
-                          data-testid={`event-map-${event.id}`}
-                        >
+                  {(() => {
+                    const filteredEvents = userLocation 
+                      ? events.filter(event => {
+                          const distance = calculateDistance(
+                            userLocation.latitude,
+                            userLocation.longitude,
+                            event.latitude,
+                            event.longitude
+                          );
+                          return distance <= eventRadius;
+                        })
+                      : events;
+                    
+                    return filteredEvents.length > 0 ? (
+                      filteredEvents.map((event) => {
+                        const timeStatus = getEventTimeStatus(event.startTime);
+                        return (
+                          <div 
+                            key={event.id} 
+                            className="bg-secondary/40 rounded-lg p-2.5 hover-elevate cursor-pointer border border-primary/20" 
+                            onClick={() => setSelectedEvent(event)}
+                            data-testid={`event-map-${event.id}`}
+                          >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
                               <h5 className="font-semibold text-sm text-foreground truncate">{event.title}</h5>
@@ -1001,7 +1086,8 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     })
                   ) : (
                     <p className="text-xs text-muted-foreground text-center py-2">No nearby events</p>
-                  )}
+                  );
+                })()}
                 </div>
               </div>
             </div>

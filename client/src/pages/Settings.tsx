@@ -350,35 +350,123 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Crown className="w-5 h-5 text-yellow-500" />
-              Premium Features
+              {(() => {
+                const tier = localStorage.getItem('selectedTier') || 'basic';
+                return tier === 'basic' ? 'Premium Features' : 'Subscription';
+              })()}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
-                Unlock advanced features and enhanced connectivity
-              </p>
-              <ul className="text-sm text-muted-foreground space-y-1 pl-4">
-                <li>• Unlimited Discovery</li>
-                <li>• Advanced Analytics</li>
-                <li>• Profile Boost</li>
-                <li>• Premium Badge</li>
-                <li>• Ad-Free Experience</li>
-                <li>• Rich Media Sharing</li>
-                <li>• Enhanced Insights</li>
-              </ul>
-            </div>
-            <Button
-              className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold"
-              onClick={onUpgrade}
-              data-testid="button-upgrade-premium"
-            >
-              <Crown className="w-5 h-5 mr-2" />
-              Upgrade to Premium
-            </Button>
-            <p className="text-xs text-center text-muted-foreground">
-              Free during beta period
-            </p>
+            {(() => {
+              const tier = localStorage.getItem('selectedTier') || 'basic';
+              
+              if (tier === 'basic') {
+                return (
+                  <>
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">
+                        Unlock advanced features and enhanced connectivity
+                      </p>
+                      <ul className="text-sm text-muted-foreground space-y-1 pl-4">
+                        <li>• Unlimited Discovery</li>
+                        <li>• Advanced Analytics</li>
+                        <li>• Profile Boost</li>
+                        <li>• Premium Badge</li>
+                        <li>• Ad-Free Experience</li>
+                        <li>• Rich Media Sharing</li>
+                        <li>• Enhanced Insights</li>
+                      </ul>
+                    </div>
+                    <Button
+                      className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold"
+                      onClick={onUpgrade}
+                      data-testid="button-upgrade-premium"
+                    >
+                      <Crown className="w-5 h-5 mr-2" />
+                      Upgrade to Premium
+                    </Button>
+                    <p className="text-xs text-center text-muted-foreground">
+                      Free during beta period
+                    </p>
+                  </>
+                );
+              } else {
+                const tierNames: Record<string, string> = {
+                  standard: 'Standard',
+                  pro: 'Pro'
+                };
+                const tierName = tierNames[tier] || 'Premium';
+                
+                return (
+                  <>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-card/50 rounded-lg border border-yellow-500/20">
+                        <div>
+                          <p className="text-sm font-medium text-foreground">Current Plan</p>
+                          <p className="text-lg font-bold text-yellow-500">{tierName}</p>
+                        </div>
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center">
+                          <Crown className="w-6 h-6 text-white" />
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium text-foreground">Plan Benefits:</p>
+                        <ul className="text-sm text-muted-foreground space-y-1 pl-4">
+                          <li>✓ Unlimited Discovery</li>
+                          <li>✓ Advanced Analytics</li>
+                          <li>✓ Profile Boost</li>
+                          <li>✓ Premium Badge</li>
+                          <li>✓ Ad-Free Experience</li>
+                          {tier === 'pro' && (
+                            <>
+                              <li>✓ Rich Media Sharing</li>
+                              <li>✓ Enhanced Insights</li>
+                            </>
+                          )}
+                        </ul>
+                      </div>
+                    </div>
+                    
+                    <div className="pt-2 space-y-2">
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={onUpgrade}
+                        data-testid="button-change-plan"
+                      >
+                        {tier === 'standard' ? 'Upgrade to Pro' : 'View All Plans'}
+                      </Button>
+                      
+                      <Button
+                        variant="outline"
+                        className="w-full text-destructive hover:text-destructive border-destructive/30 hover:border-destructive/50"
+                        onClick={() => {
+                          const confirmed = window.confirm(
+                            `Are you sure you want to cancel your ${tierName} subscription? You'll lose access to premium features.`
+                          );
+                          if (confirmed) {
+                            localStorage.setItem('selectedTier', 'basic');
+                            toast({
+                              title: "Subscription Cancelled",
+                              description: `Your ${tierName} plan has been cancelled. You're now on the Basic plan.`,
+                            });
+                            window.location.reload();
+                          }
+                        }}
+                        data-testid="button-cancel-subscription"
+                      >
+                        Cancel Subscription
+                      </Button>
+                    </div>
+                    
+                    <p className="text-xs text-center text-muted-foreground">
+                      Free during beta period
+                    </p>
+                  </>
+                );
+              }
+            })()}
           </CardContent>
         </Card>
 
