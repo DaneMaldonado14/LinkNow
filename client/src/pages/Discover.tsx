@@ -36,6 +36,7 @@ interface DiscoverProps {
 
 export default function Discover({ onMessageClick, onSettingsClick }: DiscoverProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -57,6 +58,16 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   });
   const { toast } = useToast();
 
+  // Debounce search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      // Trim whitespace to avoid expensive wildcard scans
+      setDebouncedSearchQuery(searchQuery.trim());
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
   // Load user's profile to get saved distance preference
   const { data: userProfile } = useQuery<Profile>({
     queryKey: ["/api/profile"],
@@ -75,11 +86,21 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   const { data: nearbyUsers = [], isLoading, error } = useQuery<UserWithProfile[]>({
     queryKey: [`/api/nearby?maxDistance=${filters.maxDistance}`],
+    enabled: !debouncedSearchQuery, // Only fetch nearby when not searching
+  });
+
+  const { data: searchResults = [], isLoading: isSearching, error: searchError } = useQuery<UserWithProfile[]>({
+    queryKey: [`/api/users/search?q=${debouncedSearchQuery}`],
+    enabled: !!debouncedSearchQuery, // Only fetch when there's a search query
   });
 
   const { data: connections } = useQuery({
     queryKey: ["/api/connections"],
   });
+
+  // Use search results if searching, otherwise use nearby users
+  const displayedUsers = debouncedSearchQuery ? searchResults : nearbyUsers;
+  const displayIsLoading = debouncedSearchQuery ? isSearching : isLoading;
 
   const connectionsData = (connections as any[]) || [];
 
@@ -249,28 +270,31 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     }
   }, [error, toast]);
 
+  // Show error toast when search fails
+  useEffect(() => {
+    if (searchError) {
+      toast({
+        title: "Search Error",
+        description: "Failed to search users. Please try again.",
+        variant: "destructive",
+      });
+    }
+  }, [searchError, toast]);
+
   const handleMapUserClick = (userId: string) => {
-    const user = nearbyUsers.find(u => u.id === userId);
+    const user = displayedUsers.find(u => u.id === userId);
     if (user) {
       setSelectedUser(user);
     }
   };
 
-  const filteredUsers = nearbyUsers.filter(user => {
+  const filteredUsers = displayedUsers.filter(user => {
     const profile = user.profile;
     if (!profile) return false;
     
-    // Search filter
-    const searchLower = searchQuery.toLowerCase();
-    const matchesSearch = !searchQuery || (
-      profile.name.toLowerCase().includes(searchLower) ||
-      profile.bio.toLowerCase().includes(searchLower) ||
-      profile.interests.some(interest => interest.toLowerCase().includes(searchLower))
-    );
-
-    // Distance filter
-    const matchesDistance = !user.distance || user.distance <= filters.maxDistance;
-
+    // When searching globally, skip search and distance filters (already handled by backend)
+    // Only apply age and interest filters
+    
     // Age filter
     const matchesAge = profile.age >= filters.ageRange[0] && profile.age <= filters.ageRange[1];
 
@@ -282,7 +306,10 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         )
       );
 
-    return matchesSearch && matchesDistance && matchesAge && matchesInterests;
+    // Distance filter - only apply when not searching globally
+    const matchesDistance = debouncedSearchQuery || !user.distance || user.distance <= filters.maxDistance;
+
+    return matchesDistance && matchesAge && matchesInterests;
   });
 
   // Map users to match component props
@@ -375,14 +402,16 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       />
 
       <div className="flex-1 overflow-y-auto pb-20">
-        {isLoading ? (
+        {displayIsLoading ? (
           <SkeletonLoader type="card" count={4} />
         ) : viewMode === 'grid' ? (
           <div className="space-y-4">
             {mappedUsers.length === 0 ? (
               <div className="px-4 space-y-4">
                 <div className="bg-card rounded-xl p-6 border border-card-border shadow-lg flex items-center justify-center">
-                  <p className="text-muted-foreground">No nearby users found</p>
+                  <p className="text-muted-foreground">
+                    {debouncedSearchQuery ? 'No users found matching your search' : 'No nearby users found'}
+                  </p>
                 </div>
                 {/* Proximity Overview with Events */}
                 <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
@@ -538,7 +567,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     key={user.id}
                     {...user}
                     onClick={() => {
-                      const fullUser = nearbyUsers.find(u => u.id === user.id);
+                      const fullUser = displayedUsers.find(u => u.id === user.id);
                       if (fullUser) {
                         setSelectedUser(fullUser);
                       }
@@ -600,7 +629,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                       key={idx}
                       className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
                       onClick={() => {
-                        const fullUser = nearbyUsers.find(u => u.id === user.id);
+                        const fullUser = displayedUsers.find(u => u.id === user.id);
                         if (fullUser) setSelectedUser(fullUser);
                       }}
                       data-testid={`recently-clicked-${idx}`}
