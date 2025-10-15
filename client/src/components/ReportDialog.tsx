@@ -106,7 +106,7 @@ export default function ReportDialog({ userId, userName, open, onOpenChange }: R
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-w-sm max-h-[70vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle data-testid="dialog-title-report-user">Report {userName}</DialogTitle>
           <DialogDescription>
