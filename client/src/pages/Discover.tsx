@@ -39,6 +39,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     maxDistance: 500,
@@ -573,7 +574,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         events.map((event) => {
                           const timeStatus = getEventTimeStatus(event.startTime);
                           return (
-                            <div key={event.id} className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" data-testid={`event-${event.id}`}>
+                            <div 
+                              key={event.id} 
+                              className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" 
+                              onClick={() => setSelectedEvent(event)}
+                              data-testid={`event-${event.id}`}
+                            >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
                                   <h5 className="font-medium text-sm text-foreground truncate">{event.title}</h5>
@@ -839,7 +845,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     events.map((event) => {
                       const timeStatus = getEventTimeStatus(event.startTime);
                       return (
-                        <div key={event.id} className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" data-testid={`event-map-${event.id}`}>
+                        <div 
+                          key={event.id} 
+                          className="bg-secondary/30 rounded-lg p-2 hover-elevate cursor-pointer" 
+                          onClick={() => setSelectedEvent(event)}
+                          data-testid={`event-map-${event.id}`}
+                        >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
                               <h5 className="font-medium text-sm text-foreground truncate">{event.title}</h5>
@@ -981,6 +992,62 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
           }}
         />
       )}
+
+      {/* Event Details Dialog */}
+      <Dialog open={!!selectedEvent} onOpenChange={() => setSelectedEvent(null)}>
+        <DialogContent className="max-w-md" data-testid="event-details-dialog">
+          <DialogHeader>
+            <DialogTitle>{selectedEvent?.title}</DialogTitle>
+          </DialogHeader>
+          {selectedEvent && (
+            <div className="space-y-4 py-4">
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className={getEventTimeStatus(selectedEvent.startTime).color}>
+                  {getEventTimeStatus(selectedEvent.startTime).text}
+                </Badge>
+                <Badge variant="outline">{selectedEvent.category}</Badge>
+              </div>
+              
+              {selectedEvent.description && (
+                <div>
+                  <h4 className="text-sm font-semibold text-foreground mb-1">Description</h4>
+                  <p className="text-sm text-muted-foreground">{selectedEvent.description}</p>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <Calendar className="w-4 h-4 text-primary mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {format(new Date(selectedEvent.startTime), "MMMM d, yyyy 'at' h:mm a")}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Until {format(new Date(selectedEvent.endTime), "h:mm a")}
+                    </p>
+                  </div>
+                </div>
+
+                {selectedEvent.venue && (
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-4 h-4 text-primary mt-0.5" />
+                    <p className="text-sm text-foreground">{selectedEvent.venue}</p>
+                  </div>
+                )}
+
+                {selectedEvent.maxAttendees && (
+                  <div className="flex items-start gap-2">
+                    <Users className="w-4 h-4 text-primary mt-0.5" />
+                    <p className="text-sm text-foreground">
+                      Max {selectedEvent.maxAttendees} attendees
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
