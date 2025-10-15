@@ -1,6 +1,8 @@
 import { MapPin, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { formatProximityDistance } from "@/lib/distanceUtils";
 
 interface NearbyUser {
   id: string;
@@ -64,9 +66,28 @@ export default function ProximityMap({
             <div className="absolute inset-0 bg-primary rounded-full animate-ping opacity-75" />
           </div>
 
-          {nearbyUsers.map((user, idx) => {
-            const angle = (idx / nearbyUsers.length) * 2 * Math.PI;
-            const radius = 60 + (user.distance / 500) * 80;
+          {(() => {
+            // Precompute min/max distances once
+            const distances = nearbyUsers.map(u => u.distance);
+            const minDistance = Math.min(...distances);
+            const maxDistance = Math.max(...distances);
+            const distanceRange = maxDistance - minDistance;
+            
+            return nearbyUsers.map((user, idx) => {
+              const angle = (idx / nearbyUsers.length) * 2 * Math.PI;
+              
+              // Improved spacing: dynamically scale based on actual distance range
+              let radius;
+              if (distanceRange === 0) {
+                // Single user or all at same distance: use absolute distance
+                // Scale: 0-500ft maps to 60-160px
+                radius = 60 + Math.min(user.distance / 500, 1) * 100;
+              } else {
+                // Multiple users at different distances: normalize to range
+                const normalizedDistance = (user.distance - minDistance) / distanceRange;
+                radius = 60 + normalizedDistance * 100;
+              }
+            
             const x = Math.cos(angle) * radius;
             const y = Math.sin(angle) * radius;
             const animationDelay = `${(idx * 0.2)}s`;
@@ -82,25 +103,36 @@ export default function ProximityMap({
                   animationDelay
                 }}
               >
-                <button
-                  onClick={() => {
-                    onUserClick?.(user.id);
-                    console.log(`Clicked user ${user.name}`);
-                  }}
-                  data-testid={`marker-user-${user.id}`}
-                  className="w-10 h-10 rounded-full border-2 border-primary bg-card overflow-hidden hover:scale-110 transition-transform shadow-lg"
-                >
-                  {user.photo ? (
-                    <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-xs font-bold">
-                      {user.name.split(' ').map(n => n[0]).join('')}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => {
+                        onUserClick?.(user.id);
+                        console.log(`Clicked user ${user.name}`);
+                      }}
+                      data-testid={`marker-user-${user.id}`}
+                      className="w-10 h-10 rounded-full border-2 border-primary bg-card overflow-hidden hover:scale-110 transition-transform shadow-lg"
+                    >
+                      {user.photo ? (
+                        <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-xs font-bold">
+                          {user.name.split(' ').map(n => n[0]).join('')}
+                        </div>
+                      )}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <div className="text-center">
+                      <p className="font-medium">{user.name}</p>
+                      <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)} away</p>
                     </div>
-                  )}
-                </button>
+                  </TooltipContent>
+                </Tooltip>
               </div>
             );
-          })}
+          });
+        })()}
         </div>
       </div>
 
