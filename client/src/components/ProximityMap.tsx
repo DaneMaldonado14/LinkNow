@@ -67,25 +67,30 @@ export default function ProximityMap({
           </div>
 
           {(() => {
-            // Precompute min/max distances once
-            const distances = nearbyUsers.map(u => u.distance);
-            const minDistance = Math.min(...distances);
-            const maxDistance = Math.max(...distances);
-            const distanceRange = maxDistance - minDistance;
-            
             return nearbyUsers.map((user, idx) => {
               const angle = (idx / nearbyUsers.length) * 2 * Math.PI;
               
-              // Improved spacing: dynamically scale based on actual distance range
+              // Logarithmic scaling for better distance perception
+              // Close users (50ft): ~90px, Medium (1mi): ~110px, Far (100mi): ~155px
+              const distanceInFeet = user.distance;
+              const minRadius = 80;
+              const maxRadius = 155;
+              
               let radius;
-              if (distanceRange === 0) {
-                // Single user or all at same distance: use absolute distance
-                // Scale: 0-500ft maps to 60-160px
-                radius = 60 + Math.min(user.distance / 500, 1) * 100;
+              if (distanceInFeet <= 50) {
+                // Very close: 50ft and under stays at min radius
+                radius = minRadius;
+              } else if (distanceInFeet >= 528000) {
+                // Very far: 100+ miles at max radius
+                radius = maxRadius;
               } else {
-                // Multiple users at different distances: normalize to range
-                const normalizedDistance = (user.distance - minDistance) / distanceRange;
-                radius = 60 + normalizedDistance * 100;
+                // Logarithmic scale for everything in between
+                // log10(50) = 1.7, log10(528000) = 5.7
+                const logMin = Math.log10(50);
+                const logMax = Math.log10(528000);
+                const logDist = Math.log10(distanceInFeet);
+                const normalized = (logDist - logMin) / (logMax - logMin);
+                radius = minRadius + normalized * (maxRadius - minRadius);
               }
             
             const x = Math.cos(angle) * radius;

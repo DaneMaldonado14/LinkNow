@@ -1,10 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Users, MessageCircle, TrendingUp, Star, Zap, Target, Award, Clock, MapPin, Activity } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Users, MessageCircle, TrendingUp, Star, Zap, Target, Award, Clock, MapPin, Activity, SlidersHorizontal } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import type { ConnectionWithUser, Profile } from "@shared/schema";
 import { getEngagementLevel, getNextLevel, getProgressToNextLevel } from "@/lib/engagementLevels";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
+import { useState, useEffect } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface AnalyticsProps {
   onBack: () => void;
@@ -16,9 +21,71 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
   const currentUser = user as any;
   const userTier = localStorage.getItem('selectedTier') || 'basic';
   const isPremium = userTier !== 'basic';
+  const { toast } = useToast();
 
   const { data: profile } = useQuery<Profile>({
     queryKey: ["/api/profile"],
+  });
+
+  // Detection Range state - synced with profile query
+  const [detectionRange, setDetectionRange] = useState(500);
+
+  // Sync state with profile data when it loads
+  useEffect(() => {
+    if (profile?.maxDistance) {
+      setDetectionRange(profile.maxDistance);
+    } else if (currentUser?.profile?.maxDistance) {
+      setDetectionRange(currentUser.profile.maxDistance);
+    }
+  }, [profile?.maxDistance, currentUser?.profile?.maxDistance]);
+
+  // Convert distance to slider value (0-100 scale)
+  const distanceToSlider = (feet: number): number => {
+    // Logarithmic mapping: 50ft = 0, 528000ft (100mi) = 100
+    const minFeet = 50;
+    const maxFeet = 528000;
+    const logMin = Math.log10(minFeet);
+    const logMax = Math.log10(maxFeet);
+    const logValue = Math.log10(Math.max(feet, minFeet));
+    return Math.round(((logValue - logMin) / (logMax - logMin)) * 100);
+  };
+
+  // Convert slider value to distance in feet
+  const sliderToDistance = (sliderValue: number): number => {
+    const minFeet = 50;
+    const maxFeet = 528000;
+    const logMin = Math.log10(minFeet);
+    const logMax = Math.log10(maxFeet);
+    const logValue = logMin + (sliderValue / 100) * (logMax - logMin);
+    return Math.round(Math.pow(10, logValue));
+  };
+
+  // Mutation to update detection range
+  const updateRangeMutation = useMutation({
+    mutationFn: async (newDistance: number) => {
+      const response = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ maxDistance: newDistance }),
+      });
+      if (!response.ok) throw new Error("Failed to update");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      toast({
+        title: "Detection Range Updated",
+        description: `Range set to ${detectionRange >= 5280 ? `${Math.round(detectionRange / 5280)} mi` : `${detectionRange} ft`}`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Could not update detection range",
+        variant: "destructive",
+      });
+    },
   });
 
   const { data: connections } = useQuery<ConnectionWithUser[]>({
@@ -406,14 +473,56 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
             <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
               <div>
                 <p className="text-sm font-medium text-foreground">Detection Range</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Current setting</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Click to adjust</p>
               </div>
-              <p className="text-sm font-bold text-primary">
-                {currentUser?.profile?.maxDistance >= 5280 
-                  ? `${Math.round(currentUser.profile.maxDistance / 5280)} mi`
-                  : `${currentUser?.profile?.maxDistance || 500} ft`
-                }
-              </p>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-7 px-2" data-testid="button-detection-range">
+                    <SlidersHorizontal className="w-3 h-3 mr-1" />
+                    {detectionRange >= 5280 
+                      ? `${Math.round(detectionRange / 5280)} mi`
+                      : `${detectionRange} ft`
+                    }
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-medium">Detection Range</label>
+                      <span className="text-sm font-medium text-primary">
+                        {detectionRange >= 5280 
+                          ? `${Math.round(detectionRange / 5280)} miles`
+                          : `${detectionRange} feet`
+                        }
+                      </span>
+                    </div>
+                    <Slider
+                      value={[distanceToSlider(detectionRange)]}
+                      onValueChange={([value]) => {
+                        setDetectionRange(sliderToDistance(value));
+                      }}
+                      min={0}
+                      max={100}
+                      step={1}
+                      data-testid="slider-detection-range"
+                    />
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>50 ft</span>
+                      <span>100 mi</span>
+                    </div>
+                    <Button 
+                      onClick={() => {
+                        updateRangeMutation.mutate(detectionRange);
+                      }}
+                      disabled={updateRangeMutation.isPending}
+                      className="w-full"
+                      data-testid="button-save-detection-range"
+                    >
+                      {updateRangeMutation.isPending ? "Saving..." : "Save Range"}
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
           </CardContent>
         </Card>
