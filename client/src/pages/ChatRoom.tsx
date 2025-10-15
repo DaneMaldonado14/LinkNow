@@ -2,9 +2,17 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import MessageBubble from "@/components/MessageBubble";
 import ReportDialog from "@/components/ReportDialog";
-import { ArrowLeft, Send, MoreVertical, Flag, Shield, UserMinus } from "lucide-react";
+import { ArrowLeft, Send, MoreVertical, Flag, Shield, UserMinus, BellOff, Check } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +46,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   const [messages, setMessages] = useState<any[]>([]);
   const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
+  const [showChatSettings, setShowChatSettings] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
   const currentUser = user as any;
@@ -47,6 +56,58 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   // Fetch existing messages
   const { data: conversationData } = useQuery({
     queryKey: ["/api/messages", userId],
+  });
+
+  // Fetch conversation metadata
+  const { data: metadata } = useQuery<{ isPinned: boolean; isMuted: boolean; sendReadReceipts: boolean; isDeleted: boolean }>({
+    queryKey: [`/api/conversations/${userId}/metadata`],
+  });
+
+  // Update read receipts mutation
+  const updateReadReceiptsMutation = useMutation({
+    mutationFn: async (sendReadReceipts: boolean) => {
+      await apiRequest("PATCH", `/api/conversations/${userId}/read-receipts`, { sendReadReceipts });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/conversations/${userId}/metadata`] });
+      toast({
+        title: "Settings Updated",
+        description: "Read receipts preference has been saved.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update settings",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mute conversation mutation
+  const muteMutation = useMutation({
+    mutationFn: async () => {
+      if (metadata?.isMuted) {
+        await apiRequest("POST", `/api/conversations/${userId}/unmute`, {});
+      } else {
+        await apiRequest("POST", `/api/conversations/${userId}/mute`, {});
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/conversations/${userId}/metadata`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      toast({
+        title: metadata?.isMuted ? "Notifications Enabled" : "Notifications Muted",
+        description: metadata?.isMuted ? "You'll now receive notifications from this chat." : "You won't receive notifications from this chat.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update notification settings",
+        variant: "destructive",
+      });
+    },
   });
 
   // Unfriend mutation
@@ -222,7 +283,11 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
             </AvatarFallback>
           </Avatar>
 
-          <div className="flex-1">
+          <div 
+            className="flex-1 cursor-pointer hover-elevate active-elevate-2 rounded-md p-2 -m-2" 
+            onClick={() => setShowChatSettings(true)}
+            data-testid="button-chat-user-info"
+          >
             <h2 className="font-semibold text-foreground">{userName}</h2>
             <p className="text-xs text-chart-3">Online</p>
           </div>
@@ -342,6 +407,78 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
         open={showReportDialog}
         onOpenChange={setShowReportDialog}
       />
+
+      {/* Chat Settings Dialog */}
+      <Dialog open={showChatSettings} onOpenChange={setShowChatSettings}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3">
+              <Avatar className="w-12 h-12">
+                <AvatarImage src="" alt={userName} />
+                <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20">
+                  {userName.split(' ').map(n => n[0]).join('').toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <div className="font-semibold text-foreground">{userName}</div>
+                <div className="text-xs text-muted-foreground font-normal">Chat Settings</div>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            {/* Mute Notifications */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <BellOff className="w-5 h-5 text-muted-foreground" />
+                <div>
+                  <Label className="text-sm font-medium text-foreground">Hide Alerts</Label>
+                  <p className="text-xs text-muted-foreground">Mute notifications from this chat</p>
+                </div>
+              </div>
+              <Switch
+                checked={metadata?.isMuted || false}
+                onCheckedChange={() => muteMutation.mutate()}
+                disabled={muteMutation.isPending}
+                data-testid="switch-mute-chat"
+              />
+            </div>
+
+            {/* Send Read Receipts */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Check className="w-5 h-5 text-muted-foreground" />
+                <div>
+                  <Label className="text-sm font-medium text-foreground">Send Read Receipts</Label>
+                  <p className="text-xs text-muted-foreground">Let them know when you've read messages</p>
+                </div>
+              </div>
+              <Switch
+                checked={metadata?.sendReadReceipts ?? true}
+                onCheckedChange={(checked) => updateReadReceiptsMutation.mutate(checked)}
+                disabled={updateReadReceiptsMutation.isPending}
+                data-testid="switch-read-receipts"
+              />
+            </div>
+
+            {/* Unfriend User */}
+            <div 
+              className="flex items-center gap-3 p-3 rounded-lg hover-elevate active-elevate-2 cursor-pointer border border-destructive/20"
+              onClick={() => {
+                setShowChatSettings(false);
+                setShowUnfriendConfirm(true);
+              }}
+              data-testid="button-unfriend-from-settings"
+            >
+              <UserMinus className="w-5 h-5 text-destructive" />
+              <div>
+                <Label className="text-sm font-medium text-destructive cursor-pointer">Unfriend</Label>
+                <p className="text-xs text-muted-foreground">Remove this connection</p>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

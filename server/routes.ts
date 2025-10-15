@@ -688,6 +688,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/conversations/:otherUserId/metadata', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      const metadata = await storage.getConversationMetadata(userId, otherUserId);
+      // Return default values if no metadata exists
+      res.json(metadata || {
+        isPinned: false,
+        isMuted: false,
+        sendReadReceipts: true,
+        isDeleted: false,
+      });
+    } catch (error) {
+      console.error("Error fetching conversation metadata:", error);
+      res.status(500).json({ message: "Failed to fetch conversation metadata" });
+    }
+  });
+
+  app.patch('/api/conversations/:otherUserId/read-receipts', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { otherUserId } = req.params;
+      const { sendReadReceipts } = req.body;
+      
+      await storage.updateConversationReadReceipts(userId, otherUserId, sendReadReceipts);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating read receipts:", error);
+      res.status(500).json({ message: "Failed to update read receipts" });
+    }
+  });
+
   // Saved profiles routes
   app.get('/api/saved-profiles', isAuthenticated, async (req: any, res) => {
     try {

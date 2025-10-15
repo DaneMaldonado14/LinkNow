@@ -77,6 +77,8 @@ export interface IStorage {
   getUnreadCount(userId: string): Promise<number>;
   
   // Conversation metadata operations
+  getConversationMetadata(userId: string, otherUserId: string): Promise<ConversationMetadata | undefined>;
+  updateConversationReadReceipts(userId: string, otherUserId: string, sendReadReceipts: boolean): Promise<void>;
   pinConversation(userId: string, otherUserId: string): Promise<void>;
   unpinConversation(userId: string, otherUserId: string): Promise<void>;
   muteConversation(userId: string, otherUserId: string): Promise<void>;
@@ -720,6 +722,49 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Conversation metadata operations
+  async getConversationMetadata(userId: string, otherUserId: string): Promise<ConversationMetadata | undefined> {
+    const [metadata] = await db
+      .select()
+      .from(conversationMetadata)
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      )
+      .limit(1);
+    return metadata;
+  }
+
+  async updateConversationReadReceipts(userId: string, otherUserId: string, sendReadReceipts: boolean): Promise<void> {
+    const [existing] = await db
+      .select()
+      .from(conversationMetadata)
+      .where(
+        and(
+          eq(conversationMetadata.userId, userId),
+          eq(conversationMetadata.otherUserId, otherUserId)
+        )
+      )
+      .limit(1);
+
+    if (existing) {
+      await db
+        .update(conversationMetadata)
+        .set({ sendReadReceipts, updatedAt: new Date() })
+        .where(eq(conversationMetadata.id, existing.id));
+    } else {
+      await db.insert(conversationMetadata).values({
+        userId,
+        otherUserId,
+        isPinned: false,
+        isMuted: false,
+        sendReadReceipts,
+        isDeleted: false,
+      });
+    }
+  }
+
   async pinConversation(userId: string, otherUserId: string): Promise<void> {
     const [existing] = await db
       .select()
@@ -743,6 +788,7 @@ export class DatabaseStorage implements IStorage {
         otherUserId,
         isPinned: true,
         isMuted: false,
+        sendReadReceipts: true,
         isDeleted: false,
       });
     }
@@ -783,6 +829,7 @@ export class DatabaseStorage implements IStorage {
         otherUserId,
         isPinned: false,
         isMuted: true,
+        sendReadReceipts: true,
         isDeleted: false,
       });
     }
@@ -823,6 +870,7 @@ export class DatabaseStorage implements IStorage {
         otherUserId,
         isPinned: false,
         isMuted: false,
+        sendReadReceipts: true,
         isDeleted: true,
       });
     }

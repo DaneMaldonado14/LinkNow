@@ -104,6 +104,7 @@ export const conversationMetadata = pgTable("conversation_metadata", {
   otherUserId: varchar("other_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   isPinned: boolean("is_pinned").notNull().default(false),
   isMuted: boolean("is_muted").notNull().default(false),
+  sendReadReceipts: boolean("send_read_receipts").notNull().default(true),
   isDeleted: boolean("is_deleted").notNull().default(false),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
