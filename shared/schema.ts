@@ -142,6 +142,7 @@ export const events = pgTable("events", {
   category: text("category").notNull(), // e.g., "Conference", "Meetup", "Workshop", "Social", "Networking"
   venue: text("venue"), // Optional venue name
   address: text("address").notNull().default(""), // Required physical address
+  displayAddress: boolean("display_address").notNull().default(true), // Whether to show address to users
   virtualLink: text("virtual_link"), // Optional virtual meeting link
   image: text("image"), // Optional event image URL
   latitude: doublePrecision("latitude").notNull(),

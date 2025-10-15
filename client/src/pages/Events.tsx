@@ -6,6 +6,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Plus, Calendar, MapPin, Users, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -32,6 +34,7 @@ export default function Events() {
     category: "Networking",
     venue: "",
     address: "",
+    displayAddress: true,
     virtualLink: "",
     startTime: "",
     endTime: "",
@@ -57,6 +60,7 @@ export default function Events() {
         category: "Networking",
         venue: "",
         address: "",
+        displayAddress: true,
         virtualLink: "",
         startTime: "",
         endTime: "",
@@ -202,7 +206,7 @@ export default function Events() {
                     data-testid="input-event-venue"
                   />
                 </div>
-                <div>
+                <div className="space-y-2">
                   <label className="text-sm font-medium text-foreground">Address <span className="text-destructive">*</span></label>
                   <Input
                     value={formData.address}
@@ -210,6 +214,18 @@ export default function Events() {
                     placeholder="123 Main St, City, State, ZIP"
                     data-testid="input-event-address"
                   />
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={formData.displayAddress}
+                      onCheckedChange={(checked) => setFormData({ ...formData, displayAddress: checked })}
+                      data-testid="switch-display-address-events"
+                      id="display-address-events"
+                    />
+                    <Label htmlFor="display-address-events" className="text-sm cursor-pointer">
+                      Display address publicly
+                    </Label>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Uncheck if hosting a virtual event or prefer to keep location private</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-foreground">Virtual Link (Optional)</label>
@@ -301,7 +317,7 @@ export default function Events() {
                     {event.venue && (
                       <div className="flex items-center gap-1">
                         <MapPin className="w-3 h-3" />
-                        <span className="truncate max-w-[150px]">{event.venue}</span>
+                        <span className="truncate max-w-[150px]">{event.displayAddress ? event.venue : "Address hidden"}</span>
                       </div>
                     )}
                     {event.maxAttendees && (

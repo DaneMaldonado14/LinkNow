@@ -13,7 +13,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal } from "lucide-react";
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -56,6 +59,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     category: "Networking",
     venue: "",
     address: "",
+    displayAddress: true,
     virtualLink: "",
     startTime: "",
     endTime: "",
@@ -229,6 +233,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         category: "Networking",
         venue: "",
         address: "",
+        displayAddress: true,
         virtualLink: "",
         startTime: "",
         endTime: "",
@@ -552,10 +557,40 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                   {/* Nearby Events */}
                   <div className="border-t border-card-border pt-3">
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
-                        <Calendar className="w-3 h-3 text-primary" />
-                        Nearby Events
-                      </h4>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
+                          <Calendar className="w-3 h-3 text-primary" />
+                          Nearby Events
+                        </h4>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="outline" size="sm" className="h-6 px-2" data-testid="button-event-radius">
+                              <SlidersHorizontal className="w-3 h-3 mr-1" />
+                              {eventRadius} mi
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-64">
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between">
+                                <label className="text-sm font-medium">Event Radius</label>
+                                <span className="text-sm font-medium text-primary">{eventRadius} miles</span>
+                              </div>
+                              <Slider
+                                value={[eventRadius]}
+                                onValueChange={([value]) => setEventRadius(value)}
+                                min={10}
+                                max={100}
+                                step={1}
+                                data-testid="slider-event-radius"
+                              />
+                              <div className="flex justify-between">
+                                <span className="text-xs text-muted-foreground">10 mi</span>
+                                <span className="text-xs text-muted-foreground">100 mi</span>
+                              </div>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
                       <Dialog open={createEventDialogOpen} onOpenChange={setCreateEventDialogOpen}>
                         <DialogTrigger asChild>
                           <Button size="sm" variant="outline" data-testid="button-create-event">
@@ -604,13 +639,25 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                                 data-testid="input-event-venue"
                               />
                             </div>
-                            <div>
+                            <div className="space-y-2">
                               <Input
                                 placeholder="Address *"
                                 value={eventFormData.address}
                                 onChange={(e) => setEventFormData({ ...eventFormData, address: e.target.value })}
                                 data-testid="input-event-address"
                               />
+                              <div className="flex items-center gap-2">
+                                <Switch
+                                  checked={eventFormData.displayAddress}
+                                  onCheckedChange={(checked) => setEventFormData({ ...eventFormData, displayAddress: checked })}
+                                  data-testid="switch-display-address"
+                                  id="display-address"
+                                />
+                                <Label htmlFor="display-address" className="text-sm cursor-pointer">
+                                  Display address publicly
+                                </Label>
+                              </div>
+                              <p className="text-xs text-muted-foreground">Uncheck if hosting a virtual event or prefer to keep location private</p>
                             </div>
                             <div>
                               <Input
@@ -689,27 +736,6 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         </DialogContent>
                       </Dialog>
                     </div>
-                    
-                    {/* Event Radius Control */}
-                    <div className="mb-3 px-1">
-                      <div className="flex items-center justify-between mb-2">
-                        <label className="text-xs text-muted-foreground">Event Radius</label>
-                        <span className="text-xs font-medium text-primary">{eventRadius} miles</span>
-                      </div>
-                      <Slider
-                        value={[eventRadius]}
-                        onValueChange={([value]) => setEventRadius(value)}
-                        min={10}
-                        max={100}
-                        step={1}
-                        className="w-full"
-                        data-testid="slider-event-radius"
-                      />
-                      <div className="flex justify-between mt-1">
-                        <span className="text-xs text-muted-foreground">10 mi</span>
-                        <span className="text-xs text-muted-foreground">100 mi</span>
-                      </div>
-                    </div>
 
                     <div className="space-y-2 max-h-64 overflow-y-auto">
                       {(() => {
@@ -741,7 +767,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                                   {event.venue && (
                                     <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                                       <MapPin className="w-3 h-3" />
-                                      {event.venue}
+                                      {event.displayAddress ? event.venue : "Address hidden"}
                                     </p>
                                   )}
                                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -903,10 +929,40 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
               {/* Nearby Events */}
               <div className="border-t border-card-border pt-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
-                    <Calendar className="w-3 h-3 text-primary" />
-                    Nearby Events
-                  </h4>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
+                      <Calendar className="w-3 h-3 text-primary" />
+                      Nearby Events
+                    </h4>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-6 px-2" data-testid="button-event-radius-map">
+                          <SlidersHorizontal className="w-3 h-3 mr-1" />
+                          {eventRadius} mi
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-64">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <label className="text-sm font-medium">Event Radius</label>
+                            <span className="text-sm font-medium text-primary">{eventRadius} miles</span>
+                          </div>
+                          <Slider
+                            value={[eventRadius]}
+                            onValueChange={([value]) => setEventRadius(value)}
+                            min={10}
+                            max={100}
+                            step={1}
+                            data-testid="slider-event-radius-map"
+                          />
+                          <div className="flex justify-between">
+                            <span className="text-xs text-muted-foreground">10 mi</span>
+                            <span className="text-xs text-muted-foreground">100 mi</span>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
                   <Dialog open={createEventDialogOpen} onOpenChange={setCreateEventDialogOpen}>
                     <DialogTrigger asChild>
                       <Button size="sm" variant="outline" data-testid="button-create-event-map">
@@ -955,13 +1011,25 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                             data-testid="input-event-venue-map"
                           />
                         </div>
-                        <div>
+                        <div className="space-y-2">
                           <Input
                             placeholder="Address *"
                             value={eventFormData.address}
                             onChange={(e) => setEventFormData({ ...eventFormData, address: e.target.value })}
                             data-testid="input-event-address-map"
                           />
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={eventFormData.displayAddress}
+                              onCheckedChange={(checked) => setEventFormData({ ...eventFormData, displayAddress: checked })}
+                              data-testid="switch-display-address-map"
+                              id="display-address-map"
+                            />
+                            <Label htmlFor="display-address-map" className="text-sm cursor-pointer">
+                              Display address publicly
+                            </Label>
+                          </div>
+                          <p className="text-xs text-muted-foreground">Uncheck if hosting a virtual event or prefer to keep location private</p>
                         </div>
                         <div>
                           <Input
@@ -1070,7 +1138,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                               {event.venue && (
                                 <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                                   <MapPin className="w-3 h-3" />
-                                  {event.venue}
+                                  {event.displayAddress ? event.venue : "Address hidden"}
                                 </p>
                               )}
                               <p className="text-xs text-muted-foreground mt-0.5">
