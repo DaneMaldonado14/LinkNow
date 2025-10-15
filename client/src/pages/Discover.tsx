@@ -68,6 +68,13 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  // Switch to grid view when searching (map is only for proximity)
+  useEffect(() => {
+    if (debouncedSearchQuery) {
+      setViewMode('grid');
+    }
+  }, [debouncedSearchQuery]);
+
   // Load user's profile to get saved distance preference
   const { data: userProfile } = useQuery<Profile>({
     queryKey: ["/api/profile"],
