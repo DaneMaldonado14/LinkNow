@@ -103,7 +103,7 @@ export default function ProximityMap({
                   animationDelay
                 }}
               >
-                <Tooltip>
+                <Tooltip delayDuration={200}>
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => {
@@ -125,7 +125,7 @@ export default function ProximityMap({
                   <TooltipContent>
                     <div className="text-center">
                       <p className="font-medium">{user.name}</p>
-                      <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)} away</p>
+                      <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)}</p>
                     </div>
                   </TooltipContent>
                 </Tooltip>
