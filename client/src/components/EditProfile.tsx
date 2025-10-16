@@ -109,9 +109,18 @@ export default function EditProfile({ onBack }: EditProfileProps) {
 
       // Use the serving path returned from the backend
       setPhoto(servingPath);
+      
+      // Auto-save the profile with the new photo
+      const saveResponse = await apiRequest("PATCH", "/api/profile", { photo: servingPath });
+      await saveResponse.json();
+      
+      // Invalidate queries to refresh profile data
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      
       toast({
-        title: "Photo Uploaded",
-        description: "Your profile photo has been uploaded successfully.",
+        title: "Photo Saved",
+        description: "Your profile photo has been saved successfully.",
       });
     } catch (error) {
       toast({

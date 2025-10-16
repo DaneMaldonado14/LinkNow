@@ -33,13 +33,14 @@ import { useTheme } from "@/hooks/useTheme";
 
 interface SettingsProps {
   onBack: () => void;
+  onEditProfile?: () => void;
   onUpgrade?: () => void;
   onSavedProfiles?: () => void;
   onBlockedUsers?: () => void;
   onDeletedChats?: () => void;
 }
 
-export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats }: SettingsProps) {
+export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats }: SettingsProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -149,7 +150,7 @@ export default function Settings({ onBack, onUpgrade, onSavedProfiles, onBlocked
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onBack}
+              onClick={onEditProfile}
               data-testid="button-edit-profile-settings"
             >
               Edit Profile
