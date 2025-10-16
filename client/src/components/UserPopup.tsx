@@ -291,10 +291,10 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                   <p className="text-xl font-bold text-primary">{formatProximityDistance(user.distance || 0)}</p>
                   <p className="text-xs text-muted-foreground">Away</p>
                 </div>
-                {user.mutualConnections !== undefined && (
+                {user.mutualConnections !== undefined && user.mutualConnections > 0 && (
                   <div className="text-center">
                     <p className="text-xl font-bold text-foreground">{user.mutualConnections}</p>
-                    <p className="text-xs text-muted-foreground">Mutual</p>
+                    <p className="text-xs text-muted-foreground">mutual {user.mutualConnections === 1 ? 'friend' : 'friends'}</p>
                   </div>
                 )}
               </div>
