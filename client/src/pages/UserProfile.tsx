@@ -174,10 +174,10 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
             <p className="text-sm text-foreground leading-relaxed">{profile.bio}</p>
 
             <div className="flex items-center gap-4">
-              {userProfile.mutualConnections !== undefined && (
+              {userProfile.mutualConnections !== undefined && userProfile.mutualConnections > 0 && (
                 <div>
                   <p className="text-lg font-bold text-foreground">{userProfile.mutualConnections}</p>
-                  <p className="text-xs text-muted-foreground">Mutual</p>
+                  <p className="text-xs text-muted-foreground">mutual {userProfile.mutualConnections === 1 ? 'friend' : 'friends'}</p>
                 </div>
               )}
             </div>
