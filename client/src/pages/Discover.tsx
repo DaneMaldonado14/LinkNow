@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal } from "lucide-react";
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import type { UserWithProfile, Profile, Event } from "@shared/schema";
@@ -39,6 +40,8 @@ interface DiscoverProps {
 }
 
 export default function Discover({ onMessageClick, onSettingsClick }: DiscoverProps) {
+  const { user } = useAuth();
+  const currentUser = user as any;
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
@@ -249,6 +252,27 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       toast({
         title: "Error",
         description: error.message || "Failed to create event",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteEventMutation = useMutation({
+    mutationFn: async (eventId: number) => {
+      await apiRequest("DELETE", `/api/events/${eventId}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events/nearby"] });
+      setSelectedEvent(null);
+      toast({
+        title: "Event deleted",
+        description: "Your event has been deleted successfully.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete event",
         variant: "destructive",
       });
     },
@@ -1282,6 +1306,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             <DialogTitle>{selectedEvent?.title}</DialogTitle>
           </DialogHeader>
           {selectedEvent && (
+            <>
             <div className="space-y-4 py-4">
               {selectedEvent.image && (
                 <div className="w-full h-48 rounded-lg overflow-hidden bg-secondary/30">
@@ -1337,6 +1362,26 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 )}
               </div>
             </div>
+
+            {/* Delete Button - Only shown to event creator */}
+            {selectedEvent.creatorId === currentUser?.id && (
+              <div className="flex gap-2 pt-2">
+                <Button
+                  variant="destructive"
+                  className="w-full"
+                  onClick={() => {
+                    if (confirm(`Are you sure you want to delete "${selectedEvent.title}"?`)) {
+                      deleteEventMutation.mutate(selectedEvent.id);
+                    }
+                  }}
+                  disabled={deleteEventMutation.isPending}
+                  data-testid="button-delete-event"
+                >
+                  {deleteEventMutation.isPending ? "Deleting..." : "Delete Event"}
+                </Button>
+              </div>
+            )}
+            </>
           )}
         </DialogContent>
       </Dialog>
