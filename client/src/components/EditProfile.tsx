@@ -90,9 +90,9 @@ export default function EditProfile({ onBack }: EditProfileProps) {
     setPhotoUploading(true);
 
     try {
-      // Get presigned upload URL
+      // Get presigned upload URL and serving path
       const urlResponse = await apiRequest("POST", "/api/upload/photo");
-      const { url: uploadURL } = await urlResponse.json();
+      const { url: uploadURL, path: servingPath } = await urlResponse.json();
 
       // Upload file directly to object storage
       const uploadResponse = await fetch(uploadURL, {
@@ -107,12 +107,8 @@ export default function EditProfile({ onBack }: EditProfileProps) {
         throw new Error('Upload failed');
       }
 
-      // Extract the object path from the upload URL
-      const urlObj = new URL(uploadURL);
-      const objectPath = urlObj.pathname;
-      const photoUrl = `/objects${objectPath.split('/uploads/')[1]}`;
-      
-      setPhoto(photoUrl);
+      // Use the serving path returned from the backend
+      setPhoto(servingPath);
       toast({
         title: "Photo Uploaded",
         description: "Your profile photo has been uploaded successfully.",
