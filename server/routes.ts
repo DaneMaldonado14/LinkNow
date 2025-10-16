@@ -85,13 +85,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const objectStorageService = new ObjectStorageService();
       const uploadURL = await objectStorageService.getObjectEntityUploadURL();
       
-      // Extract object path from upload URL to create serving path
-      // Upload URL format: https://storage.googleapis.com/bucket/path/to/object
-      const urlObj = new URL(uploadURL);
-      const pathParts = urlObj.pathname.split('/');
-      // Path is like: /bucket-name/.private/uploads/object-id
-      // We need: /objects/.private/uploads/object-id (skip bucket name)
-      const servingPath = `/objects/${pathParts.slice(2).join('/')}`;
+      // Use the built-in normalizeObjectEntityPath to get the correct serving path
+      const servingPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
       
       res.json({ url: uploadURL, path: servingPath });
     } catch (error) {
