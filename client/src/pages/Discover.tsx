@@ -814,11 +814,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 p-4">
+              <div className="flex flex-col gap-3 p-4">
                 {mappedUsers.map(user => (
                   <UserCard
                     key={user.id}
                     {...user}
+                    layout="horizontal"
                     onClick={() => {
                       const fullUser = displayedUsers.find(u => u.id === user.id);
                       if (fullUser) {
