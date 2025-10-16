@@ -36,6 +36,7 @@ import {
   type UserWithProfile,
   type ConnectionWithUser,
   type ConversationPreview,
+  type EventWithCreator,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, sql, desc, asc } from "drizzle-orm";
@@ -105,7 +106,7 @@ export interface IStorage {
   
   // Event operations
   createEvent(event: InsertEvent): Promise<Event>;
-  getNearbyEvents(latitude: number, longitude: number, maxDistanceFeet: number): Promise<Event[]>;
+  getNearbyEvents(latitude: number, longitude: number, maxDistanceFeet: number): Promise<EventWithCreator[]>;
   getEvent(eventId: number): Promise<Event | undefined>;
   updateEvent(eventId: number, event: Partial<InsertEvent>): Promise<Event | undefined>;
   deleteEvent(eventId: number): Promise<void>;
@@ -1104,12 +1105,16 @@ export class DatabaseStorage implements IStorage {
     latitude: number,
     longitude: number,
     maxDistanceFeet: number
-  ): Promise<Event[]> {
+  ): Promise<EventWithCreator[]> {
     const earthRadiusFeet = 20902230;
     
     const nearbyEvents = await db
-      .select()
+      .select({
+        event: events,
+        creatorProfile: profiles,
+      })
       .from(events)
+      .leftJoin(profiles, eq(events.creatorId, profiles.userId))
       .where(
         sql`(
           ${earthRadiusFeet} * 
@@ -1124,7 +1129,10 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(asc(events.startTime));
     
-    return nearbyEvents;
+    return nearbyEvents.map(row => ({
+      ...row.event,
+      creatorName: row.creatorProfile?.name || 'Unknown User',
+    }));
   }
 
   async getEvent(eventId: number): Promise<Event | undefined> {

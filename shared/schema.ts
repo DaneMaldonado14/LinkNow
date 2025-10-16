@@ -324,3 +324,7 @@ export type ConversationPreview = {
   isPinned?: boolean;
   isMuted?: boolean;
 };
+
+export type EventWithCreator = Event & {
+  creatorName: string;
+};

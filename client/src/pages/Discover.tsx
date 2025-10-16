@@ -22,7 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
-import type { UserWithProfile, Profile, Event } from "@shared/schema";
+import type { UserWithProfile, Profile, EventWithCreator } from "@shared/schema";
 
 const EVENT_CATEGORIES = [
   "Conference",
@@ -46,7 +46,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EventWithCreator | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     maxDistance: 500,
@@ -159,7 +159,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   const connectionsData = (connections as any[]) || [];
 
-  const { data: events = [] } = useQuery<Event[]>({
+  const { data: events = [] } = useQuery<EventWithCreator[]>({
     queryKey: ["/api/events/nearby"],
   });
 
@@ -1324,6 +1324,18 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 </Badge>
                 <Badge variant="outline">{selectedEvent.category}</Badge>
               </div>
+              
+              {selectedEvent.creatorName && (
+                <div className="flex items-start gap-2">
+                  <Users className="w-4 h-4 text-primary mt-0.5" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">Organized by</p>
+                    <p className="text-sm font-medium text-foreground" data-testid="event-creator-name">
+                      {selectedEvent.creatorName}
+                    </p>
+                  </div>
+                </div>
+              )}
               
               {selectedEvent.description && (
                 <div>
