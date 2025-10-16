@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, Plus, X, ArrowLeft } from "lucide-react";
+import { Camera, Plus, X, ArrowLeft, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,6 +41,9 @@ export default function EditProfile({ onBack }: EditProfileProps) {
   const [tiktokUrl, setTiktokUrl] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [facebookUrl, setFacebookUrl] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (profile) {
@@ -58,8 +61,72 @@ export default function EditProfile({ onBack }: EditProfileProps) {
       setTiktokUrl((profile as any).tiktokUrl || "");
       setYoutubeUrl((profile as any).youtubeUrl || "");
       setFacebookUrl((profile as any).facebookUrl || "");
+      setPhoto((profile as any).photo || "");
     }
   }, [profile]);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File Too Large",
+        description: "Please select an image under 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid File Type",
+        description: "Please select an image file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setPhotoUploading(true);
+
+    try {
+      // Get presigned upload URL
+      const urlResponse = await apiRequest("POST", "/api/upload/photo");
+      const { url: uploadURL } = await urlResponse.json();
+
+      // Upload file directly to object storage
+      const uploadResponse = await fetch(uploadURL, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type,
+        },
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Upload failed');
+      }
+
+      // Extract the object path from the upload URL
+      const urlObj = new URL(uploadURL);
+      const objectPath = urlObj.pathname;
+      const photoUrl = `/objects${objectPath.split('/uploads/')[1]}`;
+      
+      setPhoto(photoUrl);
+      toast({
+        title: "Photo Uploaded",
+        description: "Your profile photo has been uploaded successfully.",
+      });
+    } catch (error) {
+      toast({
+        title: "Upload Failed",
+        description: "Failed to upload photo. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
 
   const updateProfileMutation = useMutation({
     mutationFn: async (profileData: any) => {
@@ -130,6 +197,7 @@ export default function EditProfile({ onBack }: EditProfileProps) {
       tiktokUrl: tiktokUrl || undefined,
       youtubeUrl: youtubeUrl || undefined,
       facebookUrl: facebookUrl || undefined,
+      photo: photo || undefined,
     });
   };
 
@@ -157,20 +225,35 @@ export default function EditProfile({ onBack }: EditProfileProps) {
         <div className="flex flex-col items-center space-y-4">
           <div className="relative group">
             <Avatar className="w-32 h-32 border-4 border-primary/20">
-              <AvatarImage src={(profile as any)?.photo} />
+              <AvatarImage src={photo || (profile as any)?.photo} />
               <AvatarFallback className="bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient text-2xl">
                 {name.charAt(0) || (user as any)?.email?.charAt(0) || '?'}
               </AvatarFallback>
             </Avatar>
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePhotoUpload}
+              data-testid="input-photo-upload"
+            />
             <button
-              onClick={() => console.log('Upload photo clicked')}
+              onClick={() => photoInputRef.current?.click()}
               data-testid="button-change-photo"
-              className="absolute bottom-0 right-0 p-2 bg-primary text-primary-foreground rounded-full hover-elevate active-elevate-2 shadow-lg"
+              disabled={photoUploading}
+              className="absolute bottom-0 right-0 p-2 bg-primary text-primary-foreground rounded-full hover-elevate active-elevate-2 shadow-lg disabled:opacity-50"
             >
-              <Camera className="w-5 h-5" />
+              {photoUploading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Camera className="w-5 h-5" />
+              )}
             </button>
           </div>
-          <p className="text-sm text-muted-foreground">Change profile photo</p>
+          <p className="text-sm text-muted-foreground">
+            {photoUploading ? "Uploading..." : "Change profile photo"}
+          </p>
         </div>
 
         <div className="space-y-4">
