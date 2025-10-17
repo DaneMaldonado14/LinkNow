@@ -38,9 +38,14 @@ interface SettingsProps {
   onSavedProfiles?: () => void;
   onBlockedUsers?: () => void;
   onDeletedChats?: () => void;
+  onFAQ?: () => void;
+  onContactSupport?: () => void;
+  onTermsOfService?: () => void;
+  onPrivacyPolicy?: () => void;
+  onCommunityGuidelines?: () => void;
 }
 
-export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats }: SettingsProps) {
+export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines }: SettingsProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -482,7 +487,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => window.open('/help', '_blank')}
+              onClick={onFAQ}
               data-testid="button-help-center"
             >
               Help Center
@@ -490,7 +495,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => toast({ title: "Contact Support", description: "support@linknow.app" })}
+              onClick={onContactSupport}
               data-testid="button-contact-support"
             >
               Contact Support
@@ -517,7 +522,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => window.open('/terms', '_blank')}
+              onClick={onTermsOfService}
               data-testid="button-terms"
             >
               Terms of Service
@@ -525,7 +530,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => window.open('/privacy', '_blank')}
+              onClick={onPrivacyPolicy}
               data-testid="button-privacy-policy"
             >
               Privacy Policy
@@ -533,7 +538,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => window.open('/community', '_blank')}
+              onClick={onCommunityGuidelines}
               data-testid="button-community-guidelines"
             >
               Community Guidelines

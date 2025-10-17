@@ -24,6 +24,11 @@ import SavedProfiles from "@/pages/SavedProfiles";
 import BlockedUsers from "@/pages/BlockedUsers";
 import DeletedChats from "@/pages/DeletedChats";
 import EditProfile from "@/components/EditProfile";
+import FAQ from "@/pages/FAQ";
+import ContactSupport from "@/pages/ContactSupport";
+import TermsOfService from "@/pages/TermsOfService";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import CommunityGuidelines from "@/pages/CommunityGuidelines";
 import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
 
@@ -36,7 +41,12 @@ type ViewState =
   | { type: 'savedProfiles' }
   | { type: 'blockedUsers' }
   | { type: 'deletedChats' }
-  | { type: 'editProfile' };
+  | { type: 'editProfile' }
+  | { type: 'faq' }
+  | { type: 'contactSupport' }
+  | { type: 'termsOfService' }
+  | { type: 'privacyPolicy' }
+  | { type: 'communityGuidelines' };
 
 function Router() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -189,6 +199,11 @@ function Router() {
           onSavedProfiles={() => setViewState({ type: 'savedProfiles' })}
           onBlockedUsers={() => setViewState({ type: 'blockedUsers' })}
           onDeletedChats={() => setViewState({ type: 'deletedChats' })}
+          onFAQ={() => setViewState({ type: 'faq' })}
+          onContactSupport={() => setViewState({ type: 'contactSupport' })}
+          onTermsOfService={() => setViewState({ type: 'termsOfService' })}
+          onPrivacyPolicy={() => setViewState({ type: 'privacyPolicy' })}
+          onCommunityGuidelines={() => setViewState({ type: 'communityGuidelines' })}
         />
       </PageTransition>
     );
@@ -251,6 +266,56 @@ function Router() {
       <PageTransition pageKey="editProfile" direction="none">
         <EditProfile 
           onBack={() => handleTabChange('profile')}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'faq') {
+    return (
+      <PageTransition pageKey="faq" direction="none">
+        <FAQ 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'contactSupport') {
+    return (
+      <PageTransition pageKey="contactSupport" direction="none">
+        <ContactSupport 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'termsOfService') {
+    return (
+      <PageTransition pageKey="termsOfService" direction="none">
+        <TermsOfService 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'privacyPolicy') {
+    return (
+      <PageTransition pageKey="privacyPolicy" direction="none">
+        <PrivacyPolicy 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'communityGuidelines') {
+    return (
+      <PageTransition pageKey="communityGuidelines" direction="none">
+        <CommunityGuidelines 
+          onBack={() => setViewState({ type: 'settings' })}
         />
       </PageTransition>
     );
