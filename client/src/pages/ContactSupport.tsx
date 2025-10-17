@@ -164,29 +164,6 @@ export default function ContactSupport({ onBack }: ContactSupportProps) {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-start gap-4">
-              <div className="p-3 bg-primary/10 rounded-lg">
-                <Mail className="w-6 h-6 text-primary" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-foreground mb-1">Email us directly</h3>
-                <p className="text-sm text-muted-foreground mb-2">
-                  For urgent matters, you can reach us at:
-                </p>
-                <a
-                  href="mailto:support@linknow.app"
-                  className="text-sm text-primary hover:underline"
-                  data-testid="link-support-email"
-                >
-                  support@linknow.app
-                </a>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
         <div className="bg-secondary/30 rounded-lg p-4 border border-card-border">
           <p className="text-xs text-muted-foreground text-center">
             <strong>Note:</strong> By contacting support, you agree to our{" "}

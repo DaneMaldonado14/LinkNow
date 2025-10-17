@@ -25,6 +25,7 @@ import BlockedUsers from "@/pages/BlockedUsers";
 import DeletedChats from "@/pages/DeletedChats";
 import EditProfile from "@/components/EditProfile";
 import FAQ from "@/pages/FAQ";
+import FAQDetail from "@/pages/FAQDetail";
 import ContactSupport from "@/pages/ContactSupport";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
@@ -43,6 +44,7 @@ type ViewState =
   | { type: 'deletedChats' }
   | { type: 'editProfile' }
   | { type: 'faq' }
+  | { type: 'faqDetail'; topicId: string }
   | { type: 'contactSupport' }
   | { type: 'termsOfService' }
   | { type: 'privacyPolicy' }
@@ -276,6 +278,18 @@ function Router() {
       <PageTransition pageKey="faq" direction="none">
         <FAQ 
           onBack={() => setViewState({ type: 'settings' })}
+          onTopicClick={(topicId) => setViewState({ type: 'faqDetail', topicId })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'faqDetail') {
+    return (
+      <PageTransition pageKey="faqDetail" direction="none">
+        <FAQDetail 
+          topicId={viewState.topicId}
+          onBack={() => setViewState({ type: 'faq' })}
         />
       </PageTransition>
     );

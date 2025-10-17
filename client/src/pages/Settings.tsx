@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -52,6 +52,24 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [reportCategory, setReportCategory] = useState("");
   const [reportDescription, setReportDescription] = useState("");
+  
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Save scroll position before navigating away
+  const handleNavigateAway = (callback: (() => void) | undefined) => {
+    if (scrollContainerRef.current) {
+      sessionStorage.setItem('settingsScrollPosition', scrollContainerRef.current.scrollTop.toString());
+    }
+    if (callback) callback();
+  };
+
+  // Restore scroll position on mount
+  useEffect(() => {
+    const savedPosition = sessionStorage.getItem('settingsScrollPosition');
+    if (scrollContainerRef.current && savedPosition) {
+      scrollContainerRef.current.scrollTop = parseInt(savedPosition, 10);
+    }
+  }, []);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["/api/profile"],
@@ -126,14 +144,14 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
   const profileData = profile as any;
 
   return (
-    <div className="h-screen overflow-y-auto bg-background pb-20">
+    <div ref={scrollContainerRef} className="h-screen overflow-y-auto bg-background pb-20">
       <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center gap-3">
           <Button
             size="icon"
             variant="ghost"
-            onClick={onBack}
+            onClick={() => handleNavigateAway(onBack)}
             data-testid="button-back-settings"
             className="text-white/80 hover:text-white"
           >
@@ -155,7 +173,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onEditProfile}
+              onClick={() => handleNavigateAway(onEditProfile)}
               data-testid="button-edit-profile-settings"
             >
               Edit Profile
@@ -163,7 +181,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onSavedProfiles}
+              onClick={() => handleNavigateAway(onSavedProfiles)}
               data-testid="button-saved-profiles"
             >
               <Bookmark className="w-5 h-5 mr-2" />
@@ -208,7 +226,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onBlockedUsers}
+              onClick={() => handleNavigateAway(onBlockedUsers)}
               data-testid="button-blocked-users"
             >
               Blocked Users
@@ -216,7 +234,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onDeletedChats}
+              onClick={() => handleNavigateAway(onDeletedChats)}
               data-testid="button-deleted-chats"
             >
               <MessageCircleOff className="w-5 h-5 mr-2" />
@@ -385,7 +403,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                     </div>
                     <Button
                       className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold"
-                      onClick={onUpgrade}
+                      onClick={() => handleNavigateAway(onUpgrade)}
                       data-testid="button-upgrade-premium"
                     >
                       <Crown className="w-5 h-5 mr-2" />
@@ -438,7 +456,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                       <Button
                         variant="outline"
                         className="w-full"
-                        onClick={onUpgrade}
+                        onClick={() => handleNavigateAway(onUpgrade)}
                         data-testid="button-change-plan"
                       >
                         {tier === 'standard' ? 'Upgrade to Pro' : 'View All Plans'}
@@ -487,7 +505,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onFAQ}
+              onClick={() => handleNavigateAway(onFAQ)}
               data-testid="button-help-center"
             >
               Help Center
@@ -495,7 +513,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onContactSupport}
+              onClick={() => handleNavigateAway(onContactSupport)}
               data-testid="button-contact-support"
             >
               Contact Support
@@ -522,7 +540,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onTermsOfService}
+              onClick={() => handleNavigateAway(onTermsOfService)}
               data-testid="button-terms"
             >
               Terms of Service
@@ -530,7 +548,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onPrivacyPolicy}
+              onClick={() => handleNavigateAway(onPrivacyPolicy)}
               data-testid="button-privacy-policy"
             >
               Privacy Policy
@@ -538,7 +556,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={onCommunityGuidelines}
+              onClick={() => handleNavigateAway(onCommunityGuidelines)}
               data-testid="button-community-guidelines"
             >
               Community Guidelines

@@ -918,15 +918,15 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             </div>
 
             {/* Recently Clicked Section - Grid View */}
-            {recentlyClickedUsers.length > 0 && (
-              <div className="px-4 pb-4">
-                <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
-                  <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
-                    Recently Clicked
-                  </h3>
-                  <div className="space-y-2">
-                    {recentlyClickedUsers.map((user, idx) => (
+            <div className="px-4 pb-4">
+              <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
+                  Recently Clicked
+                </h3>
+                <div className="space-y-2">
+                  {recentlyClickedUsers.length > 0 ? (
+                    recentlyClickedUsers.map((user, idx) => (
                       <div
                         key={user.id}
                         className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate group"
@@ -960,11 +960,13 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                           <X className="h-4 w-4" />
                         </Button>
                       </div>
-                    ))}
-                  </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-2">No recently clicked users</p>
+                  )}
                 </div>
               </div>
-            )}
+            </div>
           </div>
         ) : (
           <div className="h-full p-4 space-y-4 overflow-y-auto">
@@ -1304,14 +1306,14 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             </div>
 
             {/* Recently Clicked Section */}
-            {recentlyClickedUsers.length > 0 && (
-              <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
-                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
-                  Recently Clicked
-                </h3>
-                <div className="space-y-2">
-                  {recentlyClickedUsers.map((user, idx) => (
+            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+              <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-primary drop-shadow-sm" />
+                Recently Clicked
+              </h3>
+              <div className="space-y-2">
+                {recentlyClickedUsers.length > 0 ? (
+                  recentlyClickedUsers.map((user, idx) => (
                     <div
                       key={user.id}
                       className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate group"
@@ -1345,10 +1347,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
-                  ))}
-                </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-2">No recently clicked users</p>
+                )}
               </div>
-            )}
+            </div>
           </div>
         )}
       </div>

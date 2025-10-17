@@ -1,20 +1,20 @@
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Search, ChevronRight, Rocket, Zap, Lock, Calendar, CreditCard, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 interface FAQProps {
   onBack: () => void;
+  onTopicClick?: (topicId: string) => void;
 }
 
-const faqs = [
+export const faqTopics = [
   {
-    category: "Getting Started",
+    id: "getting-started",
+    title: "Getting Started",
+    description: "Learn the basics of using LinkNow",
+    icon: Rocket,
     questions: [
       {
         q: "What is LinkNow?",
@@ -31,7 +31,10 @@ const faqs = [
     ]
   },
   {
-    category: "Features & Functionality",
+    id: "features",
+    title: "Features & Functionality",
+    description: "Discover all LinkNow features",
+    icon: Zap,
     questions: [
       {
         q: "How does proximity matching work?",
@@ -52,7 +55,10 @@ const faqs = [
     ]
   },
   {
-    category: "Privacy & Safety",
+    id: "privacy-safety",
+    title: "Privacy & Safety",
+    description: "Protect yourself and stay safe",
+    icon: Lock,
     questions: [
       {
         q: "How do I block someone?",
@@ -73,7 +79,10 @@ const faqs = [
     ]
   },
   {
-    category: "Events",
+    id: "events",
+    title: "Events",
+    description: "Create and discover nearby events",
+    icon: Calendar,
     questions: [
       {
         q: "How do I create an event?",
@@ -90,7 +99,10 @@ const faqs = [
     ]
   },
   {
-    category: "Account & Billing",
+    id: "account-billing",
+    title: "Account & Billing",
+    description: "Manage your account and subscription",
+    icon: CreditCard,
     questions: [
       {
         q: "How do I cancel my subscription?",
@@ -111,7 +123,10 @@ const faqs = [
     ]
   },
   {
-    category: "Technical Issues",
+    id: "technical",
+    title: "Technical Issues",
+    description: "Troubleshoot common problems",
+    icon: Wrench,
     questions: [
       {
         q: "Why can't I see people nearby?",
@@ -123,17 +138,28 @@ const faqs = [
       },
       {
         q: "The app keeps crashing. How do I fix this?",
-        a: "First, make sure you have the latest version of the app. Try force-closing the app and restarting your device. If crashes persist, uninstall and reinstall the app, or contact support."
+        a: "First, try force closing and reopening the app. If that doesn't work, check for updates in the App Store. As a last resort, uninstall and reinstall the app. Contact support if the issue persists."
       },
       {
         q: "How do I update the app?",
-        a: "Go to your device's app store (App Store for iOS, Google Play for Android), search for LinkNow, and tap Update if an update is available. We recommend enabling automatic updates."
+        a: "Visit the App Store or Google Play Store, search for LinkNow, and tap 'Update' if an update is available. We recommend enabling automatic updates in your device settings."
       }
     ]
   }
 ];
 
-export default function FAQ({ onBack }: FAQProps) {
+export default function FAQ({ onBack, onTopicClick }: FAQProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredTopics = faqTopics.filter(topic =>
+    topic.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    topic.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    topic.questions.some(q => 
+      q.q.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      q.a.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  );
+
   return (
     <div className="min-h-screen bg-background overflow-y-auto pb-20">
       <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
@@ -144,59 +170,68 @@ export default function FAQ({ onBack }: FAQProps) {
             size="icon"
             onClick={onBack}
             className="text-white hover:bg-white/20"
-            data-testid="button-back-faq"
+            data-testid="button-back"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="flex-1 text-center text-2xl font-bold text-white pr-10">
-            FAQ
+            Help Center
           </h1>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto p-4 space-y-6">
-        <div className="text-center space-y-2 mb-6">
-          <h2 className="text-xl font-semibold text-foreground">Frequently Asked Questions</h2>
+        <div className="text-center space-y-2">
+          <h2 className="text-xl font-semibold text-foreground">How can we help you?</h2>
           <p className="text-sm text-muted-foreground">
-            Find answers to common questions about LinkNow
+            Search for answers or browse topics below
           </p>
         </div>
 
-        {faqs.map((category, idx) => (
-          <Card key={idx}>
-            <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-foreground mb-4">{category.category}</h3>
-              <Accordion type="single" collapsible className="w-full">
-                {category.questions.map((faq, qIdx) => (
-                  <AccordionItem key={qIdx} value={`${idx}-${qIdx}`}>
-                    <AccordionTrigger className="text-left text-foreground hover:no-underline">
-                      {faq.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground">
-                      {faq.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </CardContent>
-          </Card>
-        ))}
+        {/* Search Bar */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <Input
+            placeholder="Search for help..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+            data-testid="input-faq-search"
+          />
+        </div>
 
-        <Card className="bg-primary/5 border-primary/20">
-          <CardContent className="p-6 text-center">
-            <h3 className="text-lg font-semibold text-foreground mb-2">Still have questions?</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Our support team is here to help
-            </p>
-            <Button
-              onClick={onBack}
-              variant="default"
-              data-testid="button-contact-support-faq"
+        {/* Topics List */}
+        <div className="space-y-3">
+          {filteredTopics.map((topic) => (
+            <Card
+              key={topic.id}
+              className="p-4 hover-elevate cursor-pointer transition-all"
+              onClick={() => onTopicClick?.(topic.id)}
+              data-testid={`faq-topic-${topic.id}`}
             >
-              Contact Support
-            </Button>
-          </CardContent>
-        </Card>
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-primary/10 rounded-lg">
+                  <topic.icon className="w-6 h-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-foreground mb-1">{topic.title}</h3>
+                  <p className="text-sm text-muted-foreground">{topic.description}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {topic.questions.length} {topic.questions.length === 1 ? 'question' : 'questions'}
+                  </p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        {filteredTopics.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No results found for "{searchQuery}"</p>
+            <p className="text-sm text-muted-foreground mt-2">Try a different search term</p>
+          </div>
+        )}
       </div>
     </div>
   );
