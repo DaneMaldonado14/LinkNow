@@ -86,6 +86,13 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       localStorage.setItem('tutorialCompleted', 'true');
       setTutorialStep(0);
       setShowTutorial(false);
+      
+      // Force remove any leftover dialog styles from body
+      setTimeout(() => {
+        document.body.style.pointerEvents = '';
+        document.body.style.overflow = '';
+        document.body.removeAttribute('data-scroll-locked');
+      }, 100);
     } catch (error) {
       console.error('Failed to save tutorial completion:', error);
     }
@@ -1650,6 +1657,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       {/* Tutorial Dialog */}
       <Dialog 
         open={showTutorial} 
+        modal={true}
         onOpenChange={(open) => {
           if (!open) {
             handleTutorialClose();
