@@ -72,6 +72,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   });
   const [eventImageUploading, setEventImageUploading] = useState(false);
   const eventImageInputRef = useRef<HTMLInputElement>(null);
+  const [showLocationLearnMore, setShowLocationLearnMore] = useState(false);
   const { toast } = useToast();
 
   // Recently clicked users tracking (persistent with localStorage)
@@ -585,16 +586,26 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         Retry
                       </Button>
                     )}
-                    {userProfile?.locationEnabled === false && (
+                    <div className="flex gap-2">
+                      {userProfile?.locationEnabled === false && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => onSettingsClick?.()}
+                          data-testid="button-go-to-settings-grid"
+                        >
+                          Go to Settings
+                        </Button>
+                      )}
                       <Button
                         size="sm"
-                        variant="secondary"
-                        onClick={() => onSettingsClick?.()}
-                        data-testid="button-go-to-settings-grid"
+                        variant="outline"
+                        onClick={() => setShowLocationLearnMore(true)}
+                        data-testid="button-learn-more-grid"
                       >
-                        Go to Settings
+                        Learn More
                       </Button>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -992,15 +1003,24 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                       Retry
                     </Button>
                   )}
-                  {userProfile?.locationEnabled === false && (
+                  <div className="flex gap-2 justify-center">
+                    {userProfile?.locationEnabled === false && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => onSettingsClick?.()}
+                        data-testid="button-go-to-settings-map"
+                      >
+                        Go to Settings
+                      </Button>
+                    )}
                     <Button
-                      variant="secondary"
-                      onClick={() => onSettingsClick?.()}
-                      data-testid="button-go-to-settings-map"
+                      variant="outline"
+                      onClick={() => setShowLocationLearnMore(true)}
+                      data-testid="button-learn-more-map"
                     >
-                      Go to Settings
+                      Learn More
                     </Button>
-                  )}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -1481,6 +1501,58 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             )}
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Location Learn More Dialog */}
+      <Dialog open={showLocationLearnMore} onOpenChange={setShowLocationLearnMore}>
+        <DialogContent className="bg-card border-card-border max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-primary" />
+              About Location & Proximity
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 text-sm">
+            <div>
+              <h4 className="font-semibold text-foreground mb-2">How Location Works</h4>
+              <p className="text-muted-foreground">
+                LinkNow uses your device's GPS to calculate proximity to other users. We do NOT share your precise location with anyone.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-foreground mb-2">Proximity, Not Precision</h4>
+              <p className="text-muted-foreground">
+                Other users only see approximate distance ranges (like "within 200 feet" or "0.5 miles away"), never your exact GPS coordinates. Your privacy is protected.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-foreground mb-2">Background Location (Optional)</h4>
+              <p className="text-muted-foreground">
+                If you enable "Always Allow" location permission, LinkNow can update your proximity even when you're not actively using the app. This allows you to receive notifications about nearby users.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-foreground mb-2">You're In Control</h4>
+              <p className="text-muted-foreground">
+                You can disable location sharing anytime in Settings. When disabled, you won't appear in nearby searches but can still use other features like messaging and profile management.
+              </p>
+            </div>
+
+            <div className="pt-2">
+              <Button
+                variant="default"
+                className="w-full"
+                onClick={() => setShowLocationLearnMore(false)}
+                data-testid="button-close-learn-more"
+              >
+                Got it
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
