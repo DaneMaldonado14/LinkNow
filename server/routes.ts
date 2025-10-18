@@ -274,6 +274,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json([]);
       }
       
+      // Get current user's profile to access their interests
+      const currentUserProfile = await storage.getProfile(userId);
+      const currentUserInterests = currentUserProfile?.interests || [];
+      
       const nearbyUsers = await storage.getNearbyUsers(
         currentLocation.latitude,
         currentLocation.longitude,
@@ -287,13 +291,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
         u.profile.locationEnabled
       );
       
-      // Get mutual connections for each user
-      for (const user of filteredUsers) {
+      // Get mutual connections and calculate mutual interests for each user
+      const usersWithInterests = filteredUsers.map(user => {
+        const mutualCount = user.mutualConnections || 0;
+        
+        // Calculate mutual interests
+        const userInterests = user.profile?.interests || [];
+        const mutualInterests = currentUserInterests.filter((interest: string) => 
+          userInterests.includes(interest)
+        );
+        
+        return {
+          ...user,
+          mutualConnections: mutualCount,
+          mutualInterestCount: mutualInterests.length
+        };
+      });
+      
+      // Populate mutual connections
+      for (const user of usersWithInterests) {
         const mutualCount = await storage.getMutualConnectionsCount(userId, user.id);
         user.mutualConnections = mutualCount;
       }
       
-      res.json(filteredUsers);
+      // Sort by mutual interests (descending), then by distance (ascending)
+      usersWithInterests.sort((a, b) => {
+        // First priority: mutual interests
+        if (b.mutualInterestCount !== a.mutualInterestCount) {
+          return b.mutualInterestCount - a.mutualInterestCount;
+        }
+        // Second priority: distance (closer is better)
+        const distanceA = a.distance || 0;
+        const distanceB = b.distance || 0;
+        return distanceA - distanceB;
+      });
+      
+      res.json(usersWithInterests);
     } catch (error) {
       console.error("Error fetching nearby users:", error);
       res.status(500).json({ message: "Failed to fetch nearby users" });
