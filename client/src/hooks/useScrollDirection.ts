@@ -1,17 +1,19 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, RefObject } from 'react';
 
-export function useScrollDirection(threshold: number = 10) {
+export function useScrollDirection(scrollContainerRef: RefObject<HTMLElement>, threshold: number = 10) {
   const [scrollDirection, setScrollDirection] = useState<'up' | 'down' | 'none'>('none');
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
 
   useEffect(() => {
+    const scrollContainer = scrollContainerRef.current;
+    if (!scrollContainer) return;
+    
     const handleScroll = () => {
-      const currentScrollY = window.scrollY || document.documentElement.scrollTop;
-      
       if (!ticking.current) {
         window.requestAnimationFrame(() => {
+          const currentScrollY = scrollContainer.scrollTop;
           const difference = currentScrollY - lastScrollY.current;
           
           // Only update if scroll difference is above threshold
@@ -40,12 +42,12 @@ export function useScrollDirection(threshold: number = 10) {
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
     
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      scrollContainer.removeEventListener('scroll', handleScroll);
     };
-  }, [threshold]);
+  }, [scrollContainerRef, threshold]);
 
   return { scrollDirection, isVisible };
 }

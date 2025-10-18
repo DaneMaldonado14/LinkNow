@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import ConnectionCard from "@/components/ConnectionCard";
 import SearchBar from "@/components/SearchBar";
@@ -6,6 +6,7 @@ import UserPopup from "@/components/UserPopup";
 import ReportDialog from "@/components/ReportDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { ConnectionWithUser, UserWithProfile } from "@shared/schema";
 import {
@@ -30,6 +31,8 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
   const [unfriendConfirm, setUnfriendConfirm] = useState<{ userId: string; name: string } | null>(null);
   const [reportUser, setReportUser] = useState<{ userId: string; userName: string } | null>(null);
   const { toast } = useToast();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   const { data: acceptedConnections = [], isLoading: isLoadingAccepted } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],
@@ -165,7 +168,7 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
+      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="absolute inset-0 bg-black/20" />
         <h1 className="relative text-2xl font-bold text-white text-center">Connections</h1>
       </div>
@@ -176,7 +179,7 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
         placeholder="Search connections..."
       />
 
-      <div className="flex-1 overflow-y-auto pb-20">
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto pb-20">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <p className="text-muted-foreground">Loading connections...</p>

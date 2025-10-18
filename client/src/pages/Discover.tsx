@@ -20,6 +20,7 @@ import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, Ma
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import type { UserWithProfile, Profile, EventWithCreator } from "@shared/schema";
@@ -81,47 +82,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   
   // Scroll direction detection for header animation
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [headerVisible, setHeaderVisible] = useState(true);
-  const lastScrollY = useRef(0);
-  const ticking = useRef(false);
-  
-  // Handle scroll for header visibility
-  useEffect(() => {
-    const scrollContainer = scrollContainerRef.current;
-    if (!scrollContainer) return;
-    
-    const handleScroll = () => {
-      if (!ticking.current) {
-        window.requestAnimationFrame(() => {
-          const currentScrollY = scrollContainer.scrollTop;
-          const difference = currentScrollY - lastScrollY.current;
-          
-          if (Math.abs(difference) > 10) {
-            if (difference > 0 && currentScrollY > 100) {
-              setHeaderVisible(false);
-            } else if (difference < 0) {
-              setHeaderVisible(true);
-            }
-          }
-          
-          if (currentScrollY < 100) {
-            setHeaderVisible(true);
-          }
-          
-          lastScrollY.current = currentScrollY;
-          ticking.current = false;
-        });
-        
-        ticking.current = true;
-      }
-    };
-    
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
-    
-    return () => {
-      scrollContainer.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
+  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   // Recently clicked users tracking (persistent with localStorage)
   const [recentlyClickedIds, setRecentlyClickedIds] = useState<string[]>(() => {
@@ -538,24 +499,23 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
           <div className="flex items-center justify-between mb-3">
             <h1 className="text-2xl font-bold text-white drop-shadow-lg">Discover</h1>
             <div className="flex gap-2">
-              {userProfile?.locationEnabled && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => {
-                    updateProfileMutation.mutate({ locationEnabled: false });
-                    toast({
-                      title: "Location Disabled",
-                      description: "Your location is now hidden from others",
-                    });
-                  }}
-                  data-testid="button-toggle-location"
-                  className="text-white/90"
-                  title="Turn off location"
-                >
-                  <MapPin className="w-5 h-5" />
-                </Button>
-              )}
+              <Button
+                size="icon"
+                variant={userProfile?.locationEnabled ? 'secondary' : 'ghost'}
+                onClick={() => {
+                  const newState = !userProfile?.locationEnabled;
+                  updateProfileMutation.mutate({ locationEnabled: newState });
+                  toast({
+                    title: newState ? "Location Enabled" : "Location Disabled",
+                    description: newState ? "Your location is now visible to others" : "Your location is now hidden from others",
+                  });
+                }}
+                data-testid="button-toggle-location"
+                className={userProfile?.locationEnabled ? '' : 'text-white/90'}
+                title={userProfile?.locationEnabled ? "Turn off location" : "Turn on location"}
+              >
+                <MapPin className="w-5 h-5" />
+              </Button>
               <Button
                 size="icon"
                 variant="ghost"
