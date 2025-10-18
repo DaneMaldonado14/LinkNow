@@ -360,13 +360,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         u.profile.locationEnabled
       );
       
-      // Get mutual connections for each user
+      // Get current user's profile to compare interests
+      const currentUserProfile = await storage.getProfile(userId);
+      const currentUserInterests = currentUserProfile?.interests || [];
+      
+      // Calculate matching interests and get mutual connections for each user
       for (const user of filteredUsers) {
         const mutualCount = await storage.getMutualConnectionsCount(userId, user.id);
         user.mutualConnections = mutualCount;
+        
+        // Calculate matching interests
+        const userInterests = user.profile?.interests || [];
+        const matchingInterests = currentUserInterests.filter(interest => 
+          userInterests.includes(interest)
+        );
+        (user as any).matchingInterestsCount = matchingInterests.length;
       }
       
-      res.json(filteredUsers);
+      // Sort by matching interests (descending), then by distance (ascending)
+      const sortedUsers = filteredUsers.sort((a, b) => {
+        const interestDiff = ((b as any).matchingInterestsCount || 0) - ((a as any).matchingInterestsCount || 0);
+        if (interestDiff !== 0) {
+          return interestDiff;
+        }
+        return (a.distance || 0) - (b.distance || 0);
+      });
+      
+      res.json(sortedUsers);
     } catch (error) {
       console.error("Error fetching nearby users:", error);
       res.status(500).json({ message: "Failed to fetch nearby users" });
