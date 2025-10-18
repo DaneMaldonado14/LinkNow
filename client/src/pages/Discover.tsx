@@ -78,6 +78,50 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   });
   const currentTier = localStorage.getItem('selectedTier') || 'basic';
   const { toast } = useToast();
+  
+  // Scroll direction detection for header animation
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const lastScrollY = useRef(0);
+  const ticking = useRef(false);
+  
+  // Handle scroll for header visibility
+  useEffect(() => {
+    const scrollContainer = scrollContainerRef.current;
+    if (!scrollContainer) return;
+    
+    const handleScroll = () => {
+      if (!ticking.current) {
+        window.requestAnimationFrame(() => {
+          const currentScrollY = scrollContainer.scrollTop;
+          const difference = currentScrollY - lastScrollY.current;
+          
+          if (Math.abs(difference) > 10) {
+            if (difference > 0 && currentScrollY > 100) {
+              setHeaderVisible(false);
+            } else if (difference < 0) {
+              setHeaderVisible(true);
+            }
+          }
+          
+          if (currentScrollY < 100) {
+            setHeaderVisible(true);
+          }
+          
+          lastScrollY.current = currentScrollY;
+          ticking.current = false;
+        });
+        
+        ticking.current = true;
+      }
+    };
+    
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true });
+    
+    return () => {
+      scrollContainer.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   // Recently clicked users tracking (persistent with localStorage)
   const [recentlyClickedIds, setRecentlyClickedIds] = useState<string[]>(() => {
@@ -488,12 +532,30 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg">
+      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">
             <h1 className="text-2xl font-bold text-white drop-shadow-lg">Discover</h1>
             <div className="flex gap-2">
+              {userProfile?.locationEnabled && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => {
+                    updateProfileMutation.mutate({ locationEnabled: false });
+                    toast({
+                      title: "Location Disabled",
+                      description: "Your location is now hidden from others",
+                    });
+                  }}
+                  data-testid="button-toggle-location"
+                  className="text-white/90"
+                  title="Turn off location"
+                >
+                  <MapPin className="w-5 h-5" />
+                </Button>
+              )}
               <Button
                 size="icon"
                 variant="ghost"
@@ -561,7 +623,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
         }}
       />
 
-      <div className="flex-1 overflow-y-auto pb-20">
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto pb-20">
         {displayIsLoading ? (
           <SkeletonLoader type="card" count={4} />
         ) : viewMode === 'grid' ? (
