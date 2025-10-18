@@ -81,6 +81,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   
   // Scroll direction detection for header animation
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   // Recently clicked users tracking (persistent with localStorage)
   const [recentlyClickedIds, setRecentlyClickedIds] = useState<string[]>(() => {
@@ -491,7 +492,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg">
+      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">

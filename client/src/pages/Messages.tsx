@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ChatPreview from "@/components/ChatPreview";
 import SearchBar from "@/components/SearchBar";
 import { useToast } from "@/hooks/use-toast";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest } from "@/lib/queryClient";
 import type { ConversationPreview } from "@shared/schema";
 
@@ -15,6 +16,7 @@ export default function Messages({ onChatClick }: MessagesProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   const { data: conversations = [], isLoading, error } = useQuery<ConversationPreview[]>({
     queryKey: ["/api/conversations"],
@@ -97,7 +99,7 @@ export default function Messages({ onChatClick }: MessagesProps) {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
+      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="absolute inset-0 bg-black/20" />
         <h1 className="relative text-2xl font-bold text-white text-center">Messages</h1>
       </div>
