@@ -150,7 +150,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
 
   return (
     <div ref={scrollContainerRef} className="h-screen overflow-y-auto bg-background pb-20">
-      <div className="bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
+      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center gap-3">
           <Button
@@ -217,30 +217,28 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 data-testid="switch-location"
               />
             </div>
-            {profileData?.locationEnabled && (
-              <div className="space-y-2">
-                <Label className="text-foreground">Auto-Hide Profile <span className="text-xs text-primary font-semibold">PRIVACY MODE</span></Label>
-                <p className="text-sm text-muted-foreground">Hide your profile after a period of inactivity</p>
-                <Select
-                  value={profileData?.autoHideProfile ?? "never"}
-                  onValueChange={(value) => {
-                    updateProfileMutation.mutate({ autoHideProfile: value });
-                  }}
-                >
-                  <SelectTrigger data-testid="select-auto-hide-profile">
-                    <SelectValue placeholder="Select duration" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="15min">15 minutes</SelectItem>
-                    <SelectItem value="30min">30 minutes</SelectItem>
-                    <SelectItem value="1hr">1 hour</SelectItem>
-                    <SelectItem value="2hr">2 hours</SelectItem>
-                    <SelectItem value="4hr">4 hours</SelectItem>
-                    <SelectItem value="never">Never</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            <div className="space-y-2">
+              <Label className="text-foreground">Auto-Hide Profile <span className="text-xs text-primary font-semibold">PRIVACY MODE</span></Label>
+              <p className="text-sm text-muted-foreground">Hide your profile after a period of inactivity</p>
+              <Select
+                value={profileData?.autoHideProfile ?? "never"}
+                onValueChange={(value) => {
+                  updateProfileMutation.mutate({ autoHideProfile: value });
+                }}
+              >
+                <SelectTrigger data-testid="select-auto-hide-profile">
+                  <SelectValue placeholder="Select duration" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="15min">15 minutes</SelectItem>
+                  <SelectItem value="30min">30 minutes</SelectItem>
+                  <SelectItem value="1hr">1 hour</SelectItem>
+                  <SelectItem value="2hr">2 hours</SelectItem>
+                  <SelectItem value="4hr">4 hours</SelectItem>
+                  <SelectItem value="never">Never</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </CardContent>
         </Card>
 

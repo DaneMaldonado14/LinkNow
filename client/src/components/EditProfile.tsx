@@ -42,11 +42,8 @@ export default function EditProfile({ onBack }: EditProfileProps) {
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [facebookUrl, setFacebookUrl] = useState("");
   const [photo, setPhoto] = useState("");
-  const [photos, setPhotos] = useState<string[]>([]);
   const [photoUploading, setPhotoUploading] = useState(false);
-  const [galleryPhotoUploading, setGalleryPhotoUploading] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
-  const galleryPhotoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (profile) {
@@ -65,7 +62,6 @@ export default function EditProfile({ onBack }: EditProfileProps) {
       setYoutubeUrl((profile as any).youtubeUrl || "");
       setFacebookUrl((profile as any).facebookUrl || "");
       setPhoto((profile as any).photo || "");
-      setPhotos((profile as any).photos || []);
     }
   }, [profile]);
 
@@ -134,115 +130,6 @@ export default function EditProfile({ onBack }: EditProfileProps) {
       });
     } finally {
       setPhotoUploading(false);
-    }
-  };
-
-  const handleGalleryPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (photos.length >= 5) {
-      toast({
-        title: "Maximum Photos Reached",
-        description: "You can upload up to 5 additional photos",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast({
-        title: "File Too Large",
-        description: "Please select an image under 5MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!file.type.startsWith('image/')) {
-      toast({
-        title: "Invalid File Type",
-        description: "Please select an image file",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setGalleryPhotoUploading(true);
-
-    try {
-      // Get presigned upload URL and serving path
-      const urlResponse = await apiRequest("POST", "/api/upload/photo");
-      const { url: uploadURL, path: servingPath } = await urlResponse.json();
-
-      // Upload file directly to object storage
-      const uploadResponse = await fetch(uploadURL, {
-        method: 'PUT',
-        body: file,
-        headers: {
-          'Content-Type': file.type,
-        },
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error('Upload failed');
-      }
-
-      // Add to photos array and save to profile
-      const newPhotos = [...photos, servingPath];
-      setPhotos(newPhotos);
-      
-      // Auto-save the profile with the new photos
-      const saveResponse = await apiRequest("PATCH", "/api/profile", { photos: newPhotos });
-      await saveResponse.json();
-      
-      // Invalidate queries to refresh profile data
-      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      
-      toast({
-        title: "Photo Added",
-        description: "Photo has been added to your gallery",
-      });
-
-      // Reset input
-      if (galleryPhotoInputRef.current) {
-        galleryPhotoInputRef.current.value = '';
-      }
-    } catch (error) {
-      toast({
-        title: "Upload Failed",
-        description: "Failed to upload photo. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setGalleryPhotoUploading(false);
-    }
-  };
-
-  const handleRemoveGalleryPhoto = async (photoUrl: string) => {
-    try {
-      const newPhotos = photos.filter(p => p !== photoUrl);
-      setPhotos(newPhotos);
-      
-      // Save to profile
-      const saveResponse = await apiRequest("PATCH", "/api/profile", { photos: newPhotos });
-      await saveResponse.json();
-      
-      // Invalidate queries to refresh profile data
-      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      
-      toast({
-        title: "Photo Removed",
-        description: "Photo has been removed from your gallery",
-      });
-    } catch (error) {
-      toast({
-        title: "Remove Failed",
-        description: "Failed to remove photo. Please try again.",
-        variant: "destructive",
-      });
     }
   };
 
@@ -371,65 +258,6 @@ export default function EditProfile({ onBack }: EditProfileProps) {
           </div>
           <p className="text-sm text-muted-foreground">
             {photoUploading ? "Uploading..." : "Change profile photo"}
-          </p>
-        </div>
-
-        {/* Photo Gallery */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-foreground font-semibold">Photo Gallery ({photos.length}/5)</Label>
-            <p className="text-xs text-muted-foreground">Public photos</p>
-          </div>
-          
-          <div className="grid grid-cols-3 gap-3">
-            {photos.map((photoUrl, index) => (
-              <div key={photoUrl} className="relative group aspect-square rounded-lg overflow-hidden bg-secondary/30 border border-card-border">
-                <img 
-                  src={photoUrl} 
-                  alt={`Gallery photo ${index + 1}`}
-                  className="w-full h-full object-cover"
-                />
-                <button
-                  onClick={() => handleRemoveGalleryPhoto(photoUrl)}
-                  data-testid={`button-remove-photo-${index}`}
-                  className="absolute top-1 right-1 p-1 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover-elevate active-elevate-2"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </div>
-            ))}
-            
-            {photos.length < 5 && (
-              <div className="aspect-square rounded-lg border-2 border-dashed border-card-border bg-secondary/20 flex items-center justify-center">
-                <input
-                  ref={galleryPhotoInputRef}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={handleGalleryPhotoUpload}
-                  data-testid="input-gallery-photo-upload"
-                />
-                <button
-                  onClick={() => galleryPhotoInputRef.current?.click()}
-                  data-testid="button-add-gallery-photo"
-                  disabled={galleryPhotoUploading}
-                  className="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                >
-                  {galleryPhotoUploading ? (
-                    <Loader2 className="w-6 h-6 animate-spin" />
-                  ) : (
-                    <>
-                      <Plus className="w-6 h-6" />
-                      <span className="text-xs">Add Photo</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Add photos from your camera roll. These will be visible on your public profile.
           </p>
         </div>
 

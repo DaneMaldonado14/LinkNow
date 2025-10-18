@@ -7,7 +7,7 @@ import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import SkeletonLoader from "@/components/SkeletonLoader";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,7 +16,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles, MessageCircle, User } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles } from "lucide-react";
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -77,34 +77,6 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   const [premiumPromoDismissed, setPremiumPromoDismissed] = useState(() => {
     return localStorage.getItem('premiumPromoDismissed') === 'true';
   });
-  const [showTutorial, setShowTutorial] = useState(false);
-  const [tutorialStep, setTutorialStep] = useState(0);
-  
-  // Handle tutorial close
-  const handleTutorialClose = () => {
-    try {
-      localStorage.setItem('tutorialCompleted', 'true');
-      setTutorialStep(0);
-      setShowTutorial(false);
-      
-      // Force remove any leftover dialog styles from body
-      setTimeout(() => {
-        document.body.style.pointerEvents = '';
-        document.body.style.overflow = '';
-        document.body.removeAttribute('data-scroll-locked');
-      }, 100);
-    } catch (error) {
-      console.error('Failed to save tutorial completion:', error);
-    }
-  };
-  
-  // Check tutorial status on mount
-  useEffect(() => {
-    const hasCompletedTutorial = localStorage.getItem('tutorialCompleted') === 'true';
-    if (!hasCompletedTutorial) {
-      setShowTutorial(true);
-    }
-  }, []);
   const currentTier = localStorage.getItem('selectedTier') || 'basic';
   const { toast } = useToast();
   
@@ -521,7 +493,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg">
+      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">
@@ -1649,203 +1621,6 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
               >
                 Got it
               </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Tutorial Dialog */}
-      <Dialog 
-        open={showTutorial} 
-        modal={true}
-        onOpenChange={(open) => {
-          if (!open) {
-            handleTutorialClose();
-          }
-        }}
-      >
-        <DialogContent className="max-w-md" data-testid="tutorial-dialog">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" />
-              Welcome to LinkNow!
-            </DialogTitle>
-            <DialogDescription>
-              Learn how to use LinkNow to discover and connect with people nearby
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            {tutorialStep === 0 && (
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">
-                  LinkNow connects you with people nearby based on real-time proximity. Here's how to get started:
-                </p>
-                <div className="bg-secondary/30 rounded-lg p-3 space-y-2">
-                  <div className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                    <div>
-                      <p className="text-sm font-medium">Enable Location</p>
-                      <p className="text-xs text-muted-foreground">Allow location access to discover nearby users within 50-500 feet</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {tutorialStep === 1 && (
-              <div className="space-y-3">
-                <p className="text-sm font-semibold">View Modes & Controls</p>
-                <div className="space-y-2">
-                  <div className="bg-secondary/30 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                      <Map className="w-4 h-4 text-primary mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Map View</p>
-                        <p className="text-xs text-muted-foreground">See users on an interactive proximity map</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-secondary/30 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                      <Grid3x3 className="w-4 h-4 text-primary mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Grid View</p>
-                        <p className="text-xs text-muted-foreground">Browse users in a card-based layout</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-secondary/30 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                      <RefreshCw className="w-4 h-4 text-primary mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Refresh</p>
-                        <p className="text-xs text-muted-foreground">Update your proximity data anytime</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {tutorialStep === 2 && (
-              <div className="space-y-3">
-                <p className="text-sm font-semibold">Search & Filter</p>
-                <div className="space-y-2">
-                  <div className="bg-secondary/30 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                      <Users className="w-4 h-4 text-primary mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Global Search</p>
-                        <p className="text-xs text-muted-foreground">Search by name or interests to find users platform-wide</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-secondary/30 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                      <SlidersHorizontal className="w-4 h-4 text-primary mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Advanced Filters</p>
-                        <p className="text-xs text-muted-foreground">Filter by distance, age range, and shared interests</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {tutorialStep === 3 && (
-              <div className="space-y-3">
-                <p className="text-sm font-semibold">Events & Connections</p>
-                <div className="space-y-2">
-                  <div className="bg-secondary/30 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                      <Calendar className="w-4 h-4 text-primary mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Nearby Events</p>
-                        <p className="text-xs text-muted-foreground">View and create events happening around you</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-secondary/30 rounded-lg p-3">
-                    <div className="flex items-start gap-2">
-                      <UserPlus className="w-4 h-4 text-primary mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Connect with Users</p>
-                        <p className="text-xs text-muted-foreground">Tap any user to view their profile and send connection requests</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {tutorialStep === 4 && (
-              <div className="space-y-3">
-                <p className="text-sm font-semibold">Navigation</p>
-                <p className="text-xs text-muted-foreground mb-3">Use the bottom navigation bar to access:</p>
-                <div className="space-y-2">
-                  <div className="bg-secondary/30 rounded-lg p-2 px-3 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-primary" />
-                    <p className="text-xs font-medium">Discover - Find nearby users</p>
-                  </div>
-                  <div className="bg-secondary/30 rounded-lg p-2 px-3 flex items-center gap-2">
-                    <MessageCircle className="w-4 h-4 text-primary" />
-                    <p className="text-xs font-medium">Messages - Chat with connections</p>
-                  </div>
-                  <div className="bg-secondary/30 rounded-lg p-2 px-3 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-primary" />
-                    <p className="text-xs font-medium">Connections - Manage friends</p>
-                  </div>
-                  <div className="bg-secondary/30 rounded-lg p-2 px-3 flex items-center gap-2">
-                    <User className="w-4 h-4 text-primary" />
-                    <p className="text-xs font-medium">Profile - Edit your profile</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between pt-4 border-t">
-              <div className="flex gap-1">
-                {[0, 1, 2, 3, 4].map((step) => (
-                  <div
-                    key={step}
-                    className={`h-1.5 w-8 rounded-full transition-colors ${
-                      step === tutorialStep ? 'bg-primary' : 'bg-secondary'
-                    }`}
-                  />
-                ))}
-              </div>
-              <div className="flex gap-2">
-                {tutorialStep < 4 ? (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleTutorialClose}
-                      data-testid="button-skip-tutorial"
-                    >
-                      Skip
-                    </Button>
-                    <Button
-                      variant="default"
-                      size="sm"
-                      onClick={() => setTutorialStep(prev => prev + 1)}
-                      data-testid="button-next-tutorial"
-                    >
-                      Next
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={handleTutorialClose}
-                    data-testid="button-finish-tutorial"
-                  >
-                    Get Started
-                  </Button>
-                )}
-              </div>
             </div>
           </div>
         </DialogContent>
