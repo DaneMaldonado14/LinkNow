@@ -7,7 +7,7 @@ import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import SkeletonLoader from "@/components/SkeletonLoader";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -1654,6 +1654,9 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
               <Sparkles className="w-5 h-5 text-primary" />
               Welcome to LinkNow!
             </DialogTitle>
+            <DialogDescription>
+              Learn how to use LinkNow to discover and connect with people nearby
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             {tutorialStep === 0 && (
