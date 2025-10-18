@@ -265,7 +265,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-card border-b border-card-border">
+      <div className="z-10 bg-card border-b border-card-border">
         <div className="flex items-center gap-3 p-4">
           <Button
             size="icon"

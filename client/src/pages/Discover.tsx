@@ -77,10 +77,16 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   const [premiumPromoDismissed, setPremiumPromoDismissed] = useState(() => {
     return localStorage.getItem('premiumPromoDismissed') === 'true';
   });
-  const [showTutorial, setShowTutorial] = useState(() => {
-    return localStorage.getItem('tutorialCompleted') !== 'true';
-  });
+  const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
+  
+  // Check tutorial status on mount
+  useEffect(() => {
+    const hasCompletedTutorial = localStorage.getItem('tutorialCompleted') === 'true';
+    if (!hasCompletedTutorial) {
+      setShowTutorial(true);
+    }
+  }, []);
   const currentTier = localStorage.getItem('selectedTier') || 'basic';
   const { toast } = useToast();
   
@@ -497,7 +503,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+      <div className="bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg">
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">
@@ -1633,8 +1639,13 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       {/* Tutorial Dialog */}
       <Dialog open={showTutorial} onOpenChange={(open) => {
         if (!open) {
-          localStorage.setItem('tutorialCompleted', 'true');
-          setShowTutorial(false);
+          try {
+            localStorage.setItem('tutorialCompleted', 'true');
+            setShowTutorial(false);
+            setTutorialStep(0);
+          } catch (error) {
+            console.error('Failed to save tutorial completion:', error);
+          }
         }
       }}>
         <DialogContent className="max-w-md" data-testid="tutorial-dialog">

@@ -17,7 +17,7 @@ export default function Consent({ onAccept }: ConsentProps) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-6">
+      <div className="z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-6">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative text-center">
           <Shield className="w-16 h-16 text-white mx-auto mb-2" />

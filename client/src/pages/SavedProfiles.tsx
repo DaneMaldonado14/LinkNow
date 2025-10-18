@@ -43,7 +43,7 @@ export default function SavedProfiles({ onBack, onUserClick }: SavedProfilesProp
 
   return (
     <div className="h-screen overflow-y-auto bg-background pb-20">
-      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
+      <div className="z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center gap-3">
           <Button
