@@ -45,9 +45,9 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">2. Eligibility</h2>
+              <h2 className="text-xl font-semibold text-foreground">2. Age Requirement - 18+ Only</h2>
               <p className="text-muted-foreground">
-                You must be at least 18 years old to use LinkNow. By using the App, you represent and warrant that you are 18 years of age or older. We reserve the right to request proof of age and to suspend or terminate accounts that do not meet this requirement.
+                You must be at least 18 years old to use LinkNow. This app is NOT for minors under any circumstances. By using the App, you represent and warrant that you are 18 years of age or older. We reserve the right to request proof of age at any time and will immediately suspend or permanently terminate accounts that do not meet this requirement. Creating an account while under 18 is a violation of these Terms and may result in legal action.
               </p>
             </section>
 

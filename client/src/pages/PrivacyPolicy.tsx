@@ -56,8 +56,8 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
               <h3 className="text-lg font-semibold text-foreground mt-4">Location Data</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Precise Location:</strong> GPS coordinates when you enable location services</li>
-                <li><strong>Usage:</strong> Location data is used ONLY to show you nearby users and is never sold to third parties</li>
+                <li><strong>Proximity Data:</strong> We collect GPS coordinates to calculate proximity to other users, but we do NOT use or share your precise location. Other users only see approximate distance and general proximity.</li>
+                <li><strong>Usage:</strong> Location data is used ONLY to show you nearby users based on proximity ranges (50-500 feet, expandable to 100 miles for premium) and is never sold to third parties</li>
                 <li><strong>Control:</strong> You can disable location sharing at any time in Settings</li>
                 <li><strong>Retention:</strong> Location history is stored for 30 days and then automatically deleted</li>
               </ul>
@@ -160,19 +160,20 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 <strong>Important Information About Location Tracking:</strong>
               </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Location tracking ONLY occurs when the app is active and you have enabled it</li>
-                <li>We do not track your location in the background without your explicit consent</li>
-                <li>Other users see only your approximate location (rounded to protect privacy)</li>
-                <li>You can disable location sharing at any time in Settings</li>
-                <li>When disabled, you won't appear in nearby searches but can still use other features</li>
+                <li>We collect GPS coordinates solely to calculate proximity between users, but we do NOT share your precise location with anyone</li>
+                <li>Other users only see approximate distance and proximity ranges (e.g., "within 200 feet"), never your exact GPS coordinates</li>
+                <li>If you grant "Always" location permission, the app will continue to function and update your proximity even when not actively in use, allowing you to receive notifications about nearby users</li>
+                <li>If you grant "While Using" permission, location tracking only occurs when the app is active</li>
+                <li>You can disable location sharing or change permissions at any time in your device Settings</li>
+                <li>When disabled, you won't appear in nearby searches but can still use other features like messaging and profile management</li>
                 <li>Location data older than 30 days is automatically deleted</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">7. Children's Privacy</h2>
+              <h2 className="text-xl font-semibold text-foreground">7. Age Requirement & Minors</h2>
               <p className="text-muted-foreground">
-                LinkNow is NOT intended for users under 18 years of age. We do not knowingly collect personal information from children. If we discover that a child under 18 has provided us with personal information, we will immediately delete it. If you believe a child has created an account, please contact us immediately at privacy@linknow.app.
+                LinkNow is strictly for users who are 18 years of age or older. Minors (anyone under the age of 18) are NOT permitted to use this app under any circumstances. We do not knowingly collect personal information from anyone under 18. If we discover that a user under 18 has created an account or provided us with personal information, we will immediately terminate the account and delete all associated data. If you believe a minor has created an account, please contact us immediately at privacy@linknow.app so we can take appropriate action.
               </p>
             </section>
 
