@@ -44,6 +44,9 @@ export default function EditProfile({ onBack }: EditProfileProps) {
   const [photo, setPhoto] = useState("");
   const [photoUploading, setPhotoUploading] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [photosUploading, setPhotosUploading] = useState(false);
+  const additionalPhotosInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (profile) {
@@ -62,8 +65,111 @@ export default function EditProfile({ onBack }: EditProfileProps) {
       setYoutubeUrl((profile as any).youtubeUrl || "");
       setFacebookUrl((profile as any).facebookUrl || "");
       setPhoto((profile as any).photo || "");
+      setPhotos((profile as any).photos || []);
     }
   }, [profile]);
+
+  const handleAdditionalPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (photos.length >= 6) {
+      toast({
+        title: "Maximum Photos Reached",
+        description: "You can only upload up to 6 additional photos",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File Too Large",
+        description: "Please select an image under 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid File Type",
+        description: "Please select an image file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setPhotosUploading(true);
+
+    try {
+      // Get presigned upload URL
+      const urlResponse = await apiRequest("POST", "/api/objects/upload");
+      const { uploadURL } = await urlResponse.json();
+
+      // Upload file directly to object storage
+      const uploadResponse = await fetch(uploadURL, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type,
+        },
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error('Upload failed');
+      }
+
+      // Add photo to profile
+      const addPhotoResponse = await apiRequest("POST", "/api/profile/photos", {
+        photoURL: uploadURL.split('?')[0],
+      });
+      const { profile: updatedProfile } = await addPhotoResponse.json();
+      
+      setPhotos(updatedProfile.photos || []);
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      
+      toast({
+        title: "Photo Added",
+        description: "Your photo has been uploaded successfully",
+      });
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Failed to upload photo",
+        variant: "destructive",
+      });
+    } finally {
+      setPhotosUploading(false);
+      if (additionalPhotosInputRef.current) {
+        additionalPhotosInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleDeletePhoto = async (photoPath: string) => {
+    try {
+      const encodedPath = encodeURIComponent(photoPath.substring(1));
+      const deleteResponse = await apiRequest("DELETE", `/api/profile/photos/${encodedPath}`);
+      const { profile: updatedProfile } = await deleteResponse.json();
+      
+      setPhotos(updatedProfile.photos || []);
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      
+      toast({
+        title: "Photo Deleted",
+        description: "Your photo has been removed",
+      });
+    } catch (error) {
+      console.error('Delete error:', error);
+      toast({
+        title: "Delete Failed",
+        description: error instanceof Error ? error.message : "Failed to delete photo",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -259,6 +365,61 @@ export default function EditProfile({ onBack }: EditProfileProps) {
           <p className="text-sm text-muted-foreground">
             {photoUploading ? "Uploading..." : "Change profile photo"}
           </p>
+        </div>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label className="text-foreground font-semibold">Additional Photos ({photos.length}/6)</Label>
+            <p className="text-sm text-muted-foreground">
+              Add photos from your camera roll to showcase more about yourself
+            </p>
+            
+            <div className="grid grid-cols-3 gap-3">
+              {photos.map((photoPath, index) => (
+                <div key={index} className="relative aspect-square group">
+                  <img
+                    src={photoPath}
+                    alt={`Additional photo ${index + 1}`}
+                    className="w-full h-full object-cover rounded-md border-2 border-border"
+                  />
+                  <button
+                    onClick={() => handleDeletePhoto(photoPath)}
+                    data-testid={`button-delete-photo-${index}`}
+                    className="absolute top-1 right-1 p-1.5 bg-destructive/90 text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover-elevate active-elevate-2"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+              
+              {photos.length < 6 && (
+                <button
+                  onClick={() => additionalPhotosInputRef.current?.click()}
+                  disabled={photosUploading}
+                  data-testid="button-add-photo"
+                  className="aspect-square border-2 border-dashed border-border rounded-md flex flex-col items-center justify-center gap-2 hover-elevate active-elevate-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {photosUploading ? (
+                    <Loader2 className="w-8 h-8 text-muted-foreground animate-spin" />
+                  ) : (
+                    <>
+                      <Plus className="w-8 h-8 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Add Photo</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+            
+            <input
+              ref={additionalPhotosInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleAdditionalPhotoUpload}
+              data-testid="input-additional-photo-upload"
+            />
+          </div>
         </div>
 
         <div className="space-y-4">

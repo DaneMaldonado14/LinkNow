@@ -41,6 +41,7 @@ export const profiles = pgTable("profiles", {
   age: integer("age").notNull(),
   bio: text("bio").notNull().default(""),
   photo: text("photo").default(""),
+  photos: text("photos").array().notNull().default([]), // Additional public photos
   interests: text("interests").array().notNull().default([]),
   
   // Matching preferences

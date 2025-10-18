@@ -237,6 +237,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/profile/photos", isAuthenticated, async (req: any, res) => {
+    if (!req.body.photoURL) {
+      return res.status(400).json({ error: "photoURL is required" });
+    }
+
+    const userId = req.user.claims.sub;
+
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.photoURL,
+        {
+          owner: userId,
+          visibility: "public",
+        },
+      );
+
+      const profile = await storage.getProfile(userId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      const currentPhotos = profile.photos || [];
+      if (currentPhotos.length >= 6) {
+        return res.status(400).json({ error: "Maximum 6 photos allowed" });
+      }
+
+      const updatedProfile = await storage.updateProfile({
+        userId,
+        photos: [...currentPhotos, objectPath],
+      });
+
+      res.status(200).json({
+        objectPath: objectPath,
+        profile: updatedProfile,
+      });
+    } catch (error) {
+      console.error("Error adding profile photo:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/profile/photos/:photoPath(*)", isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const photoPath = `/${req.params.photoPath}`;
+
+    try {
+      const profile = await storage.getProfile(userId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      const currentPhotos = profile.photos || [];
+      const updatedPhotos = currentPhotos.filter(p => p !== photoPath);
+
+      if (updatedPhotos.length === currentPhotos.length) {
+        return res.status(404).json({ error: "Photo not found" });
+      }
+
+      const updatedProfile = await storage.updateProfile({
+        userId,
+        photos: updatedPhotos,
+      });
+
+      res.status(200).json({
+        profile: updatedProfile,
+      });
+    } catch (error) {
+      console.error("Error deleting profile photo:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Location routes
   app.post('/api/location', isAuthenticated, async (req: any, res) => {
     try {
