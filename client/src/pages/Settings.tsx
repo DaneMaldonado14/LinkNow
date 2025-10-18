@@ -217,28 +217,30 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 data-testid="switch-location"
               />
             </div>
-            <div className="space-y-2">
-              <Label className="text-foreground">Auto-Hide Profile <span className="text-xs text-primary font-semibold">PRIVACY MODE</span></Label>
-              <p className="text-sm text-muted-foreground">Hide your profile after a period of inactivity</p>
-              <Select
-                value={profileData?.autoHideProfile ?? "never"}
-                onValueChange={(value) => {
-                  updateProfileMutation.mutate({ autoHideProfile: value });
-                }}
-              >
-                <SelectTrigger data-testid="select-auto-hide-profile">
-                  <SelectValue placeholder="Select duration" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="15min">15 minutes</SelectItem>
-                  <SelectItem value="30min">30 minutes</SelectItem>
-                  <SelectItem value="1hr">1 hour</SelectItem>
-                  <SelectItem value="2hr">2 hours</SelectItem>
-                  <SelectItem value="4hr">4 hours</SelectItem>
-                  <SelectItem value="never">Never</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {profileData?.locationEnabled && (
+              <div className="space-y-2">
+                <Label className="text-foreground">Auto-Hide Profile <span className="text-xs text-primary font-semibold">PRIVACY MODE</span></Label>
+                <p className="text-sm text-muted-foreground">Hide your profile after a period of inactivity</p>
+                <Select
+                  value={profileData?.autoHideProfile ?? "never"}
+                  onValueChange={(value) => {
+                    updateProfileMutation.mutate({ autoHideProfile: value });
+                  }}
+                >
+                  <SelectTrigger data-testid="select-auto-hide-profile">
+                    <SelectValue placeholder="Select duration" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="15min">15 minutes</SelectItem>
+                    <SelectItem value="30min">30 minutes</SelectItem>
+                    <SelectItem value="1hr">1 hour</SelectItem>
+                    <SelectItem value="2hr">2 hours</SelectItem>
+                    <SelectItem value="4hr">4 hours</SelectItem>
+                    <SelectItem value="never">Never</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </CardContent>
         </Card>
 
