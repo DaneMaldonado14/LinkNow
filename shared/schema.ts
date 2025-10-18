@@ -63,7 +63,8 @@ export const profiles = pgTable("profiles", {
   messageNotificationsEnabled: boolean("message_notifications_enabled").notNull().default(true),
   connectionNotificationsEnabled: boolean("connection_notifications_enabled").notNull().default(true),
   nearbyNotificationsEnabled: boolean("nearby_notifications_enabled").notNull().default(true),
-  visibilityMode: text("visibility_mode").notNull().default("Anyone"), // "Friends", "Anyone", "Mutual Interests"
+  visibilityMode: text("visibility_mode").notNull().default("Anyone"), // "Friends", "Anyone"
+  autoHideProfile: text("auto_hide_profile").notNull().default("never"), // "15min", "30min", "1hr", "2hr", "4hr", "never"
   
   // Engagement
   engagementScore: integer("engagement_score").notNull().default(0),
