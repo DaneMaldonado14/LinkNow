@@ -232,7 +232,7 @@ export class DatabaseStorage implements IStorage {
     // Earth's radius in feet
     const earthRadiusFeet = 20902230;
     
-    // Get only the most recent location for each user within last 2 minutes
+    // Get only the most recent location for each user within last 15 minutes
     const nearbyLocations = await db
       .select({
         userId: locations.userId,
@@ -242,7 +242,7 @@ export class DatabaseStorage implements IStorage {
       })
       .from(locations)
       .where(
-        sql`${locations.timestamp} >= NOW() - INTERVAL '2 minutes'`
+        sql`${locations.timestamp} >= NOW() - INTERVAL '15 minutes'`
       )
       .orderBy(desc(locations.timestamp));
 
