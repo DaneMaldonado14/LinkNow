@@ -650,13 +650,13 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     Proximity Overview
                   </h3>
                   
-                  <div className={`grid grid-cols-2 gap-3 mb-4 ${!userProfile?.locationEnabled ? 'blur-sm pointer-events-none select-none' : ''}`}>
+                  <div className={`grid grid-cols-2 gap-3 mb-4 ${!userProfile?.locationEnabled ? 'blur-md pointer-events-none select-none' : ''}`}>
                     <div className="bg-secondary/30 rounded-lg p-3">
-                      <p className="text-2xl font-bold text-foreground">0</p>
+                      <p className="text-2xl font-bold text-foreground">{userProfile?.locationEnabled ? '0' : '••'}</p>
                       <p className="text-xs text-muted-foreground">Nearby Users</p>
                     </div>
                     <div className="bg-secondary/30 rounded-lg p-3">
-                      <p className="text-2xl font-bold text-foreground">-</p>
+                      <p className="text-2xl font-bold text-foreground">{userProfile?.locationEnabled ? '-' : '•••'}</p>
                       <p className="text-xs text-muted-foreground">Closest User</p>
                     </div>
                   </div>
@@ -1111,14 +1111,19 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                 Proximity Overview
               </h3>
               
-              <div className={`grid grid-cols-2 gap-3 mb-4 ${!userProfile?.locationEnabled ? 'blur-sm pointer-events-none select-none' : ''}`}>
+              <div className={`grid grid-cols-2 gap-3 mb-4 ${!userProfile?.locationEnabled ? 'blur-md pointer-events-none select-none' : ''}`}>
                 <div className="bg-secondary/30 rounded-lg p-3">
-                  <p className="text-2xl font-bold text-foreground">{mappedUsers.length}</p>
+                  <p className="text-2xl font-bold text-foreground">
+                    {userProfile?.locationEnabled ? mappedUsers.length : '••'}
+                  </p>
                   <p className="text-xs text-muted-foreground">Nearby Users</p>
                 </div>
                 <div className="bg-secondary/30 rounded-lg p-3">
                   <p className="text-2xl font-bold text-foreground">
-                    {mappedUsers.length > 0 ? formatProximityDistance(Math.min(...mappedUsers.map(u => u.distance))) : '-'}
+                    {userProfile?.locationEnabled 
+                      ? (mappedUsers.length > 0 ? formatProximityDistance(Math.min(...mappedUsers.map(u => u.distance))) : '-')
+                      : '•••'
+                    }
                   </p>
                   <p className="text-xs text-muted-foreground">Closest User</p>
                 </div>
