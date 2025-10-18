@@ -20,6 +20,7 @@ import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, Ma
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import type { UserWithProfile, Profile, EventWithCreator } from "@shared/schema";
