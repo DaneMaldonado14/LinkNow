@@ -10,7 +10,6 @@ import { Slider } from "@/components/ui/slider";
 import { useState, useEffect, useRef } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useScrollDirection } from "@/hooks/useScrollDirection";
 
 interface AnalyticsProps {
   onBack: () => void;
@@ -24,7 +23,6 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
   const isPremium = userTier !== 'basic';
   const { toast } = useToast();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   const { data: profile } = useQuery<Profile>({
     queryKey: ["/api/profile"],
@@ -139,7 +137,7 @@ export default function Analytics({ onBack, onUpgrade }: AnalyticsProps) {
 
   return (
     <div ref={scrollContainerRef} className="h-screen overflow-y-auto bg-background pb-20">
-      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center gap-3">
           <Button
