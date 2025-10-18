@@ -16,7 +16,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles, MessageCircle } from "lucide-react";
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
