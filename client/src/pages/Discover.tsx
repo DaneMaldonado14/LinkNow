@@ -16,7 +16,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles, MessageCircle } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles, MessageCircle, User } from "lucide-react";
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -79,6 +79,17 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   });
   const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
+  
+  // Handle tutorial close
+  const handleTutorialClose = () => {
+    try {
+      localStorage.setItem('tutorialCompleted', 'true');
+      setTutorialStep(0);
+      setShowTutorial(false);
+    } catch (error) {
+      console.error('Failed to save tutorial completion:', error);
+    }
+  };
   
   // Check tutorial status on mount
   useEffect(() => {
@@ -1637,17 +1648,14 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
       </Dialog>
 
       {/* Tutorial Dialog */}
-      <Dialog open={showTutorial} onOpenChange={(open) => {
-        if (!open) {
-          try {
-            localStorage.setItem('tutorialCompleted', 'true');
-            setShowTutorial(false);
-            setTutorialStep(0);
-          } catch (error) {
-            console.error('Failed to save tutorial completion:', error);
+      <Dialog 
+        open={showTutorial} 
+        onOpenChange={(open) => {
+          if (!open) {
+            handleTutorialClose();
           }
-        }
-      }}>
+        }}
+      >
         <DialogContent className="max-w-md" data-testid="tutorial-dialog">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -1805,10 +1813,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => {
-                        localStorage.setItem('tutorialCompleted', 'true');
-                        setShowTutorial(false);
-                      }}
+                      onClick={handleTutorialClose}
                       data-testid="button-skip-tutorial"
                     >
                       Skip
@@ -1826,10 +1831,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                   <Button
                     variant="default"
                     size="sm"
-                    onClick={() => {
-                      localStorage.setItem('tutorialCompleted', 'true');
-                      setShowTutorial(false);
-                    }}
+                    onClick={handleTutorialClose}
                     data-testid="button-finish-tutorial"
                   >
                     Get Started
