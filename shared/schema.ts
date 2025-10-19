@@ -70,6 +70,10 @@ export const profiles = pgTable("profiles", {
   // Engagement
   engagementScore: integer("engagement_score").notNull().default(0),
   
+  // Tutorial and promotions
+  tutorialCompleted: boolean("tutorial_completed").notNull().default(false),
+  premiumPromoDismissed: boolean("premium_promo_dismissed").notNull().default(false),
+  
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

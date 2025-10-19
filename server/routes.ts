@@ -115,6 +115,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/profile/tutorial-completed', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const profile = await storage.updateProfile({
+        userId,
+        tutorialCompleted: true,
+      });
+      
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error marking tutorial as completed:", error);
+      res.status(500).json({ message: "Failed to mark tutorial as completed" });
+    }
+  });
+
+  app.patch('/api/profile/dismiss-promo', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const profile = await storage.updateProfile({
+        userId,
+        premiumPromoDismissed: true,
+      });
+      
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error dismissing premium promo:", error);
+      res.status(500).json({ message: "Failed to dismiss premium promo" });
+    }
+  });
+
   app.delete('/api/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

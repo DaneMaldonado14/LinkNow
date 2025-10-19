@@ -6,6 +6,7 @@ import ProximityMap from "@/components/ProximityMap";
 import UserPopup from "@/components/UserPopup";
 import FilterDialog, { type FilterOptions } from "@/components/FilterDialog";
 import SkeletonLoader from "@/components/SkeletonLoader";
+import Tutorial from "@/components/Tutorial";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -74,11 +75,28 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
   const [eventImageUploading, setEventImageUploading] = useState(false);
   const eventImageInputRef = useRef<HTMLInputElement>(null);
   const [showLocationLearnMore, setShowLocationLearnMore] = useState(false);
-  const [premiumPromoDismissed, setPremiumPromoDismissed] = useState(() => {
-    return localStorage.getItem('premiumPromoDismissed') === 'true';
-  });
   const currentTier = localStorage.getItem('selectedTier') || 'basic';
   const { toast } = useToast();
+  
+  // Tutorial completion mutation
+  const markTutorialCompletedMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("PATCH", "/api/profile/tutorial-completed", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+    },
+  });
+
+  // Premium promo dismissal mutation
+  const dismissPremiumPromoMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("PATCH", "/api/profile/dismiss-promo", {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+    },
+  });
   
   // Scroll direction detection for header animation
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -1006,18 +1024,15 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
             </div>
 
             {/* Premium Promo Section - Grid View (for basic tier users) */}
-            {currentTier === 'basic' && !premiumPromoDismissed && (
+            {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
               <div className="px-4 pb-4">
                 <div className="bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg relative">
                   <Button
                     size="icon"
                     variant="ghost"
                     className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-foreground"
-                    onClick={() => {
-                      setPremiumPromoDismissed(true);
-                      localStorage.setItem('premiumPromoDismissed', 'true');
-                    }}
-                    data-testid="button-dismiss-premium-promo"
+                    onClick={() => dismissPremiumPromoMutation.mutate()}
+                    data-testid="button-dismiss-premium-promo-grid"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -1038,7 +1053,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                         size="sm"
                         className="bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90"
                         onClick={() => onSettingsClick?.()}
-                        data-testid="button-upgrade-premium-promo"
+                        data-testid="button-upgrade-premium-promo-grid"
                       >
                         <Crown className="w-4 h-4 mr-2" />
                         Upgrade Now
@@ -1101,6 +1116,45 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                   onUserClick={handleMapUserClick}
                   onRecenter={() => console.log('Recenter map')}
                 />
+              </div>
+            )}
+
+            {/* Premium Promo Section - Map View (for basic tier users) */}
+            {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
+              <div className="bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg relative">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => dismissPremiumPromoMutation.mutate()}
+                  data-testid="button-dismiss-premium-promo-map"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+                
+                <div className="flex items-start gap-3">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
+                    <Crown className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1 pr-6">
+                    <h3 className="text-lg font-bold text-foreground mb-1 flex items-center gap-2">
+                      Upgrade to Premium
+                      <Sparkles className="w-4 h-4 text-yellow-500" />
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Unlock unlimited discovery, advanced analytics, profile boost, and more premium features.
+                    </p>
+                    <Button
+                      size="sm"
+                      className="bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90"
+                      onClick={() => onSettingsClick?.()}
+                      data-testid="button-upgrade-premium-promo-map"
+                    >
+                      <Crown className="w-4 h-4 mr-2" />
+                      Upgrade Now
+                    </Button>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1630,6 +1684,12 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Tutorial */}
+      <Tutorial 
+        open={!userProfile?.tutorialCompleted}
+        onComplete={() => markTutorialCompletedMutation.mutate()}
+      />
     </div>
   );
 }
