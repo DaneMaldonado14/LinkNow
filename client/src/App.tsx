@@ -38,7 +38,7 @@ type ViewState =
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'settings' }
   | { type: 'analytics' }
-  | { type: 'choosePlan' }
+  | { type: 'choosePlan'; returnTo?: ViewState }
   | { type: 'savedProfiles' }
   | { type: 'blockedUsers' }
   | { type: 'deletedChats' }
@@ -197,7 +197,7 @@ function Router() {
         <Settings 
           onBack={() => handleTabChange('discover')}
           onEditProfile={() => setViewState({ type: 'editProfile' })}
-          onUpgrade={() => setViewState({ type: 'choosePlan' })}
+          onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'settings' } })}
           onSavedProfiles={() => setViewState({ type: 'savedProfiles' })}
           onBlockedUsers={() => setViewState({ type: 'blockedUsers' })}
           onDeletedChats={() => setViewState({ type: 'deletedChats' })}
@@ -216,7 +216,7 @@ function Router() {
       <PageTransition pageKey="analytics" direction="none">
         <Analytics 
           onBack={() => handleTabChange('profile')}
-          onUpgrade={() => setViewState({ type: 'choosePlan' })}
+          onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'analytics' } })}
         />
       </PageTransition>
     );
@@ -226,7 +226,7 @@ function Router() {
     return (
       <PageTransition pageKey="choosePlan" direction="none">
         <ChooseYourPlan 
-          onBack={() => setViewState({ type: 'settings' })}
+          onBack={() => setViewState(viewState.returnTo || { type: 'settings' })}
         />
       </PageTransition>
     );
@@ -344,7 +344,7 @@ function Router() {
           <Discover 
             onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
             onSettingsClick={() => setViewState({ type: 'settings' })}
-            onUpgrade={() => setViewState({ type: 'choosePlan' })}
+            onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'discover' } })}
           />
         )}
         {activeTab === 'messages' && (
@@ -361,7 +361,7 @@ function Router() {
           <Profile 
             onSettings={() => setViewState({ type: 'settings' })}
             onAnalytics={() => setViewState({ type: 'analytics' })}
-            onUpgrade={() => setViewState({ type: 'choosePlan' })}
+            onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'profile' } })}
             onEditProfile={() => setViewState({ type: 'editProfile' })}
             onConnections={() => handleTabChange('connections')}
           />
