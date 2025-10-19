@@ -39,9 +39,10 @@ const EVENT_CATEGORIES = [
 interface DiscoverProps {
   onMessageClick?: (userId: string, userName: string) => void;
   onSettingsClick?: () => void;
+  onUpgrade?: () => void;
 }
 
-export default function Discover({ onMessageClick, onSettingsClick }: DiscoverProps) {
+export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }: DiscoverProps) {
   const { user } = useAuth();
   const currentUser = user as any;
   const [searchQuery, setSearchQuery] = useState("");
@@ -1050,7 +1051,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                       <Button
                         size="sm"
                         className="bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90"
-                        onClick={() => onSettingsClick?.()}
+                        onClick={() => onUpgrade?.()}
                         data-testid="button-upgrade-premium-promo-grid"
                       >
                         <Crown className="w-4 h-4 mr-2" />
@@ -1143,7 +1144,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
                     <Button
                       size="sm"
                       className="bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90"
-                      onClick={() => onSettingsClick?.()}
+                      onClick={() => onUpgrade?.()}
                       data-testid="button-upgrade-premium-promo-map"
                     >
                       <Crown className="w-4 h-4 mr-2" />

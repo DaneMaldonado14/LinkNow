@@ -344,6 +344,7 @@ function Router() {
           <Discover 
             onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
             onSettingsClick={() => setViewState({ type: 'settings' })}
+            onUpgrade={() => setViewState({ type: 'choosePlan' })}
           />
         )}
         {activeTab === 'messages' && (
