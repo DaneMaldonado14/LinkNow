@@ -33,7 +33,7 @@ const tutorialSteps: TutorialStep[] = [
   },
   {
     title: "Chat in Real-Time",
-    description: "Message your connections instantly with our real-time chat. Share ideas, plan meetups, or just say hi. All conversations are private and secure.",
+    description: "Message your connections instantly. Share ideas, plan meetups, or just say hello! All conversations are private and secure.",
     icon: <MessageCircle className="w-12 h-12 text-cyan-400" />,
   },
   {
