@@ -1687,7 +1687,7 @@ export default function Discover({ onMessageClick, onSettingsClick }: DiscoverPr
 
       {/* Tutorial */}
       <Tutorial 
-        open={!userProfile?.tutorialCompleted}
+        open={!!userProfile && !userProfile.tutorialCompleted}
         onComplete={() => markTutorialCompletedMutation.mutate()}
       />
     </div>
