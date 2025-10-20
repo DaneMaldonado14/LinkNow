@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Check, Sparkles, Crown, Rocket } from "lucide-react";
+import { Check, Sparkles, Crown, Rocket, Zap } from "lucide-react";
 
 interface PremiumOfferProps {
   onAccept: (tier: 'standard' | 'pro') => void;
@@ -13,9 +13,10 @@ const TIERS = [
     price: "Free",
     description: "Perfect for getting started",
     features: [
-      "Unlimited discovery",
-      "Standard messaging",
-      "Basic Analytics"
+      "Unlimited Discovery",
+      "Standard Messaging",
+      "Basic Analytics",
+      "Interest-Based Filtering"
     ],
     color: "from-muted-foreground/20 to-muted-foreground/10",
     iconColor: "text-muted-foreground",
@@ -24,15 +25,18 @@ const TIERS = [
   {
     name: "Standard",
     icon: Crown,
-    price: "$9.99",
-    period: "/month",
+    price: "$3.99",
+    period: "/week",
     description: "Most popular choice",
     features: [
-      "Connect within 10 miles",
-      "Unlimited messaging",
-      "Priority profile visibility",
-      "Advanced filters",
-      "Read receipts"
+      "Unlimited Discovery",
+      "Advanced Analytics",
+      "Interest-Based Filtering",
+      "Profile Boost",
+      "Premium Badge",
+      "Ad-Free Experience",
+      "Rich Media Sharing",
+      "Enhanced Insights"
     ],
     color: "from-primary to-chart-2",
     iconColor: "text-white",
@@ -41,16 +45,18 @@ const TIERS = [
   {
     name: "Pro",
     icon: Rocket,
-    price: "$19.99",
+    price: "$14.99",
     period: "/month",
-    description: "Maximum reach and features",
+    description: "Same features, billed monthly",
     features: [
-      "Connect within 100 miles",
-      "Everything in Standard",
-      "Advanced privacy controls",
-      "Analytics dashboard",
-      "Priority support",
-      "Custom badge"
+      "Unlimited Discovery",
+      "Advanced Analytics",
+      "Interest-Based Filtering",
+      "Profile Boost",
+      "Premium Badge",
+      "Ad-Free Experience",
+      "Rich Media Sharing",
+      "Enhanced Insights"
     ],
     color: "from-chart-2 to-chart-3",
     iconColor: "text-white",
@@ -150,6 +156,22 @@ export default function PremiumOffer({ onAccept, onSkip }: PremiumOfferProps) {
           ))}
         </div>
 
+        {/* Info Banner */}
+        <div className="mb-8 p-6 bg-gradient-to-r from-primary/10 to-chart-2/10 animate-gradient rounded-xl border border-primary/20">
+          <div className="flex items-start gap-3">
+            <Zap className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
+            <div>
+              <h3 className="font-semibold text-foreground mb-1">
+                Free During Beta
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                All premium features are completely free during our beta period.
+                Upgrade now to lock in early access and exclusive benefits!
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Skip Option */}
         <div className="text-center space-y-4">
           <Button
@@ -161,7 +183,7 @@ export default function PremiumOffer({ onAccept, onSkip }: PremiumOfferProps) {
             I'll decide later
           </Button>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            By starting your trial, you agree to our subscription terms. You can cancel anytime before the trial ends. No credit card required for trial.
+            All plans include 24/7 support and regular feature updates • Cancel anytime • No hidden fees
           </p>
         </div>
       </div>

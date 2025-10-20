@@ -26,7 +26,7 @@ const PLANS = [
     variant: "outline" as const
   },
   {
-    name: "Premium",
+    name: "Standard",
     price: "$3.99",
     period: "/week",
     billingType: "weekly" as const,
@@ -42,7 +42,7 @@ const PLANS = [
       "Enhanced Insights"
     ],
     popular: true,
-    cta: "Upgrade to Premium",
+    cta: "Upgrade to Standard",
     variant: "default" as const
   },
   {

@@ -405,7 +405,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
               <Crown className="w-5 h-5 text-yellow-500" />
               {(() => {
                 const tier = localStorage.getItem('selectedTier') || 'basic';
-                return tier === 'basic' ? 'Premium Features' : 'Subscription';
+                return tier === 'basic' ? 'Standard & Pro Plans' : 'Subscription';
               })()}
             </CardTitle>
           </CardHeader>
@@ -416,13 +416,18 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
               if (tier === 'basic') {
                 return (
                   <>
-                    <div className="space-y-2">
+                    <div className="space-y-3">
+                      <div className="text-sm space-y-2">
+                        <div className="font-medium text-foreground">Standard — $3.99/week</div>
+                        <div className="font-medium text-foreground">Pro — $14.99/month</div>
+                      </div>
                       <p className="text-sm text-muted-foreground">
-                        Unlock advanced features and enhanced connectivity
+                        Unlock advanced features and enhanced connectivity:
                       </p>
                       <ul className="text-sm text-muted-foreground space-y-1 pl-4">
                         <li>• Unlimited Discovery</li>
                         <li>• Advanced Analytics</li>
+                        <li>• Interest-Based Filtering</li>
                         <li>• Profile Boost</li>
                         <li>• Premium Badge</li>
                         <li>• Ad-Free Experience</li>
@@ -436,7 +441,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                       data-testid="button-upgrade-premium"
                     >
                       <Crown className="w-5 h-5 mr-2" />
-                      Upgrade to Premium
+                      View Plans
                     </Button>
                     <p className="text-xs text-center text-muted-foreground">
                       Free during beta period
@@ -448,7 +453,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                   standard: 'Standard',
                   pro: 'Pro'
                 };
-                const tierName = tierNames[tier] || 'Premium';
+                const tierName = tierNames[tier] || 'Standard';
                 
                 return (
                   <>
@@ -468,15 +473,12 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                         <ul className="text-sm text-muted-foreground space-y-1 pl-4">
                           <li>✓ Unlimited Discovery</li>
                           <li>✓ Advanced Analytics</li>
+                          <li>✓ Interest-Based Filtering</li>
                           <li>✓ Profile Boost</li>
                           <li>✓ Premium Badge</li>
                           <li>✓ Ad-Free Experience</li>
-                          {tier === 'pro' && (
-                            <>
-                              <li>✓ Rich Media Sharing</li>
-                              <li>✓ Enhanced Insights</li>
-                            </>
-                          )}
+                          <li>✓ Rich Media Sharing</li>
+                          <li>✓ Enhanced Insights</li>
                         </ul>
                       </div>
                     </div>
