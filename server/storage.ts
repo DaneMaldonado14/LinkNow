@@ -278,6 +278,32 @@ export class DatabaseStorage implements IStorage {
     return location;
   }
 
+  // Helper function to check if a profile should be auto-hidden
+  private shouldHideProfile(profile: Profile): boolean {
+    if (!profile.autoHideProfile || profile.autoHideProfile === 'never') {
+      return false;
+    }
+
+    const now = new Date();
+    const lastActivity = new Date(profile.lastActivityAt);
+    const minutesSinceActivity = (now.getTime() - lastActivity.getTime()) / (1000 * 60);
+
+    const timeThresholds: Record<string, number> = {
+      '15min': 15,
+      '30min': 30,
+      '1hr': 60,
+      '2hr': 120,
+      '4hr': 240,
+    };
+
+    const threshold = timeThresholds[profile.autoHideProfile];
+    if (threshold && minutesSinceActivity >= threshold) {
+      return true;
+    }
+
+    return false;
+  }
+
   async getNearbyUsers(
     latitude: number,
     longitude: number,
@@ -329,10 +355,13 @@ export class DatabaseStorage implements IStorage {
       if (distance <= maxDistanceFeet) {
         const userWithProfile = await this.getUserWithProfile(loc.userId);
         if (userWithProfile && userWithProfile.profile) {
-          usersWithDistance.push({
-            ...userWithProfile,
-            distance: Math.round(distance),
-          });
+          // Check if profile should be auto-hidden
+          if (!this.shouldHideProfile(userWithProfile.profile)) {
+            usersWithDistance.push({
+              ...userWithProfile,
+              distance: Math.round(distance),
+            });
+          }
         }
       }
     }
@@ -371,6 +400,9 @@ export class DatabaseStorage implements IStorage {
 
       const userWithProfile = await this.getUserWithProfile(profile.userId);
       if (!userWithProfile || !userWithProfile.profile) continue;
+
+      // Check if profile should be auto-hidden
+      if (this.shouldHideProfile(userWithProfile.profile)) continue;
 
       // Get user's last location to calculate distance
       const lastLocation = await this.getLastLocation(profile.userId);
