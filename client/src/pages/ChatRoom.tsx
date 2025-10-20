@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import MessageBubble from "@/components/MessageBubble";
 import ReportDialog from "@/components/ReportDialog";
-import { ArrowLeft, Send, MoreVertical, Flag, Shield, UserMinus, BellOff, Check } from "lucide-react";
+import { ArrowLeft, Send, MoreVertical, Flag, Shield, UserMinus, BellOff, Check, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -47,6 +47,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
   const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showChatSettings, setShowChatSettings] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
   const currentUser = user as any;
@@ -131,6 +132,55 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
       toast({
         title: "Error",
         description: "Failed to remove connection",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete conversation mutation
+  const deleteConversationMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/conversations/${userId}/delete`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/conversations/${userId}/metadata`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/messages", userId] });
+      toast({
+        title: "Conversation Deleted",
+        description: "This conversation has been removed from your messages.",
+      });
+      onBack();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete conversation",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Block user mutation
+  const blockUserMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/blocked-users/${userId}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/nearby"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/blocked-users/check/${userId}`] });
+      toast({
+        title: "User Blocked",
+        description: `${userName} has been blocked.`,
+      });
+      onBack();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to block user",
         variant: "destructive",
       });
     },
@@ -304,6 +354,14 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={deleteConversationMutation.isPending}
+                data-testid="menu-item-delete-conversation"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Conversation
+              </DropdownMenuItem>
+              <DropdownMenuItem
                 onClick={() => setShowUnfriendConfirm(true)}
                 disabled={unfriendMutation.isPending}
                 data-testid="menu-item-unfriend"
@@ -320,13 +378,8 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
                 Report User
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => {
-                  toast({
-                    title: "User Blocked",
-                    description: `${userName} has been blocked.`,
-                  });
-                  onBack();
-                }}
+                onClick={() => blockUserMutation.mutate()}
+                disabled={blockUserMutation.isPending}
                 data-testid="menu-item-block-user"
                 className="text-destructive focus:text-destructive"
               >
@@ -374,6 +427,31 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
           </Button>
         </div>
       </div>
+
+      {/* Delete Conversation Confirmation Dialog */}
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent className="bg-card border-card-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Conversation?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this conversation with {userName}? This will remove all messages from your view. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                deleteConversationMutation.mutate();
+                setShowDeleteConfirm(false);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-delete"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Unfriend Confirmation Dialog */}
       <AlertDialog open={showUnfriendConfirm} onOpenChange={setShowUnfriendConfirm}>

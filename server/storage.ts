@@ -765,6 +765,10 @@ export class DatabaseStorage implements IStorage {
       const otherUser = await this.getUserWithProfile(otherUserId);
       if (!otherUser || !otherUser.profile) continue;
 
+      // Skip conversations with blocked users (mutual blocking check)
+      const isBlocked = await this.isUserBlocked(userId, otherUserId);
+      if (isBlocked) continue;
+
       // Get conversation metadata
       const [metadata] = await db
         .select()
