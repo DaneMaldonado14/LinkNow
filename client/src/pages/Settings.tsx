@@ -387,15 +387,27 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button
-              variant="secondary"
-              className="w-full justify-between"
-              onClick={() => toast({ title: "Coming Soon", description: "Language selection coming soon" })}
-              data-testid="button-language"
-            >
-              <span>Language</span>
-              <span className="text-muted-foreground">English</span>
-            </Button>
+            <div className="space-y-2">
+              <Label className="text-foreground">Preferred Language</Label>
+              <p className="text-sm text-muted-foreground">Select your preferred language</p>
+              <Select
+                value={profileData?.language ?? "en"}
+                onValueChange={(value) => {
+                  updateProfileMutation.mutate({ language: value });
+                }}
+              >
+                <SelectTrigger data-testid="select-language">
+                  <SelectValue placeholder="Select language" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="es">Español (Spanish)</SelectItem>
+                  <SelectItem value="ht">Kreyòl Ayisyen (Haitian Creole)</SelectItem>
+                  <SelectItem value="pt">Português (Portuguese)</SelectItem>
+                  <SelectItem value="fr">Français (French)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </CardContent>
         </Card>
 

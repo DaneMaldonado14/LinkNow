@@ -67,6 +67,7 @@ export const profiles = pgTable("profiles", {
   visibilityMode: text("visibility_mode").notNull().default("Anyone"), // "Friends", "Anyone"
   messagingPrivacy: text("messaging_privacy").notNull().default("Anyone"), // "Friends", "Anyone"
   autoHideProfile: text("auto_hide_profile").notNull().default("never"), // "15min", "30min", "1hr", "2hr", "4hr", "never"
+  language: text("language").notNull().default("en"), // "en", "es", "ht", "pt", "fr"
   
   // Engagement
   engagementScore: integer("engagement_score").notNull().default(0),

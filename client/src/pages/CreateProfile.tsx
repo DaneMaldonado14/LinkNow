@@ -8,6 +8,13 @@ import { Camera, Plus, X, Check, Loader2, CheckCircle, XCircle } from "lucide-re
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -55,6 +62,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [maxDistance, setMaxDistance] = useState(500);
   const [distanceStep, setDistanceStep] = useState(distanceToStep(500));
   const [visibilityMode, setVisibilityMode] = useState("Anyone");
+  const [language, setLanguage] = useState("en");
 
   const handleDistanceChange = (step: number) => {
     setDistanceStep(step);
@@ -188,6 +196,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       maxAge,
       maxDistance,
       visibilityMode,
+      language,
       locationEnabled: true,
     });
   };
@@ -542,6 +551,26 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label className="text-foreground">Preferred Language</Label>
+                <p className="text-sm text-muted-foreground">Select your preferred language</p>
+                <Select
+                  value={language}
+                  onValueChange={setLanguage}
+                >
+                  <SelectTrigger data-testid="select-language-onboarding">
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English</SelectItem>
+                    <SelectItem value="es">Español (Spanish)</SelectItem>
+                    <SelectItem value="ht">Kreyòl Ayisyen (Haitian Creole)</SelectItem>
+                    <SelectItem value="pt">Português (Portuguese)</SelectItem>
+                    <SelectItem value="fr">Français (French)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
