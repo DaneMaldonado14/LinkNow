@@ -405,7 +405,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
               <Crown className="w-5 h-5 text-yellow-500" />
               {(() => {
                 const tier = localStorage.getItem('selectedTier') || 'basic';
-                return tier === 'basic' ? 'Standard & Pro Plans' : 'Subscription';
+                return tier === 'basic' ? 'Premium Plans' : 'Subscription';
               })()}
             </CardTitle>
           </CardHeader>
@@ -417,10 +417,6 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 return (
                   <>
                     <div className="space-y-3">
-                      <div className="text-sm space-y-2">
-                        <div className="font-medium text-foreground">Standard — $3.99/week</div>
-                        <div className="font-medium text-foreground">Pro — $14.99/month</div>
-                      </div>
                       <p className="text-sm text-muted-foreground">
                         Unlock advanced features and enhanced connectivity:
                       </p>
@@ -441,7 +437,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                       data-testid="button-upgrade-premium"
                     >
                       <Crown className="w-5 h-5 mr-2" />
-                      View Plans
+                      Upgrade to Premium
                     </Button>
                     <p className="text-xs text-center text-muted-foreground">
                       Free during beta period

@@ -78,6 +78,9 @@ export const profiles = pgTable("profiles", {
   // Username change tracking
   lastUsernameChange: timestamp("last_username_change"),
   
+  // Activity tracking for auto-hide
+  lastActivityAt: timestamp("last_activity_at").defaultNow().notNull(),
+  
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
