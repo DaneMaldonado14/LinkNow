@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertEventSchema } from "@shared/schema";
+import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
@@ -775,9 +775,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Recipient not found" });
       }
       
-      const visibilityMode = receiverProfile.visibilityMode || "Anyone";
+      const messagingPrivacy = receiverProfile.messagingPrivacy || "Anyone";
       
-      if (visibilityMode === "Friends") {
+      if (messagingPrivacy === "Friends") {
         // Check if they are connected
         const connection = await storage.getConnectionsBetweenUsers(senderId, messageData.receiverId);
         console.log('[Messaging Privacy] Checking connection:', { 
@@ -786,7 +786,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           connection: connection ? { id: connection.id, status: connection.status, requesterId: connection.requesterId, receiverId: connection.receiverId } : null 
         });
         if (!connection || connection.status !== 'accepted') {
-          return res.status(403).json({ message: "You can only message your connections" });
+          // Check if a message request already exists
+          const existingRequest = await storage.getMessageRequestBetweenUsers(senderId, messageData.receiverId);
+          if (existingRequest) {
+            return res.status(400).json({ message: "You already sent a message request to this user" });
+          }
+          
+          // Create a message request instead
+          const messageRequest = await storage.createMessageRequest({
+            senderId,
+            receiverId: messageData.receiverId,
+            message: messageData.content,
+          });
+          
+          return res.json({ 
+            messageRequest, 
+            isRequest: true,
+            message: "Message request sent. User will receive it once they accept." 
+          });
         }
       }
       
@@ -946,6 +963,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating read receipts:", error);
       res.status(500).json({ message: "Failed to update read receipts" });
+    }
+  });
+
+  // Message request routes
+  app.get('/api/message-requests/received', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const requests = await storage.getReceivedMessageRequests(userId);
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching received message requests:", error);
+      res.status(500).json({ message: "Failed to fetch message requests" });
+    }
+  });
+
+  app.get('/api/message-requests/sent', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const requests = await storage.getSentMessageRequests(userId);
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching sent message requests:", error);
+      res.status(500).json({ message: "Failed to fetch message requests" });
+    }
+  });
+
+  app.post('/api/message-requests/:requestId/accept', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const requestId = parseInt(req.params.requestId);
+      
+      const request = await storage.acceptMessageRequest(requestId);
+      if (!request) {
+        return res.status(404).json({ message: "Message request not found" });
+      }
+      
+      // Verify the user is the receiver
+      if (request.receiverId !== userId) {
+        return res.status(403).json({ message: "You can only accept requests sent to you" });
+      }
+      
+      // Send the original message
+      await storage.sendMessage({
+        senderId: request.senderId,
+        receiverId: request.receiverId,
+        content: request.message,
+      });
+      
+      res.json(request);
+    } catch (error) {
+      console.error("Error accepting message request:", error);
+      res.status(500).json({ message: "Failed to accept message request" });
+    }
+  });
+
+  app.post('/api/message-requests/:requestId/reject', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const requestId = parseInt(req.params.requestId);
+      
+      // Get the request first to verify ownership
+      const requests = await storage.getReceivedMessageRequests(userId);
+      const request = requests.find(r => r.id === requestId);
+      
+      if (!request) {
+        return res.status(404).json({ message: "Message request not found" });
+      }
+      
+      if (request.receiverId !== userId) {
+        return res.status(403).json({ message: "You can only reject requests sent to you" });
+      }
+      
+      await storage.rejectMessageRequest(requestId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error rejecting message request:", error);
+      res.status(500).json({ message: "Failed to reject message request" });
     }
   });
 
