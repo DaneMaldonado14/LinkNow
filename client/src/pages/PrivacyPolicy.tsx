@@ -49,7 +49,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 <li><strong>Transparency:</strong> Complete transparency in data collection, use, and sharing practices</li>
                 <li><strong>User Control:</strong> Granular user control over all personal information and privacy settings</li>
                 <li><strong>Data Minimization:</strong> Collect only the minimum data necessary for core app functionality</li>
-                <li><strong>Strong Security:</strong> Industry-leading encryption and security measures for all data</li>
+                <li><strong>Strong Security:</strong> Industry-standard encryption in transit (TLS) and security measures for all data</li>
                 <li><strong>No Data Sales:</strong> We never sell, rent, or trade personal data to third parties</li>
               </ul>
             </section>
@@ -60,7 +60,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <h3 className="text-lg font-semibold text-foreground mt-4">2.1 Account Information</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li><strong>Profile Data:</strong> Username, age, bio, profile photos, interests, and professional information</li>
-                <li><strong>Verification Data:</strong> Phone number for account verification and security purposes</li>
+                <li><strong>Verification Data:</strong> Email address for account verification and security purposes</li>
               </ul>
 
               <h3 className="text-lg font-semibold text-foreground mt-4">2.2 Location Information</h3>
@@ -68,8 +68,9 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 We collect location data only when necessary for core app functionality and with explicit user permission:
               </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>iOS Location Permission:</strong> We request "While Using App" location permission through iOS system prompts</li>
-                <li><strong>Precise Location:</strong> GPS coordinates used only for real-time proximity matching (never stored permanently)</li>
+                <li><strong>Location Permission:</strong> We request "While Using App" location permission through your device's system prompts</li>
+                <li><strong>Approximate Location:</strong> GPS coordinates are used only for real-time proximity matching (never stored permanently)</li>
+                <li><strong>Auto-Deletion:</strong> Location data is automatically deleted after 24 hours of inactivity</li>
               </ul>
 
               <h3 className="text-lg font-semibold text-foreground mt-4">2.3 Usage Data</h3>
@@ -79,7 +80,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
               <h3 className="text-lg font-semibold text-foreground mt-4">2.4 Communication Data</h3>
               <p className="text-muted-foreground">
-                Messages and connection requests (encrypted end-to-end)
+                Messages, connection requests, and event information (encrypted in transit via TLS)
               </p>
 
               <h3 className="text-lg font-semibold text-foreground mt-4">2.5 Device Information</h3>
@@ -95,12 +96,13 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li>Facilitate connections between users in shared spaces for professional, dating, and social purposes</li>
-                <li>Enable proximity-based matching and discovery features</li>
+                <li>Enable proximity-based matching and discovery features (50 feet to 100 miles range)</li>
+                <li>Show you nearby users and events based on your location and preferences</li>
                 <li>Improve app functionality and user experience across all relationship types</li>
-                <li>Provide safety features and community moderation</li>
-                <li>Provide customer support and respond to inquiries</li>
+                <li>Provide safety features including blocking, reporting, and community moderation</li>
                 <li>Process premium subscription payments</li>
                 <li>Send important service updates and safety notifications</li>
+                <li>Provide customer support and respond to inquiries</li>
               </ul>
             </section>
 
@@ -113,7 +115,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 Limited data may be shared only with:
               </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Other users (only information you choose to display in your profile)</li>
+                <li>Other users (only information you choose to display in your profile, plus approximate distance to you)</li>
                 <li>Service providers for app functionality (under strict privacy agreements)</li>
                 <li>Law enforcement when legally required</li>
                 <li>Emergency contacts in safety situations (with your explicit consent)</li>
@@ -127,28 +129,35 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li><strong>Approximate Location Only:</strong> Only approximate location is used (within 100ft radius)</li>
-                <li><strong>No Exact Coordinates:</strong> No exact coordinates are stored on our servers</li>
-                <li><strong>End-to-End Encryption:</strong> Location data is encrypted in transit and at rest</li>
+                <li><strong>No Exact Coordinates:</strong> No exact coordinates are stored permanently on our servers</li>
+                <li><strong>Encryption:</strong> Location data is encrypted in transit via TLS; we do not store exact coordinates permanently</li>
                 <li><strong>Auto-Deletion:</strong> Automatic deletion after 24 hours of inactivity</li>
-                <li><strong>Full Control:</strong> Can be disabled completely at any time</li>
+                <li><strong>Full Control:</strong> Can be disabled completely at any time in Settings</li>
                 <li><strong>No Tracking:</strong> No location history or tracking outside the app</li>
                 <li><strong>Safety Features:</strong> Built-in tools for safe proximity-based meetings</li>
+                <li><strong>Proximity Ranges:</strong> Adjustable discovery range from 50 feet to 100 miles</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
               <h2 className="text-xl font-semibold text-foreground">6. Data Security</h2>
               <p className="text-muted-foreground">
-                We implement industry-leading security measures:
+                We implement industry-standard security measures:
               </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>End-to-end encryption for all messages</li>
-                <li>Regular security audits and penetration testing</li>
-                <li>Secure data centers with 24/7 monitoring</li>
-                <li>Two-factor authentication available</li>
-                <li>Automatic logout on suspicious activity</li>
-                <li>Regular security training for all employees</li>
+                <li>Messages encrypted in transit via TLS (secure HTTPS connections)</li>
+                <li>Periodic security reviews of our systems and processes</li>
+                <li>Secure data storage with access controls</li>
+                <li>Authentication and authorization systems</li>
+                <li>Regular monitoring of platform security</li>
               </ul>
+              <p className="text-muted-foreground mt-4">
+                Note: We do not currently offer end-to-end encryption for messages, but all data is encrypted in transit using industry-standard TLS protocols.
+              </p>
+              <h3 className="text-lg font-semibold text-foreground mt-4">Message Access for Safety</h3>
+              <p className="text-muted-foreground">
+                To maintain a safe community environment, messages may be accessed and reviewed by our safety team when a user is reported for violations of our Terms of Service or Community Guidelines. This access is strictly limited to safety investigations to protect all users from harassment, threats, illegal activity, or other harmful behavior.
+              </p>
             </section>
 
             <section className="space-y-4 mt-6">
@@ -160,8 +169,10 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 <li>Access and download all your data anytime</li>
                 <li>Edit or delete profile information</li>
                 <li>Control visibility and privacy settings</li>
+                <li>Set messaging privacy to "Anyone" or "Friends only"</li>
                 <li>Block and report other users</li>
                 <li>Disable location sharing completely</li>
+                <li>Auto-hide your profile after periods of inactivity</li>
                 <li>Delete your account and all associated data</li>
                 <li>Opt out of analytics and non-essential communications</li>
               </ul>
@@ -175,7 +186,7 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li><strong>Profile data:</strong> Until account deletion</li>
                 <li><strong>Messages:</strong> Until manually deleted by user</li>
-                <li><strong>Location data:</strong> Maximum 24 hours</li>
+                <li><strong>Location data:</strong> Maximum 24 hours (automatically deleted)</li>
                 <li><strong>Usage analytics:</strong> 12 months (anonymized)</li>
                 <li><strong>Deleted accounts:</strong> Permanently removed within 30 days</li>
               </ul>

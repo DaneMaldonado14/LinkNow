@@ -117,7 +117,7 @@ export default function CommunityGuidelines({ onBack }: CommunityGuidelinesProps
             <section className="space-y-4 mt-6">
               <h2 className="text-xl font-semibold text-foreground">5. Platform Compliance & Safety</h2>
               <p className="text-muted-foreground">
-                LinkNow maintains full compliance with Apple App Store and Google Play Store guidelines. Our platform includes robust safety features: content moderation, user verification systems, blocking and reporting tools, and privacy controls to create a secure environment for all types of connections and relationships.
+                LinkNow maintains full compliance with Apple App Store and Google Play Store guidelines. Our platform includes robust safety features: content moderation, blocking and reporting tools, privacy controls, and age requirement enforcement to create a secure environment for all types of connections and relationships.
               </p>
             </section>
 

@@ -58,9 +58,9 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
               <h3 className="text-lg font-semibold text-foreground mt-4">Age Requirement</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
                 <li>You must be at least 18 years old to download and use LinkNow</li>
-                <li>This app is designed for adults and requires age verification</li>
+                <li>This app is designed for adults only</li>
                 <li>By using the App, you represent and warrant that you are at least 18 years old</li>
-                <li>We use verification systems to enforce this age requirement</li>
+                <li>We require users to be 18+ and may take steps to verify age</li>
               </ul>
             </section>
 
@@ -74,7 +74,7 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
             <section className="space-y-4 mt-6">
               <h2 className="text-xl font-semibold text-foreground">4. Location Services & Safety</h2>
               <p className="text-muted-foreground">
-                LinkNow uses approximate location data to facilitate connections between users in shared spaces. We do not store exact coordinates and employ privacy-first location sharing that can be disabled at any time. Location data is encrypted and automatically deleted after 24 hours of inactivity.
+                LinkNow uses approximate location data to facilitate connections between users in shared spaces. We do not store exact coordinates permanently; location data used for proximity is encrypted in transit via TLS and automatically deleted after 24 hours of inactivity. Location sharing can be disabled at any time.
               </p>
               <h3 className="text-lg font-semibold text-foreground mt-4">Meeting Safety</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
@@ -104,18 +104,19 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
               <h2 className="text-xl font-semibold text-foreground">6. Premium Subscription</h2>
               <p className="text-muted-foreground">Premium features are available via subscription:</p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Weekly Premium:</strong> $6.99/week (Auto-renewable)</li>
-                <li><strong>Monthly Premium:</strong> $19.99/month (Best value)</li>
+                <li><strong>Basic:</strong> Free - Unlimited Discovery, Standard Messaging, Basic Analytics, Interest-Based Filtering</li>
+                <li><strong>Standard:</strong> $3.99/week - All premium features including Advanced Analytics, Profile Boost, Premium Badge, Ad-Free Experience, Rich Media Sharing, and Enhanced Insights</li>
+                <li><strong>Pro:</strong> $14.99/month - Same premium features as Standard, billed monthly for better value</li>
               </ul>
               <p className="text-muted-foreground mt-4">
-                Subscriptions automatically renew unless cancelled. You can cancel anytime through your device's subscription settings. Refunds are handled according to the App Store or Google Play policies.
+                Subscriptions automatically renew unless cancelled. You can cancel anytime through your device's subscription settings. Refunds are handled according to the App Store or Google Play policies. All premium features are currently free during our beta period.
               </p>
             </section>
 
             <section className="space-y-4 mt-6">
               <h2 className="text-xl font-semibold text-foreground">7. Safety & Security</h2>
               <p className="text-muted-foreground">
-                We employ industry-standard security measures including end-to-end encryption for messages, regular security audits, and AI-powered content moderation. Users can report, block, and restrict interactions with others at any time.
+                We employ industry-standard security measures including encrypted messaging (in transit via TLS), periodic security reviews, and regular monitoring of platform security. Users can report, block, and restrict interactions with others at any time. All reports are reviewed by our safety team.
               </p>
               <h3 className="text-lg font-semibold text-foreground mt-4">Message Access for Safety</h3>
               <p className="text-muted-foreground">
