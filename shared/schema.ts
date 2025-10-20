@@ -65,6 +65,7 @@ export const profiles = pgTable("profiles", {
   connectionNotificationsEnabled: boolean("connection_notifications_enabled").notNull().default(true),
   nearbyNotificationsEnabled: boolean("nearby_notifications_enabled").notNull().default(true),
   visibilityMode: text("visibility_mode").notNull().default("Anyone"), // "Friends", "Anyone"
+  messagingPrivacy: text("messaging_privacy").notNull().default("Anyone"), // "Friends", "Anyone"
   autoHideProfile: text("auto_hide_profile").notNull().default("never"), // "15min", "30min", "1hr", "2hr", "4hr", "never"
   
   // Engagement
@@ -105,6 +106,16 @@ export const messages = pgTable("messages", {
   content: text("content").notNull(),
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const messageRequests = pgTable("message_requests", {
+  id: serial("id").primaryKey(),
+  senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  receiverId: varchar("receiver_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  message: text("message").notNull(),
+  status: text("status").notNull().default("pending"), // "pending", "accepted", "rejected"
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const conversationMetadata = pgTable("conversation_metadata", {
@@ -212,6 +223,13 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
   createdAt: true,
 });
 
+export const insertMessageRequestSchema = createInsertSchema(messageRequests).omit({
+  id: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertConversationMetadataSchema = createInsertSchema(conversationMetadata).omit({
   id: true,
   updatedAt: true,
@@ -275,6 +293,9 @@ export type InsertConnection = z.infer<typeof insertConnectionSchema>;
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 
+export type MessageRequest = typeof messageRequests.$inferSelect;
+export type InsertMessageRequest = z.infer<typeof insertMessageRequestSchema>;
+
 export type ConversationMetadata = typeof conversationMetadata.$inferSelect;
 export type InsertConversationMetadata = z.infer<typeof insertConversationMetadataSchema>;
 
@@ -312,6 +333,19 @@ export type ConnectionWithUser = Connection & {
 };
 
 export type MessageWithUser = Message & {
+  sender: {
+    id: string;
+    name: string;
+    photo: string;
+  };
+  receiver: {
+    id: string;
+    name: string;
+    photo: string;
+  };
+};
+
+export type MessageRequestWithUser = MessageRequest & {
   sender: {
     id: string;
     name: string;
