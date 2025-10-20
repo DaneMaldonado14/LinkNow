@@ -107,7 +107,7 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
       <div className="max-w-6xl mx-auto px-4 py-8">
 
         {/* Plans Grid */}
-        <div className="grid md:grid-cols-3 gap-12 md:gap-16">
+        <div className="grid md:grid-cols-3 gap-16 md:gap-24">
           {PLANS.map((plan, idx) => (
             <Card
               key={idx}

@@ -67,11 +67,9 @@ export default function Tutorial({ open, onComplete }: TutorialProps) {
   const step = tutorialSteps[currentStep];
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
+    <Dialog open={open} onOpenChange={onComplete}>
       <DialogContent 
         className="max-w-md"
-        onPointerDownOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold">
