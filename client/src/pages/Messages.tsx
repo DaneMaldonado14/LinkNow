@@ -5,7 +5,12 @@ import SearchBar from "@/components/SearchBar";
 import { useToast } from "@/hooks/use-toast";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest } from "@/lib/queryClient";
-import type { ConversationPreview } from "@shared/schema";
+import type { ConversationPreview, MessageRequestWithUser } from "@shared/schema";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Check, X } from "lucide-react";
 
 interface MessagesProps {
   onChatClick?: (userId: string, userName: string) => void;
@@ -13,6 +18,7 @@ interface MessagesProps {
 
 export default function Messages({ onChatClick }: MessagesProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState("messages");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -20,6 +26,10 @@ export default function Messages({ onChatClick }: MessagesProps) {
 
   const { data: conversations = [], isLoading, error } = useQuery<ConversationPreview[]>({
     queryKey: ["/api/conversations"],
+  });
+
+  const { data: messageRequests = [], isLoading: requestsLoading } = useQuery<MessageRequestWithUser[]>({
+    queryKey: ["/api/message-requests/received"],
   });
 
   const deleteMutation = useMutation({
@@ -55,6 +65,33 @@ export default function Messages({ onChatClick }: MessagesProps) {
       toast({
         title: variables.isMuted ? "Notifications unmuted" : "Notifications muted",
         description: variables.isMuted ? "You'll receive notifications from this chat" : "You won't receive notifications from this chat",
+      });
+    },
+  });
+
+  const acceptRequestMutation = useMutation({
+    mutationFn: async (requestId: number) => {
+      await apiRequest("POST", `/api/message-requests/${requestId}/accept`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/message-requests/received"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      toast({
+        title: "Request accepted",
+        description: "You can now chat with this user",
+      });
+    },
+  });
+
+  const rejectRequestMutation = useMutation({
+    mutationFn: async (requestId: number) => {
+      await apiRequest("POST", `/api/message-requests/${requestId}/reject`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/message-requests/received"] });
+      toast({
+        title: "Request rejected",
+        description: "The message request has been declined",
       });
     },
   });
@@ -104,36 +141,111 @@ export default function Messages({ onChatClick }: MessagesProps) {
         <h1 className="relative text-2xl font-bold text-white text-center">Messages</h1>
       </div>
 
-      <SearchBar
-        value={searchQuery}
-        onChange={setSearchQuery}
-        placeholder="Search conversations..."
-      />
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+        <TabsList className="grid w-full grid-cols-2 mx-4 mt-2" data-testid="tabs-messages">
+          <TabsTrigger value="messages" data-testid="tab-messages">
+            Messages
+          </TabsTrigger>
+          <TabsTrigger value="requests" data-testid="tab-requests">
+            Requests {messageRequests.length > 0 && `(${messageRequests.length})`}
+          </TabsTrigger>
+        </TabsList>
 
-      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto pb-20">
-        {isLoading ? (
-          <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">Loading conversations...</p>
+        <TabsContent value="messages" className="flex-1 flex flex-col m-0">
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search conversations..."
+          />
+
+          <div ref={scrollContainerRef} className="flex-1 overflow-y-auto pb-20">
+            {isLoading ? (
+              <div className="flex items-center justify-center h-64">
+                <p className="text-muted-foreground">Loading conversations...</p>
+              </div>
+            ) : mappedChats.length > 0 ? (
+              <div>
+                {mappedChats.map(chat => (
+                  <ChatPreview
+                    key={chat.id}
+                    {...chat}
+                    onClick={() => onChatClick?.(chat.id, chat.userName)}
+                    onDelete={handleDelete}
+                    onTogglePin={(id) => handleTogglePin(id, chat.isPinned || false)}
+                    onToggleMute={(id) => handleToggleMute(id, chat.isMuted || false)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center justify-center h-64">
+                <p className="text-muted-foreground">No conversations found</p>
+              </div>
+            )}
           </div>
-        ) : mappedChats.length > 0 ? (
-          <div>
-            {mappedChats.map(chat => (
-              <ChatPreview
-                key={chat.id}
-                {...chat}
-                onClick={() => onChatClick?.(chat.id, chat.userName)}
-                onDelete={handleDelete}
-                onTogglePin={(id) => handleTogglePin(id, chat.isPinned || false)}
-                onToggleMute={(id) => handleToggleMute(id, chat.isMuted || false)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">No conversations found</p>
-          </div>
-        )}
-      </div>
+        </TabsContent>
+
+        <TabsContent value="requests" className="flex-1 overflow-y-auto pb-20 m-0">
+          {requestsLoading ? (
+            <div className="flex items-center justify-center h-64">
+              <p className="text-muted-foreground">Loading requests...</p>
+            </div>
+          ) : messageRequests.length > 0 ? (
+            <div className="p-4 space-y-3">
+              {messageRequests.map(request => (
+                <Card key={request.id} className="p-4" data-testid={`request-${request.id}`}>
+                  <div className="flex items-start gap-3">
+                    <Avatar className="w-12 h-12" data-testid={`avatar-${request.sender.id}`}>
+                      <AvatarImage src={request.sender.photo} />
+                      <AvatarFallback>{request.sender.name.charAt(0).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <p className="font-semibold text-foreground" data-testid={`text-sender-${request.sender.id}`}>
+                          {request.sender.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground" data-testid={`text-time-${request.id}`}>
+                          {new Date(request.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      
+                      <p className="text-sm text-muted-foreground mb-3 break-words" data-testid={`text-message-${request.id}`}>
+                        {request.message}
+                      </p>
+                      
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => acceptRequestMutation.mutate(request.id)}
+                          disabled={acceptRequestMutation.isPending}
+                          data-testid={`button-accept-${request.id}`}
+                        >
+                          <Check className="w-4 h-4 mr-1" />
+                          Accept
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => rejectRequestMutation.mutate(request.id)}
+                          disabled={rejectRequestMutation.isPending}
+                          data-testid={`button-reject-${request.id}`}
+                        >
+                          <X className="w-4 h-4 mr-1" />
+                          Decline
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-64">
+              <p className="text-muted-foreground" data-testid="text-no-requests">No message requests</p>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
