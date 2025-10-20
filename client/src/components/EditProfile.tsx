@@ -26,6 +26,11 @@ export default function EditProfile({ onBack }: EditProfileProps) {
     queryKey: ["/api/profile"],
   });
 
+  const [username, setUsername] = useState("");
+  const [originalUsername, setOriginalUsername] = useState("");
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
+  const [checkingUsername, setCheckingUsername] = useState(false);
+  const [showUsernameConfirm, setShowUsernameConfirm] = useState(false);
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [occupation, setOccupation] = useState("");
@@ -50,6 +55,9 @@ export default function EditProfile({ onBack }: EditProfileProps) {
 
   useEffect(() => {
     if (profile) {
+      const currentUsername = (profile as any).username || "";
+      setUsername(currentUsername);
+      setOriginalUsername(currentUsername);
       setName((profile as any).name || "");
       setBio((profile as any).bio || "");
       setOccupation((profile as any).occupation || "");
@@ -239,6 +247,77 @@ export default function EditProfile({ onBack }: EditProfileProps) {
     }
   };
 
+  // Username availability check with debouncing
+  useEffect(() => {
+    const checkUsernameAvailability = async () => {
+      if (username === originalUsername) {
+        setUsernameAvailable(null);
+        return;
+      }
+
+      if (!username || username.length < 3) {
+        setUsernameAvailable(null);
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+        setUsernameAvailable(false);
+        return;
+      }
+
+      setCheckingUsername(true);
+      try {
+        const res = await fetch(`/api/profile/username-available?username=${encodeURIComponent(username)}`, {
+          credentials: 'include'
+        });
+        const data = await res.json();
+        setUsernameAvailable(data.available);
+      } catch (error) {
+        console.error('Error checking username:', error);
+        setUsernameAvailable(null);
+      } finally {
+        setCheckingUsername(false);
+      }
+    };
+
+    const timeoutId = setTimeout(checkUsernameAvailability, 500);
+    return () => clearTimeout(timeoutId);
+  }, [username, originalUsername]);
+
+  const updateUsernameMutation = useMutation({
+    mutationFn: async (newUsername: string) => {
+      const res = await apiRequest("PATCH", "/api/profile/username", { username: newUsername });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      setOriginalUsername(username);
+      setShowUsernameConfirm(false);
+      toast({
+        title: "Username Updated",
+        description: "Your username has been changed successfully. You can change it again in 14 days.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update username",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleUsernameChange = () => {
+    if (username !== originalUsername && usernameAvailable) {
+      setShowUsernameConfirm(true);
+    }
+  };
+
+  const confirmUsernameChange = () => {
+    updateUsernameMutation.mutate(username);
+  };
+
   const updateProfileMutation = useMutation({
     mutationFn: async (profileData: any) => {
       const res = await apiRequest("PATCH", "/api/profile", profileData);
@@ -423,6 +502,90 @@ export default function EditProfile({ onBack }: EditProfileProps) {
         </div>
 
         <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="edit-username" className="text-foreground">Username</Label>
+              {username !== originalUsername && usernameAvailable && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleUsernameChange}
+                  disabled={updateUsernameMutation.isPending}
+                  data-testid="button-change-username"
+                >
+                  {updateUsernameMutation.isPending ? "Updating..." : "Change"}
+                </Button>
+              )}
+            </div>
+            <Input
+              id="edit-username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase())}
+              placeholder="Choose a username"
+              data-testid="input-edit-username"
+              className="bg-card border-card-border"
+            />
+            {username !== originalUsername && (
+              <div className="text-xs">
+                {checkingUsername ? (
+                  <p className="text-muted-foreground">Checking availability...</p>
+                ) : usernameAvailable === true ? (
+                  <p className="text-green-500">✓ Username is available</p>
+                ) : usernameAvailable === false ? (
+                  <p className="text-destructive">✗ Username is already taken or invalid</p>
+                ) : null}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {(profile as any)?.lastUsernameChange && (
+                (() => {
+                  const lastChange = new Date((profile as any).lastUsernameChange);
+                  const nextChangeDate = new Date(lastChange);
+                  nextChangeDate.setDate(nextChangeDate.getDate() + 14);
+                  const now = new Date();
+                  
+                  if (now < nextChangeDate) {
+                    const daysRemaining = Math.ceil((nextChangeDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                    return `You can change your username again in ${daysRemaining} day${daysRemaining !== 1 ? 's' : ''}`;
+                  }
+                  return null;
+                })()
+              )}
+            </p>
+          </div>
+
+          <Dialog open={showUsernameConfirm} onOpenChange={setShowUsernameConfirm}>
+            <DialogContent className="max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Change Username?</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <p className="text-sm text-muted-foreground">
+                  Are you sure you want to change your username from <strong>@{originalUsername}</strong> to <strong>@{username}</strong>?
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  You'll only be able to change it again after 14 days.
+                </p>
+                <div className="flex gap-2 justify-end">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowUsernameConfirm(false)}
+                    data-testid="button-cancel-username-change"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={confirmUsernameChange}
+                    disabled={updateUsernameMutation.isPending}
+                    data-testid="button-confirm-username-change"
+                  >
+                    {updateUsernameMutation.isPending ? "Changing..." : "Confirm"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
           <div className="space-y-2">
             <Label htmlFor="edit-name" className="text-foreground">Full Name</Label>
             <Input

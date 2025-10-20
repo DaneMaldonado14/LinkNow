@@ -72,6 +72,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
     endTime: "",
     maxAttendees: "",
     image: "",
+    isPrivate: false,
+    invitedFriends: [] as string[],
   });
   const [eventImageUploading, setEventImageUploading] = useState(false);
   const eventImageInputRef = useRef<HTMLInputElement>(null);
@@ -275,6 +277,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
         endTime: "",
         maxAttendees: "",
         image: "",
+        isPrivate: false,
+        invitedFriends: [],
       });
       toast({
         title: "Event created!",
@@ -756,6 +760,57 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                                   ))}
                                 </SelectContent>
                               </Select>
+                            </div>
+                            <div className="space-y-2">
+                              <div className="flex items-center gap-2">
+                                <Switch
+                                  checked={eventFormData.isPrivate}
+                                  onCheckedChange={(checked) => setEventFormData({ ...eventFormData, isPrivate: checked, invitedFriends: checked ? eventFormData.invitedFriends : [] })}
+                                  data-testid="switch-event-privacy"
+                                  id="event-privacy"
+                                />
+                                <Label htmlFor="event-privacy" className="text-sm cursor-pointer">
+                                  Private Event (Friends Only)
+                                </Label>
+                              </div>
+                              {eventFormData.isPrivate && (
+                                <div className="bg-secondary/40 p-3 rounded-md space-y-2">
+                                  <p className="text-xs text-muted-foreground">Select friends to invite:</p>
+                                  <div className="max-h-32 overflow-y-auto space-y-1">
+                                    {connections && (connections as any[]).length > 0 ? (
+                                      (connections as any[]).map((conn: any) => (
+                                        <div key={conn.user.id} className="flex items-center gap-2">
+                                          <input
+                                            type="checkbox"
+                                            id={`friend-${conn.user.id}`}
+                                            checked={eventFormData.invitedFriends.includes(conn.user.id)}
+                                            onChange={(e) => {
+                                              if (e.target.checked) {
+                                                setEventFormData({
+                                                  ...eventFormData,
+                                                  invitedFriends: [...eventFormData.invitedFriends, conn.user.id]
+                                                });
+                                              } else {
+                                                setEventFormData({
+                                                  ...eventFormData,
+                                                  invitedFriends: eventFormData.invitedFriends.filter(id => id !== conn.user.id)
+                                                });
+                                              }
+                                            }}
+                                            className="cursor-pointer"
+                                            data-testid={`checkbox-invite-${conn.user.id}`}
+                                          />
+                                          <label htmlFor={`friend-${conn.user.id}`} className="text-sm cursor-pointer">
+                                            {conn.user.profile?.name || conn.user.email}
+                                          </label>
+                                        </div>
+                                      ))
+                                    ) : (
+                                      <p className="text-xs text-muted-foreground">No friends to invite. Connect with people first!</p>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                             <div>
                               <Input

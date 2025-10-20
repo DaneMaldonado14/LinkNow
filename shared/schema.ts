@@ -74,6 +74,9 @@ export const profiles = pgTable("profiles", {
   tutorialCompleted: boolean("tutorial_completed").notNull().default(false),
   premiumPromoDismissed: boolean("premium_promo_dismissed").notNull().default(false),
   
+  // Username change tracking
+  lastUsernameChange: timestamp("last_username_change"),
+  
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -156,6 +159,8 @@ export const events = pgTable("events", {
   startTime: timestamp("start_time").notNull(),
   endTime: timestamp("end_time").notNull(),
   maxAttendees: integer("max_attendees"), // null = unlimited
+  isPrivate: boolean("is_private").notNull().default(false), // Whether event is private (friends only)
+  invitedFriends: text("invited_friends").array().notNull().default([]), // Array of user IDs invited to private event
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

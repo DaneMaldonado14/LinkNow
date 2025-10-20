@@ -22,11 +22,11 @@ export const faqTopics = [
       },
       {
         q: "How do I create an account?",
-        a: "Simply download the app and sign up with your email. You'll need to create a profile with your basic information, interests, and preferences. Make sure to enable location services to get the full LinkNow experience."
+        a: "Simply download the app and sign up with your phone number and email. You'll need to create a profile with your basic information, interests, and preferences. Make sure to enable location services to get the full LinkNow experience."
       },
       {
         q: "Is my location shared with everyone?",
-        a: "No. You control your privacy settings. You can choose to be visible to everyone, only to friends, or to people with mutual interests. You can also disable location sharing at any time in Settings."
+        a: "If location sharing is enabled, people nearby using the app will be able to see your profile within the set distance range. You can disable location sharing at any time in Settings."
       }
     ]
   },
@@ -38,11 +38,11 @@ export const faqTopics = [
     questions: [
       {
         q: "How does proximity matching work?",
-        a: "LinkNow uses GPS to find people within your specified distance range (50 feet to 100 miles). You can adjust this range in your settings. The app shows you people nearby and allows you to send connection requests to those you'd like to meet."
+        a: "LinkNow uses GPS to find people within your selected distance range (50 feet to 100 miles). It then matches you with nearby users who share your interests, making it easier to connect with those you'd like to meet."
       },
       {
         q: "What are the subscription tiers?",
-        a: "We offer three tiers: Basic (Free) with essential features, Standard with enhanced visibility and more connection requests, and Pro with unlimited features, priority support, and exclusive badges."
+        a: "We offer three tiers: Basic (Free) with essential features, Premium (Weekly) with full access to all features, and Pro (Monthly), which offers the same Premium benefits with a monthly billing option."
       },
       {
         q: "How do I send messages?",
@@ -50,7 +50,7 @@ export const faqTopics = [
       },
       {
         q: "What are engagement scores?",
-        a: "Engagement scores reflect your activity and interactions on the platform. You earn points by completing your profile, making connections, attending events, and being active. Higher scores can increase your visibility."
+        a: "Engagement scores reflect your activity and interactions on the platform. You earn points by completing your profile, making connections, and being active. Higher scores can increase your credibility and visibility."
       }
     ]
   },
@@ -70,7 +70,7 @@ export const faqTopics = [
       },
       {
         q: "Can I hide my profile temporarily?",
-        a: "Yes. Go to Settings > Privacy and toggle 'Visibility Mode' to control who can see your profile. You can also disable location sharing to prevent appearing in nearby searches."
+        a: "Yes. Go to Settings > Location and toggle 'Auto-Hide Profile' to control who can see your profile. You can also disable location sharing to prevent appearing in nearby searches."
       },
       {
         q: "What data does LinkNow collect?",

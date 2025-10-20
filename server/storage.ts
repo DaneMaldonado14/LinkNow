@@ -49,7 +49,7 @@ export interface IStorage {
   
   // Profile operations
   getProfile(userId: string): Promise<Profile | undefined>;
-  checkUsernameAvailability(username: string): Promise<boolean>;
+  checkUsernameAvailability(username: string, excludeUserId?: string): Promise<boolean>;
   createProfile(profile: InsertProfile): Promise<Profile>;
   updateProfile(profile: UpdateProfile): Promise<Profile | undefined>;
   getUserWithProfile(userId: string): Promise<UserWithProfile | undefined>;
@@ -181,13 +181,22 @@ export class DatabaseStorage implements IStorage {
     return profile;
   }
 
-  async checkUsernameAvailability(username: string): Promise<boolean> {
-    const [profile] = await db
+  async checkUsernameAvailability(username: string, excludeUserId?: string): Promise<boolean> {
+    const query = db
       .select()
       .from(profiles)
-      .where(eq(profiles.username, username))
-      .limit(1);
-    return !profile; // Returns true if username is available (no profile found)
+      .where(eq(profiles.username, username));
+    
+    const [profile] = await query.limit(1);
+    
+    // If no profile found, username is available
+    if (!profile) return true;
+    
+    // If excludeUserId is provided and matches, it's the same user trying to keep their username
+    if (excludeUserId && profile.userId === excludeUserId) return true;
+    
+    // Otherwise, username is taken
+    return false;
   }
 
   async createProfile(profileData: InsertProfile): Promise<Profile> {
@@ -1085,13 +1094,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async isUserBlocked(userId: string, blockedUserId: string): Promise<boolean> {
+    // Check if either user has blocked the other (mutual blocking)
     const [blocked] = await db
       .select()
       .from(blockedUsers)
       .where(
-        and(
-          eq(blockedUsers.userId, userId),
-          eq(blockedUsers.blockedUserId, blockedUserId)
+        or(
+          and(
+            eq(blockedUsers.userId, userId),
+            eq(blockedUsers.blockedUserId, blockedUserId)
+          ),
+          and(
+            eq(blockedUsers.userId, blockedUserId),
+            eq(blockedUsers.blockedUserId, userId)
+          )
         )
       )
       .limit(1);

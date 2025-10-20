@@ -155,6 +155,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/profile/username-available', isAuthenticated, async (req: any, res) => {
+    try {
+      const { username } = req.query;
+      const userId = req.user.claims.sub;
+      
+      if (!username || typeof username !== 'string') {
+        return res.status(400).json({ message: "Username is required" });
+      }
+
+      // Validate username format
+      if (username.length < 3 || username.length > 30 || !/^[a-zA-Z0-9_]+$/.test(username)) {
+        return res.json({ available: false });
+      }
+
+      // Check if username is already taken by someone else
+      const isAvailable = await storage.checkUsernameAvailability(username, userId);
+      res.json({ available: isAvailable });
+    } catch (error) {
+      console.error("Error checking username availability:", error);
+      res.status(500).json({ message: "Failed to check username availability" });
+    }
+  });
+
+  app.patch('/api/profile/username', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { username } = req.body;
+      
+      if (!username) {
+        return res.status(400).json({ message: "Username is required" });
+      }
+
+      // Validate username format
+      if (username.length < 3 || username.length > 30 || !/^[a-zA-Z0-9_]+$/.test(username)) {
+        return res.status(400).json({ message: "Invalid username format. Must be 3-30 characters and contain only letters, numbers, and underscores." });
+      }
+
+      const currentProfile = await storage.getProfile(userId);
+      if (!currentProfile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+
+      // Check if username is already taken
+      const isAvailable = await storage.checkUsernameAvailability(username, userId);
+      if (!isAvailable) {
+        return res.status(400).json({ message: "Username is already taken" });
+      }
+
+      // Check 14-day cooldown
+      if (currentProfile.lastUsernameChange) {
+        const lastChange = new Date(currentProfile.lastUsernameChange);
+        const now = new Date();
+        const daysSinceChange = (now.getTime() - lastChange.getTime()) / (1000 * 60 * 60 * 24);
+        
+        if (daysSinceChange < 14) {
+          const daysRemaining = Math.ceil(14 - daysSinceChange);
+          return res.status(400).json({ 
+            message: `You can only change your username once every 14 days. Please wait ${daysRemaining} more day${daysRemaining !== 1 ? 's' : ''}.` 
+          });
+        }
+      }
+
+      // Update username and set last change timestamp
+      const profile = await storage.updateProfile({
+        userId,
+        username,
+        lastUsernameChange: new Date(),
+      });
+      
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error updating username:", error);
+      res.status(500).json({ message: "Failed to update username" });
+    }
+  });
+
   app.delete('/api/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -179,6 +259,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId } = req.params;
       const currentUserId = req.user.claims.sub;
+      
+      // Check if users are mutually blocked
+      const isBlocked = await storage.isUserBlocked(currentUserId, userId);
+      if (isBlocked) {
+        return res.status(403).json({ message: "Profile not accessible" });
+      }
       
       const userWithProfile = await storage.getUserWithProfile(userId);
       if (!userWithProfile) {
@@ -394,11 +480,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       // Filter out current user and users without profiles or location disabled
-      const filteredUsers = nearbyUsers.filter(u => 
+      let filteredUsers = nearbyUsers.filter(u => 
         u.id !== userId && 
         u.profile && 
         u.profile.locationEnabled
       );
+      
+      // Filter out mutually blocked users
+      const blockedCheckPromises = filteredUsers.map(u => storage.isUserBlocked(userId, u.id));
+      const blockedStatuses = await Promise.all(blockedCheckPromises);
+      filteredUsers = filteredUsers.filter((_, index) => !blockedStatuses[index]);
       
       // Get current user's profile to compare interests
       const currentUserProfile = await storage.getProfile(userId);
@@ -455,10 +546,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       // Filter out users with location disabled
-      const filteredResults = searchResults.filter(u => 
+      let filteredResults = searchResults.filter(u => 
         u.profile && 
         u.profile.locationEnabled
       );
+      
+      // Filter out mutually blocked users
+      const blockedCheckPromises = filteredResults.map(u => storage.isUserBlocked(userId, u.id));
+      const blockedStatuses = await Promise.all(blockedCheckPromises);
+      filteredResults = filteredResults.filter((_, index) => !blockedStatuses[index]);
       
       // Get mutual connections for each user
       for (const user of filteredResults) {
@@ -1032,7 +1128,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maxDistance
       );
       
-      res.json(events);
+      // Filter out private events that the user is not invited to
+      const filteredEvents = events.filter((event: any) => {
+        // Show all public events
+        if (!event.isPrivate) return true;
+        // Show private events created by the user
+        if (event.creatorId === userId) return true;
+        // Show private events the user is invited to
+        if (event.invitedFriends && event.invitedFriends.includes(userId)) return true;
+        // Hide all other private events
+        return false;
+      });
+      
+      res.json(filteredEvents);
     } catch (error) {
       console.error("Error fetching nearby events:", error);
       res.status(500).json({ message: "Failed to fetch nearby events" });
