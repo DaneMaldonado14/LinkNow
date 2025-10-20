@@ -31,221 +31,188 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
         <div className="text-center space-y-2 mb-6">
           <Shield className="w-16 h-16 mx-auto text-primary" />
           <p className="text-sm text-muted-foreground">
-            Last Updated: October 16, 2025
+            Last Updated: October 20, 2025
           </p>
         </div>
 
         <Card>
           <CardContent className="p-6 prose dark:prose-invert max-w-none">
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold text-foreground">Introduction</h2>
+              <h2 className="text-xl font-semibold text-foreground">1. Introduction</h2>
               <p className="text-muted-foreground">
-                LinkNow ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application. Please read this privacy policy carefully.
+                Welcome to LinkNow, the proximity-based connection platform for adults (18+). This Privacy Policy explains how we collect, use, and protect your personal information when you use our mobile application and services for professional networking, dating, friendships, and social connections.
               </p>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">1. Information We Collect</h2>
               
-              <h3 className="text-lg font-semibold text-foreground mt-4">Personal Information</h3>
+              <h3 className="text-lg font-semibold text-foreground mt-4">Key Privacy Principles</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Account Information:</strong> Name, username, email address, date of birth, profile photo</li>
-                <li><strong>Profile Information:</strong> Bio, occupation, education, interests, social media links</li>
-                <li><strong>Contact Information:</strong> Phone number (optional for verification)</li>
-              </ul>
-
-              <h3 className="text-lg font-semibold text-foreground mt-4">Location Data</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Proximity Data:</strong> We collect GPS coordinates to calculate proximity to other users, but we do NOT use or share your precise location. Other users only see approximate distance and general proximity.</li>
-                <li><strong>Usage:</strong> Location data is used ONLY to show you nearby users based on proximity ranges (50-500 feet, expandable to 100 miles for premium) and is never sold to third parties</li>
-                <li><strong>Control:</strong> You can disable location sharing at any time in Settings</li>
-                <li><strong>Retention:</strong> Location history is stored for 30 days and then automatically deleted</li>
-              </ul>
-
-              <h3 className="text-lg font-semibold text-foreground mt-4">Usage Information</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>App interactions and features used</li>
-                <li>Connection requests sent and received</li>
-                <li>Messages sent and received (encrypted)</li>
-                <li>Events created and attended</li>
-                <li>Search queries and filters</li>
-              </ul>
-
-              <h3 className="text-lg font-semibold text-foreground mt-4">Device Information</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Device type and operating system</li>
-                <li>Unique device identifiers</li>
-                <li>IP address</li>
-                <li>Mobile network information</li>
-                <li>App version and crash reports</li>
+                <li><strong>App Store Compliance:</strong> Full compliance with Apple App Store and Google Play privacy requirements</li>
+                <li><strong>Transparency:</strong> Complete transparency in data collection, use, and sharing practices</li>
+                <li><strong>User Control:</strong> Granular user control over all personal information and privacy settings</li>
+                <li><strong>Data Minimization:</strong> Collect only the minimum data necessary for core app functionality</li>
+                <li><strong>Strong Security:</strong> Industry-leading encryption and security measures for all data</li>
+                <li><strong>No Data Sales:</strong> We never sell, rent, or trade personal data to third parties</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">2. How We Use Your Information</h2>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Provide and maintain the App's core functionality</li>
-                <li>Show you nearby users based on GPS proximity</li>
-                <li>Facilitate connections and messaging between users</li>
-                <li>Send you notifications about connections, messages, and events</li>
-                <li>Improve and optimize the App experience</li>
-                <li>Prevent fraud, abuse, and ensure safety</li>
-                <li>Comply with legal obligations</li>
-                <li>Provide customer support</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">3. Information Sharing</h2>
-              <p className="text-muted-foreground">We do NOT sell your personal information. We may share your information in the following circumstances:</p>
+              <h2 className="text-xl font-semibold text-foreground">2. Information We Collect</h2>
               
-              <h3 className="text-lg font-semibold text-foreground mt-4">With Other Users</h3>
+              <h3 className="text-lg font-semibold text-foreground mt-4">2.1 Account Information</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Profile information is visible to users based on your privacy settings</li>
-                <li>Your approximate location (not exact GPS coordinates) is shown to nearby users</li>
-                <li>Connection requests show your profile to the recipient</li>
+                <li><strong>Profile Data:</strong> Username, age, bio, profile photos, interests, and professional information</li>
+                <li><strong>Verification Data:</strong> Phone number for account verification and security purposes</li>
               </ul>
 
-              <h3 className="text-lg font-semibold text-foreground mt-4">Service Providers</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Cloud hosting and storage providers</li>
-                <li>Analytics and performance monitoring</li>
-                <li>Payment processors for subscriptions (they never receive your full payment details)</li>
-                <li>Customer support tools</li>
-              </ul>
-
-              <h3 className="text-lg font-semibold text-foreground mt-4">Legal Requirements</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>To comply with legal obligations or court orders</li>
-                <li>To protect our rights and property</li>
-                <li>To investigate fraud or security issues</li>
-                <li>To protect the safety of users</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">4. Data Security</h2>
-              <p className="text-muted-foreground">We implement industry-standard security measures to protect your data:</p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>End-to-end encryption for messages</li>
-                <li>Secure HTTPS connections</li>
-                <li>Regular security audits</li>
-                <li>Encrypted data storage</li>
-                <li>Access controls and authentication</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                However, no system is 100% secure. While we strive to protect your data, we cannot guarantee absolute security.
-              </p>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">5. Your Privacy Rights</h2>
-              <p className="text-muted-foreground">You have the following rights regarding your data:</p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Access:</strong> Request a copy of your data</li>
-                <li><strong>Correction:</strong> Update incorrect or incomplete information</li>
-                <li><strong>Deletion:</strong> Request deletion of your account and data</li>
-                <li><strong>Opt-Out:</strong> Disable location sharing and notifications</li>
-                <li><strong>Data Portability:</strong> Receive your data in a portable format</li>
-                <li><strong>Withdraw Consent:</strong> Withdraw consent for data processing at any time</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                To exercise these rights, contact us at privacy@linknow.app
-              </p>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">6. Location Data Specifics</h2>
+              <h3 className="text-lg font-semibold text-foreground mt-4">2.2 Location Information</h3>
               <p className="text-muted-foreground">
-                <strong>Important Information About Location Tracking:</strong>
+                We collect location data only when necessary for core app functionality and with explicit user permission:
               </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>We collect GPS coordinates solely to calculate proximity between users, but we do NOT share your precise location with anyone</li>
-                <li>Other users only see approximate distance and proximity ranges (e.g., "within 200 feet"), never your exact GPS coordinates</li>
-                <li>If you grant "Always" location permission, the app will continue to function and update your proximity even when not actively in use, allowing you to receive notifications about nearby users</li>
-                <li>If you grant "While Using" permission, location tracking only occurs when the app is active</li>
-                <li>You can disable location sharing or change permissions at any time in your device Settings</li>
-                <li>When disabled, you won't appear in nearby searches but can still use other features like messaging and profile management</li>
-                <li>Location data older than 30 days is automatically deleted</li>
+                <li><strong>iOS Location Permission:</strong> We request "While Using App" location permission through iOS system prompts</li>
+                <li><strong>Precise Location:</strong> GPS coordinates used only for real-time proximity matching (never stored permanently)</li>
+              </ul>
+
+              <h3 className="text-lg font-semibold text-foreground mt-4">2.3 Usage Data</h3>
+              <p className="text-muted-foreground">
+                App interactions, feature usage, and anonymous analytics
+              </p>
+
+              <h3 className="text-lg font-semibold text-foreground mt-4">2.4 Communication Data</h3>
+              <p className="text-muted-foreground">
+                Messages and connection requests (encrypted end-to-end)
+              </p>
+
+              <h3 className="text-lg font-semibold text-foreground mt-4">2.5 Device Information</h3>
+              <p className="text-muted-foreground">
+                Device type, OS version, and app version for technical support
+              </p>
+            </section>
+
+            <section className="space-y-4 mt-6">
+              <h2 className="text-xl font-semibold text-foreground">3. How We Use Your Information</h2>
+              <p className="text-muted-foreground">
+                We use your information to provide and improve our services across all connection types:
+              </p>
+              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+                <li>Facilitate connections between users in shared spaces for professional, dating, and social purposes</li>
+                <li>Enable proximity-based matching and discovery features</li>
+                <li>Improve app functionality and user experience across all relationship types</li>
+                <li>Provide safety features and community moderation</li>
+                <li>Provide customer support and respond to inquiries</li>
+                <li>Process premium subscription payments</li>
+                <li>Send important service updates and safety notifications</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">7. Age Requirement & Minors</h2>
+              <h2 className="text-xl font-semibold text-foreground">4. Information Sharing</h2>
               <p className="text-muted-foreground">
-                LinkNow is strictly for users who are 18 years of age or older. Minors (anyone under the age of 18) are NOT permitted to use this app under any circumstances. We do not knowingly collect personal information from anyone under 18. If we discover that a user under 18 has created an account or provided us with personal information, we will immediately terminate the account and delete all associated data. If you believe a minor has created an account, please contact us immediately at privacy@linknow.app so we can take appropriate action.
+                We never sell your personal information.
               </p>
+              <p className="text-muted-foreground">
+                Limited data may be shared only with:
+              </p>
+              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+                <li>Other users (only information you choose to display in your profile)</li>
+                <li>Service providers for app functionality (under strict privacy agreements)</li>
+                <li>Law enforcement when legally required</li>
+                <li>Emergency contacts in safety situations (with your explicit consent)</li>
+              </ul>
+            </section>
+
+            <section className="space-y-4 mt-6">
+              <h2 className="text-xl font-semibold text-foreground">5. Location Privacy & Safety</h2>
+              <p className="text-muted-foreground">
+                Our location system is designed with privacy and safety as the foundation:
+              </p>
+              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+                <li><strong>Approximate Location Only:</strong> Only approximate location is used (within 100ft radius)</li>
+                <li><strong>No Exact Coordinates:</strong> No exact coordinates are stored on our servers</li>
+                <li><strong>End-to-End Encryption:</strong> Location data is encrypted in transit and at rest</li>
+                <li><strong>Auto-Deletion:</strong> Automatic deletion after 24 hours of inactivity</li>
+                <li><strong>Full Control:</strong> Can be disabled completely at any time</li>
+                <li><strong>No Tracking:</strong> No location history or tracking outside the app</li>
+                <li><strong>Safety Features:</strong> Built-in tools for safe proximity-based meetings</li>
+              </ul>
+            </section>
+
+            <section className="space-y-4 mt-6">
+              <h2 className="text-xl font-semibold text-foreground">6. Data Security</h2>
+              <p className="text-muted-foreground">
+                We implement industry-leading security measures:
+              </p>
+              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+                <li>End-to-end encryption for all messages</li>
+                <li>Regular security audits and penetration testing</li>
+                <li>Secure data centers with 24/7 monitoring</li>
+                <li>Two-factor authentication available</li>
+                <li>Automatic logout on suspicious activity</li>
+                <li>Regular security training for all employees</li>
+              </ul>
+            </section>
+
+            <section className="space-y-4 mt-6">
+              <h2 className="text-xl font-semibold text-foreground">7. Your Rights & Controls</h2>
+              <p className="text-muted-foreground">
+                You have complete control over your data:
+              </p>
+              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+                <li>Access and download all your data anytime</li>
+                <li>Edit or delete profile information</li>
+                <li>Control visibility and privacy settings</li>
+                <li>Block and report other users</li>
+                <li>Disable location sharing completely</li>
+                <li>Delete your account and all associated data</li>
+                <li>Opt out of analytics and non-essential communications</li>
+              </ul>
             </section>
 
             <section className="space-y-4 mt-6">
               <h2 className="text-xl font-semibold text-foreground">8. Data Retention</h2>
+              <p className="text-muted-foreground">
+                We retain data only as long as necessary:
+              </p>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Active Accounts:</strong> Data retained while your account is active</li>
-                <li><strong>Deleted Accounts:</strong> Most data deleted within 30 days of account deletion</li>
-                <li><strong>Legal Requirements:</strong> Some data may be retained longer for legal compliance</li>
-                <li><strong>Location History:</strong> Automatically deleted after 30 days</li>
-                <li><strong>Messages:</strong> Deleted when you delete a conversation</li>
+                <li><strong>Profile data:</strong> Until account deletion</li>
+                <li><strong>Messages:</strong> Until manually deleted by user</li>
+                <li><strong>Location data:</strong> Maximum 24 hours</li>
+                <li><strong>Usage analytics:</strong> 12 months (anonymized)</li>
+                <li><strong>Deleted accounts:</strong> Permanently removed within 30 days</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">9. International Data Transfers</h2>
+              <h2 className="text-xl font-semibold text-foreground">9. Age Requirements</h2>
               <p className="text-muted-foreground">
-                Your data may be transferred to and processed in countries other than your own. We ensure appropriate safeguards are in place to protect your data in compliance with applicable data protection laws.
+                LinkNow is strictly for users 18 years and older. We use age verification systems to enforce this requirement. Any underage accounts discovered will be immediately suspended. Our platform is designed for adults seeking professional networking, dating, friendships, and social connections.
               </p>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">10. California Privacy Rights</h2>
+              <h2 className="text-xl font-semibold text-foreground">10. International Users</h2>
               <p className="text-muted-foreground">
-                California residents have additional rights under the California Consumer Privacy Act (CCPA):
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Right to know what personal information is collected</li>
-                <li>Right to know if personal information is sold or disclosed</li>
-                <li>Right to opt-out of the sale of personal information</li>
-                <li>Right to deletion of personal information</li>
-                <li>Right to non-discrimination for exercising privacy rights</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                Note: We do NOT sell personal information.
+                LinkNow complies with GDPR, CCPA, and other international privacy regulations. Users in different regions may have additional rights under local laws.
               </p>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">11. GDPR Rights (European Users)</h2>
+              <h2 className="text-xl font-semibold text-foreground">11. Policy Updates</h2>
               <p className="text-muted-foreground">
-                If you are in the European Economic Area (EEA), you have rights under the General Data Protection Regulation (GDPR):
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Right to access your personal data</li>
-                <li>Right to rectification of inaccurate data</li>
-                <li>Right to erasure ("right to be forgotten")</li>
-                <li>Right to restrict processing</li>
-                <li>Right to data portability</li>
-                <li>Right to object to processing</li>
-                <li>Right to withdraw consent</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">12. Changes to This Policy</h2>
-              <p className="text-muted-foreground">
-                We may update this Privacy Policy from time to time. We will notify you of material changes via email or in-app notification. Your continued use of LinkNow after changes constitutes acceptance of the updated policy. The "Last Updated" date at the top indicates when the policy was last revised.
+                We may update this privacy policy periodically. Users will be notified of significant changes through the app. Continued use constitutes acceptance of the updated policy.
               </p>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">13. Contact Us</h2>
+              <h2 className="text-xl font-semibold text-foreground">12. Contact Us</h2>
               <p className="text-muted-foreground">
-                For questions or concerns about this Privacy Policy or our data practices, please contact us at:
+                For privacy questions or to exercise your rights, contact us at:
                 <br />
                 <br />
-                <strong>Email:</strong> privacy@linknow.app
+                <strong>Privacy:</strong> privacy@linknow.app
                 <br />
                 <strong>Support:</strong> support@linknow.app
                 <br />
-                <strong>Data Protection Officer:</strong> dpo@linknow.app
+                <strong>Website:</strong> www.linknow.app
               </p>
             </section>
 

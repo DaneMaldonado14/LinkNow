@@ -31,194 +31,103 @@ export default function CommunityGuidelines({ onBack }: CommunityGuidelinesProps
         <div className="text-center space-y-2 mb-6">
           <Users className="w-16 h-16 mx-auto text-primary" />
           <p className="text-sm text-muted-foreground">
-            Last Updated: October 16, 2025
+            Last Updated: October 20, 2025
           </p>
         </div>
 
         <Card>
           <CardContent className="p-6 prose dark:prose-invert max-w-none">
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold text-foreground">Our Mission</h2>
+              <h2 className="text-xl font-semibold text-foreground">Our Community Values</h2>
               <p className="text-muted-foreground">
-                LinkNow is built to help people make meaningful connections based on proximity and shared interests. We're committed to maintaining a safe, inclusive, and respectful community for everyone. These guidelines help ensure that LinkNow remains a positive space for authentic connections.
+                LinkNow is a proximity-based connection platform for adults (18+) designed to help users make meaningful connections in shared spaces through various types of relationships and interactions.
+              </p>
+              <p className="text-muted-foreground">
+                <strong>Connection Types:</strong> Our platform supports professional networking, friendship building, dating, and social connections. We welcome all types of authentic relationships while maintaining a safe, respectful community environment.
               </p>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">1. Be Respectful</h2>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Treat others with kindness and respect</li>
-                <li>Be open to diverse perspectives and backgrounds</li>
-                <li>Respect people's boundaries and privacy</li>
-                <li>Accept "no" graciously - not everyone will want to connect</li>
-                <li>Use appropriate language in all communications</li>
-                <li>Respect cultural, religious, and personal differences</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">2. Be Authentic</h2>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Use your real name and accurate information</li>
-                <li>Post genuine photos of yourself</li>
-                <li>Be honest about your intentions and interests</li>
-                <li>Don't impersonate others or create fake profiles</li>
-                <li>One person, one account - multiple accounts are not allowed</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">3. Stay Safe</h2>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Never share sensitive personal information (home address, financial details)</li>
-                <li>Meet in public places for first meetings</li>
-                <li>Tell friends or family when meeting someone new</li>
-                <li>Trust your instincts - if something feels off, it probably is</li>
-                <li>Report suspicious behavior immediately</li>
-                <li>Don't send money to people you meet on LinkNow</li>
-                <li>Be cautious of requests that seem too good to be true</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">4. Prohibited Content</h2>
-              <p className="text-muted-foreground">The following content is strictly prohibited:</p>
+              <h2 className="text-xl font-semibold text-foreground">1. Safety First</h2>
               
-              <h3 className="text-lg font-semibold text-foreground mt-4">Nudity & Sexual Content</h3>
+              <h3 className="text-lg font-semibold text-foreground mt-4">Meeting Safety (Proximity-Based Connections)</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Nudity or sexually explicit photos/videos</li>
-                <li>Sexual content or solicitation</li>
-                <li>Sexual harassment or unwanted advances</li>
-                <li>Adult or pornographic content</li>
+                <li><strong>Always Meet in Public:</strong> When meeting connections from the app, choose public, well-populated areas</li>
+                <li><strong>Inform Someone:</strong> Tell a friend or family member about your plans and location</li>
+                <li><strong>Trust Your Instincts:</strong> If something feels uncomfortable, prioritize your safety and leave</li>
+                <li><strong>Stay in Control:</strong> Meet on your own terms and maintain control over your transportation</li>
               </ul>
 
-              <h3 className="text-lg font-semibold text-foreground mt-4">Hate & Harassment</h3>
+              <h3 className="text-lg font-semibold text-foreground mt-4">Platform Safety</h3>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Hate speech targeting race, ethnicity, religion, gender, sexual orientation, disability, or nationality</li>
-                <li>Bullying, harassment, or intimidation</li>
-                <li>Threats of violence or harm</li>
-                <li>Doxxing (sharing someone's private information)</li>
-              </ul>
-
-              <h3 className="text-lg font-semibold text-foreground mt-4">Violence & Dangerous Content</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Graphic violence or gore</li>
-                <li>Content promoting self-harm or suicide</li>
-                <li>Terrorist or extremist content</li>
-                <li>Instructions for dangerous activities</li>
-              </ul>
-
-              <h3 className="text-lg font-semibold text-foreground mt-4">Illegal Activities</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Drug sales or promotion of illegal substances</li>
-                <li>Weapons sales or dangerous items</li>
-                <li>Human trafficking or exploitation</li>
-                <li>Any illegal products or services</li>
-                <li>Promotion of illegal activities</li>
-              </ul>
-
-              <h3 className="text-lg font-semibold text-foreground mt-4">Spam & Scams</h3>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Spam or repetitive messaging</li>
-                <li>Scams, fraud, or pyramid schemes</li>
-                <li>Phishing attempts</li>
-                <li>Unauthorized advertising or promotions</li>
-                <li>Cryptocurrency or investment scams</li>
+                <li><strong>Age Requirement:</strong> All users must be 18 years or older to use LinkNow</li>
+                <li><strong>Report Issues:</strong> Report inappropriate behavior, harassment, or safety concerns immediately</li>
+                <li><strong>Use Safety Features:</strong> Block users, control your visibility, and manage your connections</li>
+                <li><strong>Respect Privacy:</strong> Never share personal information like home address or financial details</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">5. Intellectual Property</h2>
+              <h2 className="text-xl font-semibold text-foreground">2. Encouraged Behavior</h2>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Only post content you own or have permission to use</li>
-                <li>Don't use copyrighted images, music, or videos without permission</li>
-                <li>Respect others' creative work and intellectual property</li>
-                <li>Don't impersonate brands, celebrities, or public figures</li>
+                <li>Authentic and respectful communication across all connection types</li>
+                <li>Professional networking, dating, friendship building, and social connections</li>
+                <li>Honest profile representation with recent, accurate photos and information</li>
+                <li>Meeting new connections in safe, public environments</li>
+                <li>Respecting others' boundaries, preferences, and communication styles</li>
+                <li>Using safety features like blocking and reporting when needed</li>
+                <li>Contributing to a positive, inclusive community atmosphere</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">6. Events Guidelines</h2>
+              <h2 className="text-xl font-semibold text-foreground">3. Prohibited Behavior</h2>
               <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Create genuine events with accurate information</li>
-                <li>Don't use events for spam or commercial promotion without permission</li>
-                <li>Ensure events are safe and legal</li>
-                <li>Cancel events promptly if plans change</li>
-                <li>Be respectful to all attendees</li>
+                <li>Harassment, bullying, stalking, or threatening behavior</li>
+                <li>Sharing explicit sexual content, nudity, or inappropriate images</li>
+                <li>Creating fake profiles, catfishing, or misrepresenting your identity</li>
+                <li>Commercial solicitation, spam, or unauthorized business promotion</li>
+                <li>Hate speech, discrimination, or content targeting protected characteristics</li>
+                <li>Sharing others' private information without consent</li>
+                <li>Illegal activities or content that violates local, state, or federal laws</li>
+                <li>Attempting to circumvent safety features or community guidelines</li>
+                <li>Using the platform if you are under 18 years of age</li>
               </ul>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">7. Reporting Violations</h2>
+              <h2 className="text-xl font-semibold text-foreground">4. Community Enforcement</h2>
+              
+              <h3 className="text-lg font-semibold text-foreground mt-4">Report Review Process</h3>
               <p className="text-muted-foreground">
-                If you see content or behavior that violates these guidelines:
+                All reports are carefully reviewed by our moderation team. We investigate each report thoroughly and take appropriate action based on our community guidelines.
               </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Report it immediately using the report button</li>
-                <li>Provide specific details about the violation</li>
-                <li>Block users who make you uncomfortable</li>
-                <li>Don't engage with or retaliate against violators</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                Our team reviews all reports within 24 hours and takes appropriate action, which may include warnings, content removal, or account suspension.
+
+              <h3 className="text-lg font-semibold text-foreground mt-4">Enforcement Actions</h3>
+              <p className="text-muted-foreground">
+                Violations may result in: content removal, account warnings, temporary suspensions, or permanent account termination, depending on the severity and frequency of violations.
+              </p>
+
+              <h3 className="text-lg font-semibold text-foreground mt-4">Serious Violations</h3>
+              <p className="text-muted-foreground">
+                Immediate account suspension or termination for: harassment, threats, illegal content, fake profiles, explicit sexual content, or severe guideline violations.
               </p>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">8. Consequences of Violations</h2>
-              <p className="text-muted-foreground">Violations may result in:</p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Warning:</strong> First-time minor violations</li>
-                <li><strong>Content Removal:</strong> Deletion of violating posts or messages</li>
-                <li><strong>Temporary Suspension:</strong> Account access restricted for a period</li>
-                <li><strong>Permanent Ban:</strong> Account permanently deleted for serious or repeated violations</li>
-                <li><strong>Legal Action:</strong> Illegal activities will be reported to authorities</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">9. Age Requirements</h2>
+              <h2 className="text-xl font-semibold text-foreground">5. Platform Compliance & Safety</h2>
               <p className="text-muted-foreground">
-                LinkNow is for users 18 years and older only. If we discover a user is under 18, their account will be immediately deleted. Parents should monitor their children's device usage.
+                LinkNow maintains full compliance with Apple App Store and Google Play Store guidelines. Our platform includes robust safety features: content moderation, user verification systems, blocking and reporting tools, and privacy controls to create a secure environment for all types of connections and relationships.
               </p>
             </section>
 
             <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">10. Commercial Use</h2>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>LinkNow is for personal, non-commercial use</li>
-                <li>Business promotion requires express written permission</li>
-                <li>Don't use the platform for sales without authorization</li>
-                <li>Influencer marketing or sponsorships must be disclosed</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">11. Your Responsibility</h2>
-              <p className="text-muted-foreground">As a member of the LinkNow community:</p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>You are responsible for all activity on your account</li>
-                <li>You agree to follow these guidelines and our Terms of Service</li>
-                <li>You understand that LinkNow doesn't conduct background checks</li>
-                <li>You acknowledge that you use the app at your own risk</li>
-                <li>You agree to help maintain a positive community</li>
-              </ul>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">12. Updates to Guidelines</h2>
+              <h2 className="text-xl font-semibold text-foreground">Contact Information</h2>
               <p className="text-muted-foreground">
-                We may update these guidelines from time to time to address new challenges and community needs. Material changes will be communicated via email or in-app notification. Continued use of LinkNow constitutes acceptance of updated guidelines.
-              </p>
-            </section>
-
-            <section className="space-y-4 mt-6">
-              <h2 className="text-xl font-semibold text-foreground">Contact Us</h2>
-              <p className="text-muted-foreground">
-                For questions about these Community Guidelines, please contact us at:
+                For questions about these guidelines, contact us at:
                 <br />
                 <br />
-                <strong>Email:</strong> community@linknow.app
+                <strong>Legal:</strong> legal@linknow.app
                 <br />
                 <strong>Support:</strong> support@linknow.app
               </p>
@@ -227,7 +136,7 @@ export default function CommunityGuidelines({ onBack }: CommunityGuidelinesProps
             <section className="space-y-4 mt-6 bg-primary/5 p-4 rounded-lg border border-primary/20">
               <h3 className="text-lg font-semibold text-foreground">Remember</h3>
               <p className="text-muted-foreground">
-                LinkNow is what we make it together. By following these guidelines, you help create a safe, welcoming community where genuine connections can flourish. Thank you for being part of LinkNow!
+                LinkNow is what we make it together. By following these guidelines, you help create a safe, welcoming community where genuine connections can flourish across professional, social, and dating contexts. Thank you for being part of LinkNow!
               </p>
             </section>
           </CardContent>
