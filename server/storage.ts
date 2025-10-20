@@ -222,7 +222,7 @@ export class DatabaseStorage implements IStorage {
   async updateProfile(profileData: UpdateProfile): Promise<Profile | undefined> {
     const [profile] = await db
       .update(profiles)
-      .set({ ...profileData, updatedAt: new Date() })
+      .set({ ...profileData, updatedAt: new Date(), lastActivityAt: new Date() })
       .where(eq(profiles.userId, profileData.userId))
       .returning();
     return profile;
@@ -258,6 +258,13 @@ export class DatabaseStorage implements IStorage {
       .insert(locations)
       .values(locationData)
       .returning();
+    
+    // Update last activity timestamp
+    await db
+      .update(profiles)
+      .set({ lastActivityAt: new Date() })
+      .where(eq(profiles.userId, locationData.userId));
+    
     return location;
   }
 
@@ -621,6 +628,13 @@ export class DatabaseStorage implements IStorage {
       .insert(messages)
       .values(messageData)
       .returning();
+    
+    // Update sender's last activity timestamp
+    await db
+      .update(profiles)
+      .set({ lastActivityAt: new Date() })
+      .where(eq(profiles.userId, messageData.senderId));
+    
     return message;
   }
 
