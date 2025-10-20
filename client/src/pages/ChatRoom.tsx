@@ -365,6 +365,7 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={deleteConversationMutation.isPending}
                 data-testid="menu-item-delete-conversation"
+                className="text-destructive focus:text-destructive"
               >
                 <Trash2 className="w-4 h-4 mr-2" />
                 Delete Conversation
