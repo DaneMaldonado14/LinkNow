@@ -4,6 +4,7 @@ import {
   locations,
   connections,
   messages,
+  messageRequests,
   conversationMetadata,
   savedProfiles,
   blockedUsers,
@@ -21,6 +22,9 @@ import {
   type InsertConnection,
   type Message,
   type InsertMessage,
+  type MessageRequest,
+  type InsertMessageRequest,
+  type MessageRequestWithUser,
   type ConversationMetadata,
   type InsertConversationMetadata,
   type SavedProfile,
@@ -76,6 +80,14 @@ export interface IStorage {
   markMessagesAsRead(senderId: string, receiverId: string): Promise<void>;
   getConversations(userId: string): Promise<ConversationPreview[]>;
   getUnreadCount(userId: string): Promise<number>;
+  
+  // Message request operations
+  createMessageRequest(request: InsertMessageRequest): Promise<MessageRequest>;
+  getReceivedMessageRequests(userId: string): Promise<MessageRequestWithUser[]>;
+  getSentMessageRequests(userId: string): Promise<MessageRequestWithUser[]>;
+  acceptMessageRequest(requestId: number): Promise<MessageRequest | undefined>;
+  rejectMessageRequest(requestId: number): Promise<void>;
+  getMessageRequestBetweenUsers(senderId: string, receiverId: string): Promise<MessageRequest | undefined>;
   
   // Conversation metadata operations
   getConversationMetadata(userId: string, otherUserId: string): Promise<ConversationMetadata | undefined>;
@@ -756,6 +768,118 @@ export class DatabaseStorage implements IStorage {
         )
       );
     return count;
+  }
+
+  // Message request operations
+  async createMessageRequest(requestData: InsertMessageRequest): Promise<MessageRequest> {
+    const [request] = await db
+      .insert(messageRequests)
+      .values(requestData)
+      .returning();
+    return request;
+  }
+
+  async getReceivedMessageRequests(userId: string): Promise<MessageRequestWithUser[]> {
+    const requests = await db
+      .select()
+      .from(messageRequests)
+      .where(
+        and(
+          eq(messageRequests.receiverId, userId),
+          eq(messageRequests.status, 'pending')
+        )
+      )
+      .orderBy(desc(messageRequests.createdAt));
+
+    const requestsWithUsers: MessageRequestWithUser[] = [];
+    for (const request of requests) {
+      const senderUser = await this.getUserWithProfile(request.senderId);
+      const receiverUser = await this.getUserWithProfile(request.receiverId);
+      
+      if (senderUser?.profile && receiverUser?.profile) {
+        requestsWithUsers.push({
+          ...request,
+          sender: {
+            id: senderUser.id,
+            name: senderUser.profile.name,
+            photo: senderUser.profile.photo || '',
+          },
+          receiver: {
+            id: receiverUser.id,
+            name: receiverUser.profile.name,
+            photo: receiverUser.profile.photo || '',
+          },
+        });
+      }
+    }
+    return requestsWithUsers;
+  }
+
+  async getSentMessageRequests(userId: string): Promise<MessageRequestWithUser[]> {
+    const requests = await db
+      .select()
+      .from(messageRequests)
+      .where(
+        and(
+          eq(messageRequests.senderId, userId),
+          eq(messageRequests.status, 'pending')
+        )
+      )
+      .orderBy(desc(messageRequests.createdAt));
+
+    const requestsWithUsers: MessageRequestWithUser[] = [];
+    for (const request of requests) {
+      const senderUser = await this.getUserWithProfile(request.senderId);
+      const receiverUser = await this.getUserWithProfile(request.receiverId);
+      
+      if (senderUser?.profile && receiverUser?.profile) {
+        requestsWithUsers.push({
+          ...request,
+          sender: {
+            id: senderUser.id,
+            name: senderUser.profile.name,
+            photo: senderUser.profile.photo || '',
+          },
+          receiver: {
+            id: receiverUser.id,
+            name: receiverUser.profile.name,
+            photo: receiverUser.profile.photo || '',
+          },
+        });
+      }
+    }
+    return requestsWithUsers;
+  }
+
+  async acceptMessageRequest(requestId: number): Promise<MessageRequest | undefined> {
+    const [request] = await db
+      .update(messageRequests)
+      .set({ status: 'accepted', updatedAt: new Date() })
+      .where(eq(messageRequests.id, requestId))
+      .returning();
+    return request;
+  }
+
+  async rejectMessageRequest(requestId: number): Promise<void> {
+    await db
+      .update(messageRequests)
+      .set({ status: 'rejected', updatedAt: new Date() })
+      .where(eq(messageRequests.id, requestId));
+  }
+
+  async getMessageRequestBetweenUsers(senderId: string, receiverId: string): Promise<MessageRequest | undefined> {
+    const [request] = await db
+      .select()
+      .from(messageRequests)
+      .where(
+        and(
+          eq(messageRequests.senderId, senderId),
+          eq(messageRequests.receiverId, receiverId),
+          eq(messageRequests.status, 'pending')
+        )
+      )
+      .limit(1);
+    return request;
   }
 
   // Conversation metadata operations
