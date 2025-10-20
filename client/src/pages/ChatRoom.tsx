@@ -354,20 +354,20 @@ export default function ChatRoom({ userId, userName, onBack }: ChatRoomProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                onClick={() => setShowDeleteConfirm(true)}
-                disabled={deleteConversationMutation.isPending}
-                data-testid="menu-item-delete-conversation"
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Delete Conversation
-              </DropdownMenuItem>
-              <DropdownMenuItem
                 onClick={() => setShowUnfriendConfirm(true)}
                 disabled={unfriendMutation.isPending}
                 data-testid="menu-item-unfriend"
               >
                 <UserMinus className="w-4 h-4 mr-2" />
                 Unfriend
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={deleteConversationMutation.isPending}
+                data-testid="menu-item-delete-conversation"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Conversation
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => setShowReportDialog(true)}
