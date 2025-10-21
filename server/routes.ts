@@ -60,18 +60,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/verification/verify', isAuthenticated, async (req: any, res) => {
     try {
-      const { phoneNumber, code } = req.body;
+      const { phoneNumber, code, email } = req.body;
       const userId = req.user.claims.sub;
       
       if (!phoneNumber || !code) {
         return res.status(400).json({ message: "Phone number and code are required" });
       }
       
-      const result = await verifyCode(phoneNumber, code);
+      const result = await verifyCode(phoneNumber, code, userId, email || undefined);
       
       if (result.verified) {
-        // Update user's profile with verified phone number
-        await storage.updateUserPhoneNumber(userId, phoneNumber, true);
+        // Verification stored server-side - will be checked during profile creation
         res.json({ success: true, verified: true });
       } else {
         res.status(400).json({ success: false, verified: false, message: "Invalid or expired code" });
@@ -79,29 +78,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error verifying code:", error);
       res.status(500).json({ message: "Failed to verify code" });
-    }
-  });
-
-  // Update user email (optional)
-  app.post('/api/auth/update-email', isAuthenticated, async (req: any, res) => {
-    try {
-      const { email } = req.body;
-      const userId = req.user.claims.sub;
-      
-      // Email is optional, so we allow empty string
-      if (email && email.trim()) {
-        // Basic email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-          return res.status(400).json({ message: "Invalid email format" });
-        }
-      }
-      
-      await storage.updateUserEmail(userId, email || null);
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error updating email:", error);
-      res.status(500).json({ message: "Failed to update email" });
     }
   });
 
@@ -137,9 +113,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
+      // Get server-verified phone and email (ignores client-supplied values)
+      const verified = await storage.getVerifiedPhoneAndEmail(userId);
+      
+      if (!verified) {
+        return res.status(400).json({ 
+          message: "Phone verification required. Please verify your phone number before creating a profile." 
+        });
+      }
+      
+      // Use server-verified phone and email, ignore client-supplied phoneNumber/phoneVerified/email
       const profileData = insertProfileSchema.parse({
         ...req.body,
         userId,
+        phoneNumber: verified.phoneNumber,
+        phoneVerified: true,
+        email: verified.email,
       });
       
       const profile = await storage.createProfile(profileData);

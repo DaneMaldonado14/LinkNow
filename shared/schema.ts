@@ -162,6 +162,8 @@ export const verificationCodes = pgTable("verification_codes", {
   id: serial("id").primaryKey(),
   phoneNumber: varchar("phone_number", { length: 20 }).notNull(),
   code: varchar("code", { length: 6 }).notNull(),
+  userId: varchar("user_id"),
+  email: varchar("email"),
   expiresAt: timestamp("expires_at").notNull(),
   verified: boolean("verified").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),

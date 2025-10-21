@@ -71,6 +71,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   
   const { toast } = useToast();
 
+  // Get verified phone and email from localStorage (set during phone verification)
+  const verifiedPhoneNumber = localStorage.getItem('verifiedPhoneNumber');
+  const verifiedEmail = localStorage.getItem('verifiedEmail');
+
   // Clear premium offer flag when creating profile to ensure it shows after profile creation
   useEffect(() => {
     localStorage.removeItem('premiumOfferShown');
@@ -114,6 +118,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       return await res.json();
     },
     onSuccess: () => {
+      // Clear verified phone and email from localStorage after successful profile creation
+      localStorage.removeItem('verifiedPhoneNumber');
+      localStorage.removeItem('verifiedEmail');
+      
       toast({
         title: "Profile Created",
         description: "Welcome to LinkNow!",
@@ -198,6 +206,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       visibilityMode,
       language,
       locationEnabled: true,
+      // Include verified phone number and email from verification step
+      phoneNumber: verifiedPhoneNumber || undefined,
+      phoneVerified: verifiedPhoneNumber ? true : false,
+      email: verifiedEmail || undefined,
     });
   };
 

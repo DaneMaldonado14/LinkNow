@@ -102,7 +102,12 @@ export async function sendVerificationCode(phoneNumber: string): Promise<boolean
   }
 }
 
-export async function verifyCode(phoneNumber: string, code: string): Promise<{ verified: boolean; phoneNumber?: string }> {
+export async function verifyCode(
+  phoneNumber: string, 
+  code: string, 
+  userId?: string, 
+  email?: string
+): Promise<{ verified: boolean; phoneNumber?: string }> {
   // Get the most recent non-expired code for this phone number
   const [stored] = await db.select()
     .from(verificationCodes)
@@ -121,9 +126,13 @@ export async function verifyCode(phoneNumber: string, code: string): Promise<{ v
   }
 
   if (stored.code === code) {
-    // Mark as verified
+    // Mark as verified and store userId and email
     await db.update(verificationCodes)
-      .set({ verified: true })
+      .set({ 
+        verified: true,
+        userId: userId || null,
+        email: email || null,
+      })
       .where(eq(verificationCodes.id, stored.id));
     
     rateLimits.delete(phoneNumber);

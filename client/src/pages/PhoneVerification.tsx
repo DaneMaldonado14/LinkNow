@@ -55,22 +55,29 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
   // Verify code mutation
   const verifyCodeMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/verification/verify", { phoneNumber, code });
+      return await apiRequest("POST", "/api/verification/verify", { 
+        phoneNumber, 
+        code,
+        email: email.trim() || undefined 
+      });
     },
     onSuccess: () => {
       setVerified(true);
+      
+      // Store verified phone and optional email in localStorage
+      // These will be used when creating the profile
+      localStorage.setItem('verifiedPhoneNumber', phoneNumber);
+      if (email.trim()) {
+        localStorage.setItem('verifiedEmail', email);
+      }
+      
       toast({
         title: "Phone verified!",
         description: "Your phone number has been successfully verified.",
       });
       
-      // If email provided, update it
-      if (email.trim()) {
-        updateEmailMutation.mutate();
-      } else {
-        // Proceed to next step after a short delay
-        setTimeout(() => onComplete(), 1500);
-      }
+      // Proceed to next step after a short delay
+      setTimeout(() => onComplete(), 1500);
     },
     onError: () => {
       toast({
@@ -78,25 +85,6 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
         description: "Invalid or expired code. Please try again.",
         variant: "destructive",
       });
-    },
-  });
-
-  // Update email mutation (optional)
-  const updateEmailMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest("POST", "/api/auth/update-email", { email });
-    },
-    onSuccess: () => {
-      // Proceed to next step after a short delay
-      setTimeout(() => onComplete(), 1500);
-    },
-    onError: () => {
-      // Email is optional, so we still proceed even if it fails
-      toast({
-        title: "Note",
-        description: "Email could not be saved, but you can add it later in settings.",
-      });
-      setTimeout(() => onComplete(), 1500);
     },
   });
 

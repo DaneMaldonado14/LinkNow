@@ -50,8 +50,7 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   deleteUser(userId: string): Promise<void>;
-  updateUserEmail(userId: string, email: string | null): Promise<void>;
-  updateUserPhoneNumber(userId: string, phoneNumber: string, verified: boolean): Promise<void>;
+  getVerifiedPhoneAndEmail(userId: string): Promise<{ phoneNumber: string; email: string | null } | undefined>;
   
   // Profile operations
   getProfile(userId: string): Promise<Profile | undefined>;
@@ -186,26 +185,28 @@ export class DatabaseStorage implements IStorage {
     await db.delete(users).where(eq(users.id, userId));
   }
 
-  async updateUserEmail(userId: string, email: string | null): Promise<void> {
-    await db.update(users)
-      .set({ email: email, updatedAt: new Date() })
-      .where(eq(users.id, userId));
-  }
-
-  async updateUserPhoneNumber(userId: string, phoneNumber: string, verified: boolean): Promise<void> {
-    // Update both the users table (if needed) and the profiles table
-    // The profile may not exist yet, so we'll update or create it
-    const existingProfile = await this.getProfile(userId);
+  async getVerifiedPhoneAndEmail(userId: string): Promise<{ phoneNumber: string; email: string | null } | undefined> {
+    // Get the most recent verified verification code for this user
+    const [verification] = await db
+      .select()
+      .from(verificationCodes)
+      .where(
+        and(
+          eq(verificationCodes.userId, userId),
+          eq(verificationCodes.verified, true)
+        )
+      )
+      .orderBy(desc(verificationCodes.createdAt))
+      .limit(1);
     
-    if (existingProfile) {
-      await db.update(profiles)
-        .set({ phoneNumber, phoneVerified: verified, updatedAt: new Date() })
-        .where(eq(profiles.userId, userId));
-    } else {
-      // If profile doesn't exist yet, we just store it for later
-      // It will be used when the profile is created
-      // For now, we don't need to do anything as the phone will be added during profile creation
+    if (!verification) {
+      return undefined;
     }
+
+    return {
+      phoneNumber: verification.phoneNumber,
+      email: verification.email || null,
+    };
   }
 
   // Profile operations
