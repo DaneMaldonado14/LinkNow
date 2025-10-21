@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Landing from "@/pages/Landing";
 import Consent from "@/pages/Consent";
+import PhoneVerification from "@/pages/PhoneVerification";
 import CreateProfile from "@/pages/CreateProfile";
 import PremiumOffer from "@/pages/PremiumOffer";
 import Discover from "@/pages/Discover";
@@ -59,18 +60,23 @@ function Router() {
   const [consentAccepted, setConsentAccepted] = useState(() => {
     return localStorage.getItem('consentAccepted') === 'true';
   });
+  const [phoneVerified, setPhoneVerified] = useState(() => {
+    return localStorage.getItem('phoneVerified') === 'true';
+  });
   const [premiumOfferShown, setPremiumOfferShown] = useState(() => {
     return localStorage.getItem('premiumOfferShown') === 'true';
   });
 
   const currentUser = user as any;
 
-  // Clear consent and premium offer flags if user doesn't have a profile (new user)
+  // Clear onboarding flags if user doesn't have a profile (new user)
   useEffect(() => {
     if (isAuthenticated && !currentUser?.profile) {
       localStorage.removeItem('consentAccepted');
+      localStorage.removeItem('phoneVerified');
       localStorage.removeItem('premiumOfferShown');
       setConsentAccepted(false);
+      setPhoneVerified(false);
       setPremiumOfferShown(false);
     }
   }, [isAuthenticated, currentUser?.profile]);
@@ -99,6 +105,11 @@ function Router() {
   const handleConsentAccept = () => {
     localStorage.setItem('consentAccepted', 'true');
     setConsentAccepted(true);
+  };
+
+  const handlePhoneVerified = () => {
+    localStorage.setItem('phoneVerified', 'true');
+    setPhoneVerified(true);
   };
 
   const handlePremiumAccept = (tier: 'standard' | 'pro') => {
@@ -161,6 +172,11 @@ function Router() {
   // Show consent page if user hasn't accepted terms yet
   if (!consentAccepted) {
     return <Consent onAccept={handleConsentAccept} />;
+  }
+
+  // Show phone verification if user hasn't verified phone yet
+  if (!phoneVerified) {
+    return <PhoneVerification onComplete={handlePhoneVerified} />;
   }
 
   // Show profile creation if user doesn't have a profile
