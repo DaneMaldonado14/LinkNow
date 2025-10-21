@@ -11,19 +11,20 @@ export default function Landing() {
               <MapPin className="w-12 h-12 text-white" />
             </div>
           </div>
-          
+
           <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent">
             LinkNow
           </h1>
-          
+
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Connect with people nearby in real-time. Network, chat, and build meaningful connections.
+            Connect with people nearby in real-time. Network, chat, and build
+            meaningful connections.
           </p>
 
           <Button
             size="lg"
             className="text-lg px-8 py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-            onClick={() => window.location.href = "/api/login"}
+            onClick={() => (window.location.href = "/api/login")}
             data-testid="button-login"
           >
             Get Started
@@ -35,7 +36,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MapPin className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-foreground">Privacy First</h3>
+            <h3 className="text-lg font-semibold mb-2 text-foreground">
+              Privacy First
+            </h3>
             <p className="text-sm text-muted-foreground">
               Your exact location is never shared
             </p>
@@ -45,7 +48,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Users className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-foreground">Smart Matching</h3>
+            <h3 className="text-lg font-semibold mb-2 text-foreground">
+              Smart Matching
+            </h3>
             <p className="text-sm text-muted-foreground">
               Connect based on your interests, networking goals, and preferences
             </p>
@@ -55,7 +60,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MessageCircle className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-foreground">Real-time</h3>
+            <h3 className="text-lg font-semibold mb-2 text-foreground">
+              Real-time
+            </h3>
             <p className="text-sm text-muted-foreground">
               See who's around you right now and send connection requests
             </p>
@@ -66,9 +73,12 @@ export default function Landing() {
           <div className="flex items-center gap-4 justify-center">
             <Zap className="w-8 h-8 text-primary" />
             <div>
-              <h3 className="text-xl font-semibold text-foreground mb-1">Proximity-Based Networking</h3>
+              <h3 className="text-xl font-semibold text-foreground mb-1">
+                Proximity-Based Networking
+              </h3>
               <p className="text-muted-foreground">
-                Connect with professionals, creators, and like-minded people in your immediate vicinity
+                Connect with professionals, creators, and like-minded people in
+                your immediate vicinity
               </p>
             </div>
           </div>
