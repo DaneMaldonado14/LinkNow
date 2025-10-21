@@ -5,12 +5,11 @@ import { eq, and, gt } from 'drizzle-orm';
 
 function getCredentials() {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
-  const apiKey = process.env.TWILIO_API_KEY;
-  const apiKeySecret = process.env.TWILIO_API_KEY_SECRET;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
   const phoneNumber = process.env.TWILIO_PHONE_NUMBER;
 
-  if (!accountSid || !apiKey || !apiKeySecret) {
-    throw new Error('Twilio credentials missing. Please set TWILIO_ACCOUNT_SID, TWILIO_API_KEY, and TWILIO_API_KEY_SECRET in your secrets.');
+  if (!accountSid || !authToken) {
+    throw new Error('Twilio credentials missing. Please set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN in your secrets.');
   }
 
   if (!phoneNumber) {
@@ -19,17 +18,14 @@ function getCredentials() {
 
   return {
     accountSid,
-    apiKey,
-    apiKeySecret,
+    authToken,
     phoneNumber
   };
 }
 
 export function getTwilioClient() {
-  const { accountSid, apiKey, apiKeySecret } = getCredentials();
-  return twilio(apiKey, apiKeySecret, {
-    accountSid: accountSid
-  });
+  const { accountSid, authToken } = getCredentials();
+  return twilio(accountSid, authToken);
 }
 
 export function getTwilioFromPhoneNumber() {
