@@ -6,6 +6,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { sendVerificationCode, verifyCode } from "./twilio";
 
 // WebSocket connection tracking
 const userSockets = new Map<string, WebSocket>();
@@ -28,6 +29,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Phone verification routes (called by authenticated users during onboarding)
+  app.post('/api/verification/send', isAuthenticated, async (req: any, res) => {
+    try {
+      const { phoneNumber } = req.body;
+      
+      if (!phoneNumber) {
+        return res.status(400).json({ message: "Phone number is required" });
+      }
+      
+      // Basic phone number validation (E.164 format)
+      const phoneRegex = /^\+[1-9]\d{1,14}$/;
+      if (!phoneRegex.test(phoneNumber)) {
+        return res.status(400).json({ message: "Invalid phone number format. Please use E.164 format (e.g., +1234567890)" });
+      }
+      
+      await sendVerificationCode(phoneNumber);
+      res.json({ success: true, message: "Verification code sent" });
+    } catch (error: any) {
+      console.error("Error sending verification code:", error);
+      if (error.message && error.message.includes('wait')) {
+        return res.status(429).json({ message: error.message });
+      }
+      res.status(500).json({ message: "Failed to send verification code" });
+    }
+  });
+
+  app.post('/api/verification/verify', isAuthenticated, async (req: any, res) => {
+    try {
+      const { phoneNumber, code } = req.body;
+      const userId = req.user.claims.sub;
+      
+      if (!phoneNumber || !code) {
+        return res.status(400).json({ message: "Phone number and code are required" });
+      }
+      
+      const result = await verifyCode(phoneNumber, code);
+      
+      if (result.verified) {
+        // Update user's profile with verified phone number
+        await storage.updateUserPhoneNumber(userId, phoneNumber, true);
+        res.json({ success: true, verified: true });
+      } else {
+        res.status(400).json({ success: false, verified: false, message: "Invalid or expired code" });
+      }
+    } catch (error) {
+      console.error("Error verifying code:", error);
+      res.status(500).json({ message: "Failed to verify code" });
+    }
+  });
+
+  // Update user email (optional)
+  app.post('/api/auth/update-email', isAuthenticated, async (req: any, res) => {
+    try {
+      const { email } = req.body;
+      const userId = req.user.claims.sub;
+      
+      // Email is optional, so we allow empty string
+      if (email && email.trim()) {
+        // Basic email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          return res.status(400).json({ message: "Invalid email format" });
+        }
+      }
+      
+      await storage.updateUserEmail(userId, email || null);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating email:", error);
+      res.status(500).json({ message: "Failed to update email" });
     }
   });
 

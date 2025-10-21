@@ -1,4 +1,7 @@
 import twilio from 'twilio';
+import { db } from './db';
+import { verificationCodes } from '@shared/schema';
+import { eq, and, gt } from 'drizzle-orm';
 
 let connectionSettings: any;
 
@@ -52,23 +55,14 @@ export async function getTwilioFromPhoneNumber() {
   return phoneNumber;
 }
 
-// Store verification codes by userId temporarily (in production, use Redis)
-const verificationCodes = new Map<string, { 
-  phoneNumber: string;
-  code: string; 
-  expiresAt: number;
-  attempts: number;
-}>();
-
-// Rate limiting: track last send time per user
+// Rate limiting: track last send time per phone number
 const rateLimits = new Map<string, number>();
 const RATE_LIMIT_MS = 60000; // 1 minute between sends
-const MAX_ATTEMPTS = 3;
 
-export async function sendVerificationCode(userId: string, phoneNumber: string): Promise<boolean> {
+export async function sendVerificationCode(phoneNumber: string): Promise<boolean> {
   try {
     // Rate limiting check
-    const lastSent = rateLimits.get(userId);
+    const lastSent = rateLimits.get(phoneNumber);
     if (lastSent && Date.now() - lastSent < RATE_LIMIT_MS) {
       throw new Error('Please wait before requesting another code');
     }
@@ -78,23 +72,28 @@ export async function sendVerificationCode(userId: string, phoneNumber: string):
     
     // Generate 6-digit code
     const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
     
-    // Store code with 10 minute expiration
-    verificationCodes.set(userId, {
+    // Delete any existing codes for this phone number
+    await db.delete(verificationCodes)
+      .where(eq(verificationCodes.phoneNumber, phoneNumber));
+    
+    // Store code in database
+    await db.insert(verificationCodes).values({
       phoneNumber,
       code,
-      expiresAt: Date.now() + 10 * 60 * 1000,
-      attempts: 0,
+      expiresAt,
+      verified: false,
     });
 
     await client.messages.create({
-      body: `Your LinkNow verification code is: ${code}`,
+      body: `Your LinkNow verification code is: ${code}. This code will expire in 10 minutes.`,
       from: fromNumber,
       to: phoneNumber
     });
 
     // Update rate limit
-    rateLimits.set(userId, Date.now());
+    rateLimits.set(phoneNumber, Date.now());
     
     return true;
   } catch (error) {
@@ -103,31 +102,32 @@ export async function sendVerificationCode(userId: string, phoneNumber: string):
   }
 }
 
-export function verifyCode(userId: string, code: string): { verified: boolean; phoneNumber?: string } {
-  const stored = verificationCodes.get(userId);
+export async function verifyCode(phoneNumber: string, code: string): Promise<{ verified: boolean; phoneNumber?: string }> {
+  // Get the most recent non-expired code for this phone number
+  const [stored] = await db.select()
+    .from(verificationCodes)
+    .where(
+      and(
+        eq(verificationCodes.phoneNumber, phoneNumber),
+        eq(verificationCodes.verified, false),
+        gt(verificationCodes.expiresAt, new Date())
+      )
+    )
+    .orderBy(verificationCodes.createdAt)
+    .limit(1);
   
   if (!stored) {
     return { verified: false };
   }
 
-  if (Date.now() > stored.expiresAt) {
-    verificationCodes.delete(userId);
-    return { verified: false };
-  }
-
-  // Increment attempts
-  stored.attempts++;
-  
-  if (stored.attempts > MAX_ATTEMPTS) {
-    verificationCodes.delete(userId);
-    return { verified: false };
-  }
-
   if (stored.code === code) {
-    const phoneNumber = stored.phoneNumber;
-    verificationCodes.delete(userId);
-    rateLimits.delete(userId);
-    return { verified: true, phoneNumber };
+    // Mark as verified
+    await db.update(verificationCodes)
+      .set({ verified: true })
+      .where(eq(verificationCodes.id, stored.id));
+    
+    rateLimits.delete(phoneNumber);
+    return { verified: true, phoneNumber: stored.phoneNumber };
   }
 
   return { verified: false };
