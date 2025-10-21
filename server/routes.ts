@@ -116,19 +116,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get server-verified phone and email (ignores client-supplied values)
       const verified = await storage.getVerifiedPhoneAndEmail(userId);
       
-      if (!verified) {
-        return res.status(400).json({ 
-          message: "Phone verification required. Please verify your phone number before creating a profile." 
-        });
-      }
-      
-      // Use server-verified phone and email, ignore client-supplied phoneNumber/phoneVerified/email
+      // Allow profile creation even without phone verification (temporary for A2P 10DLC registration)
+      // If verified, use server-verified data. Otherwise, use client data but mark as unverified.
       const profileData = insertProfileSchema.parse({
         ...req.body,
         userId,
-        phoneNumber: verified.phoneNumber,
-        phoneVerified: true,
-        email: verified.email,
+        phoneNumber: verified?.phoneNumber || req.body.phoneNumber || '',
+        phoneVerified: verified ? true : false,
+        email: verified?.email || req.body.email || null,
       });
       
       const profile = await storage.createProfile(profileData);

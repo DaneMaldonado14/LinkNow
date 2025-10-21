@@ -260,7 +260,7 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
               </Button>
 
               {/* Resend code */}
-              <div className="text-center">
+              <div className="text-center space-y-2">
                 {countdown > 0 ? (
                   <p className="text-sm text-muted-foreground">
                     Resend code in {countdown}s
@@ -277,6 +277,26 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
                     Resend code
                   </Button>
                 )}
+                
+                {/* Temporary skip button for A2P 10DLC registration period */}
+                <Button
+                  data-testid="button-skip-verification"
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    // Mark as skipped for now
+                    localStorage.setItem('phoneVerificationSkipped', 'true');
+                    toast({
+                      title: "Verification skipped",
+                      description: "You can verify your phone later in settings.",
+                    });
+                    onComplete();
+                  }}
+                  className="w-full"
+                >
+                  Skip for now
+                </Button>
               </div>
             </form>
           )}
