@@ -161,7 +161,7 @@ export default function SchoolVerification({ onBack }: SchoolVerificationProps) 
         <Button
           variant="ghost"
           onClick={onBack}
-          className="mb-4"
+          className="mb-4 z-50 relative"
           data-testid="button-back"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
