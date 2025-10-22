@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - LinkNow</title>
+    <style>
+        :root {
+            --primary: hsl(186.9 100% 42.9%);
+            --primary-rgb: 6, 182, 212;
+            --secondary: hsl(270 100% 70%);
+            --secondary-rgb: 168, 85, 247;
+            --background: hsl(0 0% 3.9%);
+            --foreground: hsl(0 0% 98%);
+            --card: hsl(0 0% 9.02%);
+            --card-foreground: hsl(0 0% 98%);
+            --muted: hsl(0 0% 14.9%);
+            --muted-foreground: hsl(0 0% 63.9%);
+            --border: hsl(0 0% 14.9%);
+            --input: hsl(0 0% 14.9%);
+            --ring: hsl(212.7 26.8% 83.9%);
+            --radius: 0.5rem;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: hsl(var(--foreground));
+            background-color: hsl(var(--background));
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        .container {
+            max-width: 42rem;
+            margin: 0 auto;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: hsl(var(--muted));
+            color: hsl(var(--foreground));
+            text-decoration: none;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            transition: background-color 0.2s;
+        }
+        .back-link:hover {
+            background-color: hsl(var(--muted) / 0.8);
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(to right, hsl(var(--primary)), hsl(var(--secondary)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 2rem;
+        }
+        .info-box {
+            background-color: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .info-box h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            margin-bottom: 1rem;
+        }
+        .info-box p {
+            color: hsl(var(--muted-foreground));
+            margin: 0.5rem 0;
+        }
+        .info-box strong {
+            color: hsl(var(--foreground));
+        }
+        .info-box a {
+            color: hsl(var(--primary));
+            text-decoration: none;
+        }
+        .info-box a:hover {
+            text-decoration: underline;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            color: hsl(var(--foreground));
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.625rem 0.75rem;
+            background-color: hsl(var(--background));
+            border: 1px solid hsl(var(--input));
+            border-radius: var(--radius);
+            color: hsl(var(--foreground));
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            min-height: 2.25rem;
+        }
+        select {
+            cursor: pointer;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: hsl(var(--ring));
+            box-shadow: 0 0 0 2px hsla(var(--primary-rgb), 0.1);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        button {
+            width: 100%;
+            padding: 0.625rem 1rem;
+            min-height: 2.5rem;
+            background: linear-gradient(to right, hsl(var(--primary)), hsl(var(--secondary)));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .message {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: none;
+            font-size: 0.875rem;
+        }
+        .message.success {
+            background-color: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+        .message.error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+        .footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid hsl(var(--border));
+            text-align: center;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+        }
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .info-box {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        
+        <h1>Contact Us</h1>
+        <p class="subtitle">Get in touch with the LinkNow support team</p>
+
+        <div class="info-box">
+            <h2>Contact Information</h2>
+            <p><strong>Email:</strong> <a href="mailto:support@linknowapp.com">support@linknowapp.com</a></p>
+            <p><strong>Support Hours:</strong> Monday - Friday, 9AM - 6PM EST</p>
+            <p><strong>Response Time:</strong> We typically respond within 24-48 hours</p>
+        </div>
+
+        <div id="successMessage" class="message success">
+            Your message has been sent successfully! We'll get back to you as soon as possible.
+        </div>
+
+        <div id="errorMessage" class="message error">
+            Failed to send message. Please try again or email us directly at support@linknowapp.com
+        </div>
+
+        <form id="contactForm">
+            <div class="form-group">
+                <label for="email">Your Email *</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    required 
+                    placeholder="your.email@example.com"
+                    data-testid="input-contact-email"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select 
+                    id="category" 
+                    name="category" 
+                    required
+                    data-testid="select-contact-category"
+                >
+                    <option value="">Select a category</option>
+                    <option value="technical">Technical Issue</option>
+                    <option value="account">Account Question</option>
+                    <option value="billing">Billing</option>
+                    <option value="safety">Safety Concern</option>
+                    <option value="feedback">Feedback</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject *</label>
+                <input 
+                    type="text" 
+                    id="subject" 
+                    name="subject" 
+                    required 
+                    placeholder="Brief description of your inquiry"
+                    data-testid="input-contact-subject"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea 
+                    id="message" 
+                    name="message" 
+                    required 
+                    placeholder="Please describe your question or issue in detail..."
+                    data-testid="textarea-contact-message"
+                ></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn" data-testid="button-send-contact">
+                Send Message
+            </button>
+        </form>
+
+        <div class="footer">
+            <p><strong>LinkNow</strong> - Proximity-Based Social Networking</p>
+            <p>&copy; 2025 LinkNow. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('contactForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Hide previous messages
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+            
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            const formData = {
+                userEmail: document.getElementById('email').value,
+                category: document.getElementById('category').value,
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value
+            };
+            
+            try {
+                const response = await fetch('/api/support/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    successMessage.style.display = 'block';
+                    form.reset();
+                    window.scrollTo(0, 0);
+                } else {
+                    throw new Error('Failed to send message');
+                }
+            } catch (error) {
+                errorMessage.style.display = 'block';
+                window.scrollTo(0, 0);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
+            }
+        });
+    </script>
+</body>
+</html>

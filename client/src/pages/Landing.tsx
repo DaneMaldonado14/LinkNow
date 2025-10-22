@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { MapPin, Users, MessageCircle, Zap } from "lucide-react";
+import { MapPin, Users, MessageCircle, Zap, Mail, FileText, Shield, Scale } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Landing() {
@@ -29,8 +29,44 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 animate-gradient">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="text-center mb-12 pt-12">
+      <div className="container mx-auto px-4 py-4 max-w-4xl">
+        <nav className="flex flex-wrap justify-end gap-4 py-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('about-section')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="text-sm"
+            data-testid="link-about"
+          >
+            About
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="text-sm"
+            data-testid="link-contact-nav"
+          >
+            <a href="/contact.html">Contact</a>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('policies-section')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="text-sm"
+            data-testid="link-policies-nav"
+          >
+            Policies
+          </Button>
+        </nav>
+
+        <div className="text-center mb-12 pt-4" id="about-section">
           <div className="mb-8">
             <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient mb-4">
               <MapPin className="w-12 h-12 text-white" />
@@ -108,8 +144,99 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="mt-12 text-center text-sm text-muted-foreground">
-          <p>Secure authentication powered by Replit Auth</p>
+        <div className="mt-16 pt-12 border-t border-border space-y-8" id="policies-section">
+          <div className="grid md:grid-cols-3 gap-6">
+            <a
+              href="#terms"
+              onClick={(e) => {
+                e.preventDefault();
+                window.open('/terms.html', '_blank');
+              }}
+              className="p-6 rounded-lg bg-card border border-border hover-elevate group"
+              data-testid="link-terms"
+            >
+              <Scale className="w-8 h-8 text-primary mb-3" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Terms of Service
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Review our complete terms and conditions
+              </p>
+            </a>
+
+            <a
+              href="#privacy"
+              onClick={(e) => {
+                e.preventDefault();
+                window.open('/privacy.html', '_blank');
+              }}
+              className="p-6 rounded-lg bg-card border border-border hover-elevate group"
+              data-testid="link-privacy"
+            >
+              <Shield className="w-8 h-8 text-primary mb-3" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Privacy Policy
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                See how we protect and handle your data
+              </p>
+            </a>
+
+            <a
+              href="#guidelines"
+              onClick={(e) => {
+                e.preventDefault();
+                window.open('/guidelines.html', '_blank');
+              }}
+              className="p-6 rounded-lg bg-card border border-border hover-elevate group"
+              data-testid="link-guidelines"
+            >
+              <FileText className="w-8 h-8 text-primary mb-3" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Community Guidelines
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Our standards for safe community interaction
+              </p>
+            </a>
+          </div>
+
+          <div className="mt-8 p-6 rounded-lg bg-gradient-to-r from-primary/10 to-chart-2/10 border border-primary/20">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <Mail className="w-6 h-6 text-primary" />
+                <div className="text-center md:text-left">
+                  <h3 className="text-lg font-semibold text-foreground">
+                    Contact Us
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Get in touch with our support team
+                  </p>
+                </div>
+              </div>
+              <a href="/contact.html">
+                <Button
+                  variant="default"
+                  data-testid="button-contact-us"
+                >
+                  <Mail className="w-4 h-4 mr-2" />
+                  Send Message
+                </Button>
+              </a>
+            </div>
+          </div>
+
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              <strong className="text-foreground">LinkNow</strong> - Proximity-Based Social Networking
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Email: <a href="mailto:support@linknowapp.com" className="text-primary hover:underline">support@linknowapp.com</a>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Secure authentication powered by Replit Auth
+            </p>
+          </div>
         </div>
       </div>
     </div>
