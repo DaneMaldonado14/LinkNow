@@ -1629,6 +1629,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
             distance: selectedUser.distance,
             mutualConnections: selectedUser.mutualConnections,
             engagementScore: selectedUser.profile?.engagementScore,
+            isStudentVerified: selectedUser.profile?.isStudentVerified ?? undefined,
+            schoolName: selectedUser.profile?.schoolName ?? undefined,
           }}
           onMessage={() => {
             if (onMessageClick && selectedUser) {
