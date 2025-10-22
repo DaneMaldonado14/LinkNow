@@ -904,8 +904,7 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
               {/* Storage Usage - Events */}
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-purple-500" />
+                  <CardTitle className="text-sm font-medium">
                     Events Count
                   </CardTitle>
                 </CardHeader>

@@ -193,15 +193,6 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => setShowFeedbackDialog(true)}
-              data-testid="button-send-feedback"
-            >
-              <Send className="w-5 h-5 mr-2" />
-              Send Feedback
-            </Button>
-            <Button
-              variant="secondary"
-              className="w-full justify-start"
               onClick={() => handleNavigateAway(onEditProfile)}
               data-testid="button-edit-profile-settings"
             >
