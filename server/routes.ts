@@ -7,7 +7,7 @@ import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, inse
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { sendVerificationCode, verifyCode } from "./twilio";
-import { sendSupportEmail } from "./resend";
+import { sendSupportEmail } from "./email";
 
 // WebSocket connection tracking
 const userSockets = new Map<string, WebSocket>();
