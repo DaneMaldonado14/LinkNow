@@ -66,7 +66,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   
   // Step 2: Preferences
   const [minAge, setMinAge] = useState(18);
-  const [maxAge, setMaxAge] = useState(99);
+  const [maxAge, setMaxAge] = useState(100);
   const [maxDistance, setMaxDistance] = useState(500);
   const [distanceStep, setDistanceStep] = useState(distanceToStep(500));
   const [visibilityMode, setVisibilityMode] = useState("Anyone");
