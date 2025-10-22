@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -50,6 +51,7 @@ interface SettingsProps {
 
 export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification }: SettingsProps) {
   const { toast } = useToast();
+  const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
@@ -407,16 +409,17 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-foreground">Preferred Language</Label>
-              <p className="text-sm text-muted-foreground">Select your preferred language</p>
+              <Label className="text-foreground">{t('settings.language')}</Label>
+              <p className="text-sm text-muted-foreground">{t('onboarding.profile.languageSubtitle')}</p>
               <Select
                 value={profileData?.language ?? "en"}
                 onValueChange={(value) => {
+                  i18n.changeLanguage(value);
                   updateProfileMutation.mutate({ language: value });
                 }}
               >
                 <SelectTrigger data-testid="select-language">
-                  <SelectValue placeholder="Select language" />
+                  <SelectValue placeholder={t('onboarding.profile.languageSubtitle')} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="en">English</SelectItem>

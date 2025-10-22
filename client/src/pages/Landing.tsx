@@ -1,10 +1,12 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { MapPin, Users, MessageCircle, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -19,7 +21,7 @@ export default function Landing() {
           <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-spin mb-4">
             <MapPin className="w-12 h-12 text-white" />
           </div>
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -40,8 +42,7 @@ export default function Landing() {
           </h1>
 
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Connect with people nearby in real-time. Network, chat, and build
-            meaningful connections.
+            {t('onboarding.tagline')}
           </p>
 
           <Button
@@ -50,7 +51,7 @@ export default function Landing() {
             onClick={() => (window.location.href = "/api/login")}
             data-testid="button-login"
           >
-            Get Started
+            {t('auth.getStarted')}
           </Button>
         </div>
 

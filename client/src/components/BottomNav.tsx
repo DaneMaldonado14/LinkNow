@@ -1,5 +1,6 @@
 import { Compass, MessageCircle, Users, User, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useTranslation } from "react-i18next";
 
 interface BottomNavProps {
   activeTab: 'discover' | 'messages' | 'connections' | 'profile';
@@ -8,11 +9,13 @@ interface BottomNavProps {
 }
 
 export default function BottomNav({ activeTab, onTabChange, unreadMessages = 0 }: BottomNavProps) {
+  const { t } = useTranslation();
+  
   const tabs = [
-    { id: 'discover' as const, icon: Compass, label: 'Discover' },
-    { id: 'messages' as const, icon: MessageCircle, label: 'Messages' },
-    { id: 'connections' as const, icon: Users, label: 'Connections' },
-    { id: 'profile' as const, icon: User, label: 'Profile' },
+    { id: 'discover' as const, icon: Compass, label: t('navigation.discover') },
+    { id: 'messages' as const, icon: MessageCircle, label: t('navigation.messages') },
+    { id: 'connections' as const, icon: Users, label: t('navigation.connections') },
+    { id: 'profile' as const, icon: User, label: t('profile.viewProfile') },
   ];
 
   return (

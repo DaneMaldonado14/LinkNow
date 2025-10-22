@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -47,6 +48,7 @@ const PREDEFINED_INTERESTS = [
 
 export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [step, setStep] = useState(1);
+  const { t, i18n } = useTranslation();
   
   // Step 1: Basic info
   const [name, setName] = useState("");
@@ -71,6 +73,12 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [distanceStep, setDistanceStep] = useState(distanceToStep(500));
   const [visibilityMode, setVisibilityMode] = useState("Anyone");
   const [language, setLanguage] = useState("en");
+  
+  // Handler to change language immediately when selected
+  const handleLanguageChange = (newLanguage: string) => {
+    setLanguage(newLanguage);
+    i18n.changeLanguage(newLanguage);
+  };
 
   const handleDistanceChange = (step: number) => {
     setDistanceStep(step);
@@ -583,14 +591,14 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
               </div>
 
               <div className="space-y-3">
-                <Label className="text-foreground">Preferred Language</Label>
-                <p className="text-sm text-muted-foreground">Select your preferred language</p>
+                <Label className="text-foreground">{t('onboarding.profile.language')}</Label>
+                <p className="text-sm text-muted-foreground">{t('onboarding.profile.languageSubtitle')}</p>
                 <Select
                   value={language}
-                  onValueChange={setLanguage}
+                  onValueChange={handleLanguageChange}
                 >
                   <SelectTrigger data-testid="select-language-onboarding">
-                    <SelectValue placeholder="Select language" />
+                    <SelectValue placeholder={t('onboarding.profile.languageSubtitle')} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="en">English</SelectItem>
@@ -610,7 +618,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
               disabled={createProfileMutation.isPending}
               data-testid="button-complete-profile"
             >
-              {createProfileMutation.isPending ? "Creating..." : "Complete Profile"}
+              {createProfileMutation.isPending ? t('onboarding.profile.creating') : t('onboarding.profile.completeProfile')}
             </Button>
           </>
         )}
