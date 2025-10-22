@@ -1,0 +1,141 @@
+{
+  "common": {
+    "cancel": "Anile",
+    "save": "Anrejistre",
+    "delete": "Efase",
+    "edit": "Modifye",
+    "done": "Fini",
+    "back": "Retounen",
+    "next": "Pwochen",
+    "continue": "Kontinye",
+    "skip": "Sote",
+    "close": "Fèmen",
+    "loading": "Ap chaje...",
+    "error": "Erè",
+    "success": "Siksè"
+  },
+  "auth": {
+    "getStarted": "Kòmanse",
+    "login": "Konekte",
+    "logout": "Dekonekte",
+    "signUp": "Enskri"
+  },
+  "onboarding": {
+    "welcome": "Byenveni nan LinkNow",
+    "tagline": "Konekte ak moun ki tou pre",
+    "consent": {
+      "title": "Avan Nou Kòmanse",
+      "ageConfirm": "Mwen konfime mwen gen 18 an oswa plis",
+      "termsAgree": "Mwen dakò ak Kondisyon Sèvis yo",
+      "privacyAgree": "Mwen dakò ak Règleman sou Vi Prive a"
+    },
+    "phone": {
+      "title": "Verifye Telefòn Ou",
+      "description": "Antre nimewo telefòn ou pou resevwa yon kòd verifikasyon",
+      "phoneNumber": "Nimewo Telefòn",
+      "sendCode": "Voye Kòd",
+      "verifyCode": "Verifye Kòd",
+      "enterCode": "Antre kòd 6 chif",
+      "skipForNow": "Sote Pou Kounye a"
+    },
+    "profile": {
+      "title": "Kreye Pwofil Ou",
+      "name": "Non",
+      "username": "Non Itilizatè",
+      "bio": "Byografi",
+      "age": "Laj",
+      "gender": "Sèks",
+      "genderMale": "Gason",
+      "genderFemale": "Fi",
+      "genderNonBinary": "Non-Binè",
+      "genderOther": "Lòt",
+      "interests": "Enterè",
+      "interestsSubtitle": "Chwazi oswa ajoute pa ou",
+      "addCustomInterest": "Ajoute enterè pèsonèl",
+      "viewAll": "Gade Tout",
+      "selectedInterests": "Enterè ou yo chwazi",
+      "visibilityMode": "Vizibilite Pwofil",
+      "visibilityAnyone": "Nenpòt Moun",
+      "visibilityFriends": "Zanmi Sèlman",
+      "language": "Lang Prefere",
+      "languageSubtitle": "Chwazi lang ou prefere",
+      "completeProfile": "Konplete Pwofil",
+      "creating": "Ap kreye..."
+    },
+    "premium": {
+      "title": "Chwazi Plan Ou",
+      "basic": "Debaz",
+      "basicFree": "Gratis",
+      "standard": "Estanda",
+      "pro": "Pro",
+      "month": "mwa",
+      "selectPlan": "Chwazi Plan"
+    },
+    "tutorial": {
+      "skip": "Sote Tityorial",
+      "start": "Kòmanse Tityorial",
+      "finish": "Fini Tityorial"
+    }
+  },
+  "navigation": {
+    "discover": "Dekouvri",
+    "messages": "Mesaj",
+    "connections": "Koneksyon",
+    "settings": "Paramèt"
+  },
+  "discover": {
+    "title": "Dekouvri",
+    "nearbyUsers": "Itilizatè Tou Pre",
+    "noUsersFound": "Pa gen itilizatè tou pre",
+    "searchPlaceholder": "Chèche itilizatè...",
+    "viewProfile": "Gade Pwofil",
+    "grid": "Grid",
+    "map": "Kat",
+    "filters": "Filt",
+    "createEvent": "Kreye Evènman",
+    "events": "Evènman"
+  },
+  "messages": {
+    "title": "Mesaj",
+    "noConversations": "Pa gen konvèsasyon ankò",
+    "typePlaceholder": "Ekri yon mesaj...",
+    "send": "Voye"
+  },
+  "connections": {
+    "title": "Koneksyon",
+    "requests": "Demann",
+    "myConnections": "Koneksyon Mwen",
+    "noConnections": "Pa gen koneksyon ankò",
+    "accept": "Aksepte",
+    "decline": "Refize",
+    "unfriend": "Retire Zanmi"
+  },
+  "settings": {
+    "title": "Paramèt",
+    "account": "Kont",
+    "privacy": "Vi Prive",
+    "notifications": "Notifikasyon",
+    "language": "Lang",
+    "deleteAccount": "Efase Kont",
+    "locationTracking": "Swivi Lokalizasyon",
+    "studentVerification": "Verifikasyon Elèv",
+    "addSchoolAccount": "Ajoute Kont Lekòl",
+    "changeUsername": "Chanje Non Itilizatè",
+    "contactSupport": "Kontakte Sipò"
+  },
+  "profile": {
+    "connections": "Koneksyon",
+    "interests": "Enterè",
+    "about": "Sou",
+    "editProfile": "Modifye Pwofil",
+    "viewProfile": "Gade Pwofil",
+    "addPhotos": "Ajoute Foto",
+    "removePhoto": "Retire Foto"
+  },
+  "errors": {
+    "generic": "Gen yon bagay ki pa mache",
+    "networkError": "Erè rezo. Tanpri eseye ankò.",
+    "invalidData": "Done envalid",
+    "unauthorized": "Ou dwe konekte"
+  }
+}

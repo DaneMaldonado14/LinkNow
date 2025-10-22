@@ -1,0 +1,141 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "done": "Hecho",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "continue": "Continuar",
+    "skip": "Omitir",
+    "close": "Cerrar",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito"
+  },
+  "auth": {
+    "getStarted": "Comenzar",
+    "login": "Iniciar Sesión",
+    "logout": "Cerrar Sesión",
+    "signUp": "Registrarse"
+  },
+  "onboarding": {
+    "welcome": "Bienvenido a LinkNow",
+    "tagline": "Conéctate con personas cercanas",
+    "consent": {
+      "title": "Antes de Comenzar",
+      "ageConfirm": "Confirmo que tengo 18 años o más",
+      "termsAgree": "Acepto los Términos de Servicio",
+      "privacyAgree": "Acepto la Política de Privacidad"
+    },
+    "phone": {
+      "title": "Verifica Tu Teléfono",
+      "description": "Ingresa tu número de teléfono para recibir un código de verificación",
+      "phoneNumber": "Número de Teléfono",
+      "sendCode": "Enviar Código",
+      "verifyCode": "Verificar Código",
+      "enterCode": "Ingresa código de 6 dígitos",
+      "skipForNow": "Omitir por Ahora"
+    },
+    "profile": {
+      "title": "Crea Tu Perfil",
+      "name": "Nombre",
+      "username": "Nombre de Usuario",
+      "bio": "Biografía",
+      "age": "Edad",
+      "gender": "Género",
+      "genderMale": "Masculino",
+      "genderFemale": "Femenino",
+      "genderNonBinary": "No Binario",
+      "genderOther": "Otro",
+      "interests": "Intereses",
+      "interestsSubtitle": "Selecciona o agrega los tuyos",
+      "addCustomInterest": "Agregar interés personalizado",
+      "viewAll": "Ver Todos",
+      "selectedInterests": "Tus intereses seleccionados",
+      "visibilityMode": "Visibilidad del Perfil",
+      "visibilityAnyone": "Cualquiera",
+      "visibilityFriends": "Solo Amigos",
+      "language": "Idioma Preferido",
+      "languageSubtitle": "Selecciona tu idioma preferido",
+      "completeProfile": "Completar Perfil",
+      "creating": "Creando..."
+    },
+    "premium": {
+      "title": "Elige Tu Plan",
+      "basic": "Básico",
+      "basicFree": "Gratis",
+      "standard": "Estándar",
+      "pro": "Pro",
+      "month": "mes",
+      "selectPlan": "Seleccionar Plan"
+    },
+    "tutorial": {
+      "skip": "Omitir Tutorial",
+      "start": "Iniciar Tutorial",
+      "finish": "Finalizar Tutorial"
+    }
+  },
+  "navigation": {
+    "discover": "Descubrir",
+    "messages": "Mensajes",
+    "connections": "Conexiones",
+    "settings": "Configuración"
+  },
+  "discover": {
+    "title": "Descubrir",
+    "nearbyUsers": "Usuarios Cercanos",
+    "noUsersFound": "No se encontraron usuarios cercanos",
+    "searchPlaceholder": "Buscar usuarios...",
+    "viewProfile": "Ver Perfil",
+    "grid": "Cuadrícula",
+    "map": "Mapa",
+    "filters": "Filtros",
+    "createEvent": "Crear Evento",
+    "events": "Eventos"
+  },
+  "messages": {
+    "title": "Mensajes",
+    "noConversations": "Aún no hay conversaciones",
+    "typePlaceholder": "Escribe un mensaje...",
+    "send": "Enviar"
+  },
+  "connections": {
+    "title": "Conexiones",
+    "requests": "Solicitudes",
+    "myConnections": "Mis Conexiones",
+    "noConnections": "Aún no hay conexiones",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "unfriend": "Eliminar Amistad"
+  },
+  "settings": {
+    "title": "Configuración",
+    "account": "Cuenta",
+    "privacy": "Privacidad",
+    "notifications": "Notificaciones",
+    "language": "Idioma",
+    "deleteAccount": "Eliminar Cuenta",
+    "locationTracking": "Seguimiento de Ubicación",
+    "studentVerification": "Verificación de Estudiante",
+    "addSchoolAccount": "Agregar Cuenta Escolar",
+    "changeUsername": "Cambiar Nombre de Usuario",
+    "contactSupport": "Contactar Soporte"
+  },
+  "profile": {
+    "connections": "Conexiones",
+    "interests": "Intereses",
+    "about": "Acerca de",
+    "editProfile": "Editar Perfil",
+    "viewProfile": "Ver Perfil",
+    "addPhotos": "Agregar Fotos",
+    "removePhoto": "Eliminar Foto"
+  },
+  "errors": {
+    "generic": "Algo salió mal",
+    "networkError": "Error de red. Por favor, inténtalo de nuevo.",
+    "invalidData": "Datos inválidos proporcionados",
+    "unauthorized": "Debes iniciar sesión"
+  }
+}

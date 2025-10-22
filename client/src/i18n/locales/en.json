@@ -1,0 +1,141 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "done": "Done",
+    "back": "Back",
+    "next": "Next",
+    "continue": "Continue",
+    "skip": "Skip",
+    "close": "Close",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  },
+  "auth": {
+    "getStarted": "Get Started",
+    "login": "Log In",
+    "logout": "Log Out",
+    "signUp": "Sign Up"
+  },
+  "onboarding": {
+    "welcome": "Welcome to LinkNow",
+    "tagline": "Connect with people nearby",
+    "consent": {
+      "title": "Before We Begin",
+      "ageConfirm": "I confirm I am 18 years or older",
+      "termsAgree": "I agree to the Terms of Service",
+      "privacyAgree": "I agree to the Privacy Policy"
+    },
+    "phone": {
+      "title": "Verify Your Phone",
+      "description": "Enter your phone number to receive a verification code",
+      "phoneNumber": "Phone Number",
+      "sendCode": "Send Code",
+      "verifyCode": "Verify Code",
+      "enterCode": "Enter 6-digit code",
+      "skipForNow": "Skip for Now"
+    },
+    "profile": {
+      "title": "Create Your Profile",
+      "name": "Name",
+      "username": "Username",
+      "bio": "Bio",
+      "age": "Age",
+      "gender": "Gender",
+      "genderMale": "Male",
+      "genderFemale": "Female",
+      "genderNonBinary": "Non-Binary",
+      "genderOther": "Other",
+      "interests": "Interests",
+      "interestsSubtitle": "Select or add your own",
+      "addCustomInterest": "Add custom interest",
+      "viewAll": "View All",
+      "selectedInterests": "Your selected interests",
+      "visibilityMode": "Profile Visibility",
+      "visibilityAnyone": "Anyone",
+      "visibilityFriends": "Friends Only",
+      "language": "Preferred Language",
+      "languageSubtitle": "Select your preferred language",
+      "completeProfile": "Complete Profile",
+      "creating": "Creating..."
+    },
+    "premium": {
+      "title": "Choose Your Plan",
+      "basic": "Basic",
+      "basicFree": "Free",
+      "standard": "Standard",
+      "pro": "Pro",
+      "month": "month",
+      "selectPlan": "Select Plan"
+    },
+    "tutorial": {
+      "skip": "Skip Tutorial",
+      "start": "Start Tutorial",
+      "finish": "Finish Tutorial"
+    }
+  },
+  "navigation": {
+    "discover": "Discover",
+    "messages": "Messages",
+    "connections": "Connections",
+    "settings": "Settings"
+  },
+  "discover": {
+    "title": "Discover",
+    "nearbyUsers": "Nearby Users",
+    "noUsersFound": "No users found nearby",
+    "searchPlaceholder": "Search users...",
+    "viewProfile": "View Profile",
+    "grid": "Grid",
+    "map": "Map",
+    "filters": "Filters",
+    "createEvent": "Create Event",
+    "events": "Events"
+  },
+  "messages": {
+    "title": "Messages",
+    "noConversations": "No conversations yet",
+    "typePlaceholder": "Type a message...",
+    "send": "Send"
+  },
+  "connections": {
+    "title": "Connections",
+    "requests": "Requests",
+    "myConnections": "My Connections",
+    "noConnections": "No connections yet",
+    "accept": "Accept",
+    "decline": "Decline",
+    "unfriend": "Unfriend"
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "privacy": "Privacy",
+    "notifications": "Notifications",
+    "language": "Language",
+    "deleteAccount": "Delete Account",
+    "locationTracking": "Location Tracking",
+    "studentVerification": "Student Verification",
+    "addSchoolAccount": "Add School Account",
+    "changeUsername": "Change Username",
+    "contactSupport": "Contact Support"
+  },
+  "profile": {
+    "connections": "Connections",
+    "interests": "Interests",
+    "about": "About",
+    "editProfile": "Edit Profile",
+    "viewProfile": "View Profile",
+    "addPhotos": "Add Photos",
+    "removePhoto": "Remove Photo"
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "networkError": "Network error. Please try again.",
+    "invalidData": "Invalid data provided",
+    "unauthorized": "You must be logged in"
+  }
+}

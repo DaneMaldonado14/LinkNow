@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "@/hooks/useLocation";
+import { useLanguageSync } from "@/hooks/useLanguageSync";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Landing from "@/pages/Landing";
@@ -85,6 +86,9 @@ function Router() {
 
   // Initialize location tracking for authenticated users
   useLocation();
+  
+  // Sync user's language preference with i18n
+  useLanguageSync();
 
   // Calculate transition direction when tab changes
   const handleTabChange = (newTab: 'discover' | 'messages' | 'connections' | 'profile') => {

@@ -13,7 +13,7 @@ interface TutorialStep {
 const tutorialSteps: TutorialStep[] = [
   {
     title: "Welcome to LinkNow!",
-    description: "Connect with people nearby in real-time. LinkNow uses GPS to show you users within 50 feet to 100 miles, making it perfect for events, conferences, and spontaneous networking!",
+    description: "Connect with people nearby in real-time. LinkNow uses GPS to show you users within 50 feet to 100 miles, making it perfect for events, conferences, and networking!",
     icon: <Sparkles className="w-12 h-12 text-cyan-400" />,
   },
   {
@@ -28,7 +28,7 @@ const tutorialSteps: TutorialStep[] = [
   },
   {
     title: "Send Connection Requests",
-    description: "Found someone interesting? Send them a connection request! Once accepted, you can start chatting and building your network.",
+    description: "Found someone interesting? Send them a connection request! Once accepted, you can begin chatting and building your network.",
     icon: <UserPlus className="w-12 h-12 text-purple-400" />,
   },
   {

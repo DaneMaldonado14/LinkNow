@@ -1,0 +1,141 @@
+{
+  "common": {
+    "cancel": "Annuler",
+    "save": "Sauvegarder",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "done": "Terminé",
+    "back": "Retour",
+    "next": "Suivant",
+    "continue": "Continuer",
+    "skip": "Passer",
+    "close": "Fermer",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès"
+  },
+  "auth": {
+    "getStarted": "Commencer",
+    "login": "Se Connecter",
+    "logout": "Se Déconnecter",
+    "signUp": "S'inscrire"
+  },
+  "onboarding": {
+    "welcome": "Bienvenue sur LinkNow",
+    "tagline": "Connectez-vous avec des personnes à proximité",
+    "consent": {
+      "title": "Avant de Commencer",
+      "ageConfirm": "Je confirme avoir 18 ans ou plus",
+      "termsAgree": "J'accepte les Conditions d'Utilisation",
+      "privacyAgree": "J'accepte la Politique de Confidentialité"
+    },
+    "phone": {
+      "title": "Vérifiez Votre Téléphone",
+      "description": "Entrez votre numéro de téléphone pour recevoir un code de vérification",
+      "phoneNumber": "Numéro de Téléphone",
+      "sendCode": "Envoyer le Code",
+      "verifyCode": "Vérifier le Code",
+      "enterCode": "Entrez le code à 6 chiffres",
+      "skipForNow": "Passer pour l'instant"
+    },
+    "profile": {
+      "title": "Créez Votre Profil",
+      "name": "Nom",
+      "username": "Nom d'Utilisateur",
+      "bio": "Biographie",
+      "age": "Âge",
+      "gender": "Genre",
+      "genderMale": "Masculin",
+      "genderFemale": "Féminin",
+      "genderNonBinary": "Non-Binaire",
+      "genderOther": "Autre",
+      "interests": "Intérêts",
+      "interestsSubtitle": "Sélectionnez ou ajoutez les vôtres",
+      "addCustomInterest": "Ajouter un intérêt personnalisé",
+      "viewAll": "Voir Tout",
+      "selectedInterests": "Vos intérêts sélectionnés",
+      "visibilityMode": "Visibilité du Profil",
+      "visibilityAnyone": "Tout le Monde",
+      "visibilityFriends": "Amis Seulement",
+      "language": "Langue Préférée",
+      "languageSubtitle": "Sélectionnez votre langue préférée",
+      "completeProfile": "Compléter le Profil",
+      "creating": "Création..."
+    },
+    "premium": {
+      "title": "Choisissez Votre Plan",
+      "basic": "Basique",
+      "basicFree": "Gratuit",
+      "standard": "Standard",
+      "pro": "Pro",
+      "month": "mois",
+      "selectPlan": "Sélectionner le Plan"
+    },
+    "tutorial": {
+      "skip": "Passer le Tutoriel",
+      "start": "Démarrer le Tutoriel",
+      "finish": "Terminer le Tutoriel"
+    }
+  },
+  "navigation": {
+    "discover": "Découvrir",
+    "messages": "Messages",
+    "connections": "Connexions",
+    "settings": "Paramètres"
+  },
+  "discover": {
+    "title": "Découvrir",
+    "nearbyUsers": "Utilisateurs à Proximité",
+    "noUsersFound": "Aucun utilisateur trouvé à proximité",
+    "searchPlaceholder": "Rechercher des utilisateurs...",
+    "viewProfile": "Voir le Profil",
+    "grid": "Grille",
+    "map": "Carte",
+    "filters": "Filtres",
+    "createEvent": "Créer un Événement",
+    "events": "Événements"
+  },
+  "messages": {
+    "title": "Messages",
+    "noConversations": "Pas encore de conversations",
+    "typePlaceholder": "Tapez un message...",
+    "send": "Envoyer"
+  },
+  "connections": {
+    "title": "Connexions",
+    "requests": "Demandes",
+    "myConnections": "Mes Connexions",
+    "noConnections": "Pas encore de connexions",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "unfriend": "Retirer l'Ami"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "account": "Compte",
+    "privacy": "Confidentialité",
+    "notifications": "Notifications",
+    "language": "Langue",
+    "deleteAccount": "Supprimer le Compte",
+    "locationTracking": "Suivi de Localisation",
+    "studentVerification": "Vérification Étudiante",
+    "addSchoolAccount": "Ajouter un Compte Scolaire",
+    "changeUsername": "Changer le Nom d'Utilisateur",
+    "contactSupport": "Contacter le Support"
+  },
+  "profile": {
+    "connections": "Connexions",
+    "interests": "Intérêts",
+    "about": "À Propos",
+    "editProfile": "Modifier le Profil",
+    "viewProfile": "Voir le Profil",
+    "addPhotos": "Ajouter des Photos",
+    "removePhoto": "Supprimer la Photo"
+  },
+  "errors": {
+    "generic": "Quelque chose s'est mal passé",
+    "networkError": "Erreur réseau. Veuillez réessayer.",
+    "invalidData": "Données invalides fournies",
+    "unauthorized": "Vous devez être connecté"
+  }
+}
