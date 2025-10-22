@@ -11,6 +11,7 @@ import {
   reports,
   events,
   eventAttendees,
+  verificationCodes,
   type User,
   type UpsertUser,
   type Profile,

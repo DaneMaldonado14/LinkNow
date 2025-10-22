@@ -23,7 +23,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { 
   ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
-  Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark, MessageCircleOff, MessageSquarePlus
+  Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark, MessageCircleOff, MessageSquarePlus,
+  GraduationCap, ShieldCheck
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -44,9 +45,10 @@ interface SettingsProps {
   onTermsOfService?: () => void;
   onPrivacyPolicy?: () => void;
   onCommunityGuidelines?: () => void;
+  onSchoolVerification?: () => void;
 }
 
-export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines }: SettingsProps) {
+export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification }: SettingsProps) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -192,6 +194,29 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
               <Bookmark className="w-5 h-5 mr-2" />
               Saved Profiles
             </Button>
+            <div className="pt-2 border-t">
+              <Button
+                variant="secondary"
+                className="w-full justify-start"
+                onClick={() => handleNavigateAway(onSchoolVerification)}
+                data-testid="button-add-school-account"
+              >
+                <GraduationCap className="w-5 h-5 mr-2" />
+                {profileData?.isStudentVerified ? (
+                  <span className="flex items-center gap-2">
+                    School Account
+                    <ShieldCheck className="w-4 h-4 text-primary" />
+                  </span>
+                ) : (
+                  "Add School Account"
+                )}
+              </Button>
+              {profileData?.isStudentVerified && (
+                <p className="text-xs text-muted-foreground mt-2 ml-7">
+                  Verified: {profileData.schoolName} ({profileData.schoolEmail})
+                </p>
+              )}
+            </div>
           </CardContent>
         </Card>
 

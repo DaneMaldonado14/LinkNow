@@ -7,7 +7,8 @@ import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, inse
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { sendVerificationCode, verifyCode } from "./twilio";
-import { sendSupportEmail } from "./email";
+import { sendSupportEmail, sendSchoolVerificationEmail } from "./email";
+import { storeSchoolVerificationCode, verifySchoolCode } from "./schoolVerification";
 
 // WebSocket connection tracking
 const userSockets = new Map<string, WebSocket>();
@@ -1414,6 +1415,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching event status:", error);
       res.status(500).json({ message: "Failed to fetch event status" });
+    }
+  });
+
+  // School verification routes
+  app.post('/api/school/verify/send', isAuthenticated, async (req: any, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      // Validate .edu email
+      if (!email.endsWith('.edu')) {
+        return res.status(400).json({ message: "Email must end with .edu" });
+      }
+
+      // Extract school name from email domain
+      const domain = email.split('@')[1];
+      const schoolName = domain.replace('.edu', '').split('.').pop();
+      const formattedSchoolName = schoolName.charAt(0).toUpperCase() + schoolName.slice(1);
+
+      // Generate 6-digit code
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+
+      // Store verification code (expires in 10 minutes)
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      await storeSchoolVerificationCode(email, code, expiresAt, req.user.claims.sub);
+
+      // Send verification email
+      await sendSchoolVerificationEmail({
+        email,
+        code,
+        schoolName: formattedSchoolName,
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Verification code sent to your .edu email",
+        schoolName: formattedSchoolName
+      });
+    } catch (error) {
+      console.error("Error sending school verification:", error);
+      res.status(500).json({ message: "Failed to send verification code" });
+    }
+  });
+
+  app.post('/api/school/verify/confirm', isAuthenticated, async (req: any, res) => {
+    try {
+      const { email, code } = req.body;
+      const userId = req.user.claims.sub;
+
+      if (!email || !code) {
+        return res.status(400).json({ message: "Email and code are required" });
+      }
+
+      // Verify code
+      const isValid = await verifySchoolCode(email, code);
+
+      if (!isValid) {
+        return res.status(400).json({ message: "Invalid or expired verification code" });
+      }
+
+      // Extract school name from email domain
+      const domain = email.split('@')[1];
+      const schoolName = domain.replace('.edu', '').split('.').pop();
+      const formattedSchoolName = schoolName.charAt(0).toUpperCase() + schoolName.slice(1);
+
+      // Update profile with verified school info
+      const profile = await storage.getProfile(userId);
+      if (profile) {
+        // Convert null values to undefined for updateProfile (TypeScript compatibility)
+        const updateData: any = {
+          ...profile,
+          phoneNumber: profile.phoneNumber ?? undefined,
+          phoneVerified: profile.phoneVerified ?? undefined,
+          schoolEmail: email,
+          isStudentVerified: true,
+          schoolName: formattedSchoolName,
+        };
+        await storage.updateProfile(updateData);
+      }
+
+      res.json({ 
+        success: true, 
+        message: "School email verified successfully",
+        schoolName: formattedSchoolName
+      });
+    } catch (error) {
+      console.error("Error verifying school code:", error);
+      res.status(500).json({ message: "Failed to verify code" });
     }
   });
 

@@ -38,6 +38,9 @@ export const profiles = pgTable("profiles", {
   location: text("location"),
   phoneNumber: varchar("phone_number"),
   phoneVerified: boolean("phone_verified").default(false),
+  schoolEmail: varchar("school_email"),
+  isStudentVerified: boolean("is_student_verified").default(false),
+  schoolName: varchar("school_name"),
   age: integer("age").notNull(),
   bio: text("bio").notNull().default(""),
   photo: text("photo").default(""),
@@ -208,6 +211,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const insertProfileSchema = createInsertSchema(profiles).omit({
   id: true,
   phoneVerified: true,
+  isStudentVerified: true,
   updatedAt: true,
 }).extend({
   age: z.number().min(18, "Must be 18 or older"),
@@ -219,6 +223,7 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
   maxAge: z.number().min(18).max(99).default(99),
   maxDistance: z.number().min(50).max(528000).default(500),
   phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format").optional().or(z.literal('')),
+  schoolEmail: z.string().email().regex(/\.edu$/, "Must be a .edu email address").optional().or(z.literal('')),
   language: z.enum(["en", "es", "ht", "pt", "fr"]).default("en"),
 });
 
@@ -295,6 +300,9 @@ export const insertEventAttendeeSchema = createInsertSchema(eventAttendees).omit
 // Update Schemas
 export const updateProfileSchema = insertProfileSchema.partial().required({ userId: true }).extend({
   phoneVerified: z.boolean().optional(),
+  isStudentVerified: z.boolean().optional(),
+  schoolEmail: z.string().email().regex(/\.edu$/, "Must be a .edu email address").optional().or(z.literal('')),
+  schoolName: z.string().optional().or(z.literal('')),
 });
 
 // Types

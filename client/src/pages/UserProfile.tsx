@@ -2,7 +2,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeft, MapPin, MessageCircle, UserPlus, UserCheck, Instagram, Linkedin, Twitter } from "lucide-react";
+import { ArrowLeft, MapPin, MessageCircle, UserPlus, UserCheck, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -128,9 +128,22 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
 
           <div className="space-y-3">
             <div>
-              <h1 className="text-2xl font-bold text-foreground">
+              <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
                 {profile.name}, {profile.age}
+                {profile.isStudentVerified && (
+                  <Badge variant="secondary" className="text-xs flex items-center gap-1 bg-chart-3/20 text-chart-3 border-chart-3/30">
+                    <GraduationCap className="w-3 h-3" />
+                    Student
+                    <ShieldCheck className="w-3 h-3" />
+                  </Badge>
+                )}
               </h1>
+              {profile.isStudentVerified && profile.schoolName && (
+                <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                  <GraduationCap className="w-4 h-4" />
+                  {profile.schoolName}
+                </p>
+              )}
               {userProfile.distance !== undefined && (
                 <p className="text-sm text-primary flex items-center gap-1 mt-1">
                   <MapPin className="w-4 h-4" />

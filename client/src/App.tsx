@@ -28,6 +28,7 @@ import EditProfile from "@/components/EditProfile";
 import FAQ from "@/pages/FAQ";
 import FAQDetail from "@/pages/FAQDetail";
 import ContactSupport from "@/pages/ContactSupport";
+import SchoolVerification from "@/pages/SchoolVerification";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import CommunityGuidelines from "@/pages/CommunityGuidelines";
@@ -47,6 +48,7 @@ type ViewState =
   | { type: 'faq' }
   | { type: 'faqDetail'; topicId: string }
   | { type: 'contactSupport' }
+  | { type: 'schoolVerification' }
   | { type: 'termsOfService' }
   | { type: 'privacyPolicy' }
   | { type: 'communityGuidelines' };
@@ -219,6 +221,7 @@ function Router() {
           onDeletedChats={() => setViewState({ type: 'deletedChats' })}
           onFAQ={() => setViewState({ type: 'faq' })}
           onContactSupport={() => setViewState({ type: 'contactSupport' })}
+          onSchoolVerification={() => setViewState({ type: 'schoolVerification' })}
           onTermsOfService={() => setViewState({ type: 'termsOfService' })}
           onPrivacyPolicy={() => setViewState({ type: 'privacyPolicy' })}
           onCommunityGuidelines={() => setViewState({ type: 'communityGuidelines' })}
@@ -315,6 +318,16 @@ function Router() {
     return (
       <PageTransition pageKey="contactSupport" direction="none">
         <ContactSupport 
+          onBack={() => setViewState({ type: 'settings' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'schoolVerification') {
+    return (
+      <PageTransition pageKey="schoolVerification" direction="none">
+        <SchoolVerification 
           onBack={() => setViewState({ type: 'settings' })}
         />
       </PageTransition>

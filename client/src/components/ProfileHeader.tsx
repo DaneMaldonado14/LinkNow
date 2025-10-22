@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Settings, MapPin, Instagram, Linkedin, Twitter } from "lucide-react";
+import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 
 interface ProfileHeaderProps {
@@ -14,6 +14,8 @@ interface ProfileHeaderProps {
   connections: number;
   isOnline?: boolean;
   isOwnProfile?: boolean;
+  isStudentVerified?: boolean;
+  schoolName?: string;
   onEditProfile?: () => void;
   onSettings?: () => void;
   onAnalytics?: () => void;
@@ -36,6 +38,8 @@ export default function ProfileHeader({
   connections,
   isOnline = false,
   isOwnProfile = false,
+  isStudentVerified = false,
+  schoolName,
   onEditProfile,
   onSettings,
   onAnalytics,
@@ -94,10 +98,23 @@ export default function ProfileHeader({
 
         <div className="space-y-3">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               {name}
+              {isStudentVerified && (
+                <Badge variant="secondary" className="text-xs flex items-center gap-1 bg-chart-3/20 text-chart-3 border-chart-3/30">
+                  <GraduationCap className="w-3 h-3" />
+                  Student
+                  <ShieldCheck className="w-3 h-3" />
+                </Badge>
+              )}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">{age} years old</p>
+            {isStudentVerified && schoolName && (
+              <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                <GraduationCap className="w-4 h-4" />
+                {schoolName}
+              </p>
+            )}
             {location && (
               <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                 <MapPin className="w-4 h-4" />

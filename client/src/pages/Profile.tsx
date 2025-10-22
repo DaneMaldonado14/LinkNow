@@ -51,6 +51,8 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         connections={totalConnections}
         isOnline={true}
         isOwnProfile={true}
+        isStudentVerified={profile.isStudentVerified || false}
+        schoolName={profile.schoolName || undefined}
         onEditProfile={onEditProfile || (() => console.log('Edit profile'))}
         onSettings={onSettings}
         onAnalytics={onAnalytics}
@@ -131,6 +133,18 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
                 </p>
               </div>
             </div>
+            {profile.isStudentVerified && profile.schoolName && (
+              <div className="flex items-start gap-3">
+                <GraduationCap className="w-5 h-5 text-chart-3 mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="text-xs text-muted-foreground">Verified Student</p>
+                  <p className="text-sm text-foreground font-medium flex items-center gap-1" data-testid="text-verified-student">
+                    {profile.schoolName}
+                    <CheckCircle2 className="w-4 h-4 text-chart-3" />
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </Card>
         </div>
