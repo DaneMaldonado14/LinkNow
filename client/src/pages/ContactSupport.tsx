@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ContactSupportProps {
   onBack: () => void;
@@ -38,18 +39,32 @@ export default function ContactSupport({ onBack }: ContactSupportProps) {
 
     setIsSubmitting(true);
 
-    // Simulate sending support request
-    setTimeout(() => {
+    try {
+      await apiRequest("POST", "/api/support/contact", {
+        email,
+        category,
+        subject,
+        message,
+      });
+
       toast({
         title: "Message Sent",
         description: "Our support team will get back to you within 24 hours",
       });
+
       setSubject("");
       setCategory("");
       setMessage("");
       setEmail("");
+    } catch (error) {
+      toast({
+        title: "Failed to Send",
+        description: "There was an error sending your message. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsSubmitting(false);
-    }, 1000);
+    }
   };
 
   return (

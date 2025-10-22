@@ -7,6 +7,7 @@ import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, inse
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { sendVerificationCode, verifyCode } from "./twilio";
+import { sendSupportEmail } from "./resend";
 
 // WebSocket connection tracking
 const userSockets = new Map<string, WebSocket>();
@@ -1413,6 +1414,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching event status:", error);
       res.status(500).json({ message: "Failed to fetch event status" });
+    }
+  });
+
+  // Contact support route
+  app.post('/api/support/contact', isAuthenticated, async (req: any, res) => {
+    try {
+      const { email, category, subject, message } = req.body;
+      
+      if (!email || !category || !subject || !message) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+
+      await sendSupportEmail({
+        userEmail: email,
+        category,
+        subject,
+        message,
+      });
+
+      res.json({ success: true, message: "Support request sent successfully" });
+    } catch (error) {
+      console.error("Error sending support email:", error);
+      res.status(500).json({ message: "Failed to send support request" });
     }
   });
 

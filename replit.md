@@ -39,6 +39,7 @@ Preferred communication style: Simple, everyday language.
 - **Onboarding**: Multi-step flow: 1) Consent/terms (18+, ToS, Privacy Policy), 2) Phone verification via SMS (required), 3) Profile creation with verified phone/optional email, 4) Premium tier selection, 5) Interactive tutorial (6 steps). Phone verification uses Twilio with server-side validation - backend stores verified phone/email in verification_codes table and enforces during profile creation to prevent client-side bypass. Tutorial completion state tracked in database.
 - **Events**: Full event creation and discovery system with image upload capability integrated into Discover page (both grid and map views), GPS-based proximity, categories, attendance tracking, clickable event cards for detailed view, public/private event creation with friend invitation system for private events, Create Event dialog optimized for mobile (max-w-md, max-h-[70vh]), enhanced visual prominence with semibold titles and subtle borders. Private events are only visible to creator and invited friends.
 - **Reporting**: Report user functionality with categories, descriptions, and evidence photo upload. Dialog optimized for mobile (max-w-sm, max-h-[70vh]) with scrollable content.
+- **Contact Support**: Integrated email support system using Resend to send support requests to support@linknowapp.com. Users can submit categorized support tickets with email replies enabled.
 - **Analytics**: Basic analytics dashboard for user engagement, demographics.
 - **Design Enhancements**: Dark mode, gradient accents, glassmorphism, shimmer loading, refined shadows, map marker animations, San Francisco font, mobile-optimized dialogs, smooth header transitions.
 
@@ -46,6 +47,8 @@ Preferred communication style: Simple, everyday language.
 
 - **Database**: Neon Serverless PostgreSQL (configured for future use).
 - **ORM**: Drizzle ORM.
+- **Email Service**: Resend (for transactional emails to support@linknowapp.com).
+- **SMS Service**: Twilio (for phone verification).
 - **Package Manager**: npm.
 - **Deployment**: Replit.
 - **Fonts**: Google Fonts (Inter family).
