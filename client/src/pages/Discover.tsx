@@ -480,6 +480,11 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
     const profile = user.profile;
     if (!profile) return false;
     
+    // Hide nearby users when location is disabled (only show when searching globally)
+    if (isLocationDisabled && !debouncedSearchQuery) {
+      return false;
+    }
+    
     // When searching globally, skip search and distance filters (already handled by backend)
     // Only apply age and interest filters
     
