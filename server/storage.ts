@@ -56,6 +56,8 @@ export interface IStorage {
   // Profile operations
   getProfile(userId: string): Promise<Profile | undefined>;
   checkUsernameAvailability(username: string, excludeUserId?: string): Promise<boolean>;
+  checkPhoneNumberAvailability(phoneNumber: string, excludeUserId?: string): Promise<boolean>;
+  checkSchoolEmailAvailability(schoolEmail: string, excludeUserId?: string): Promise<boolean>;
   createProfile(profile: InsertProfile): Promise<Profile>;
   updateProfile(profile: UpdateProfile): Promise<Profile | undefined>;
   getUserWithProfile(userId: string): Promise<UserWithProfile | undefined>;
@@ -234,6 +236,42 @@ export class DatabaseStorage implements IStorage {
     if (excludeUserId && profile.userId === excludeUserId) return true;
     
     // Otherwise, username is taken
+    return false;
+  }
+
+  async checkPhoneNumberAvailability(phoneNumber: string, excludeUserId?: string): Promise<boolean> {
+    const query = db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.phoneNumber, phoneNumber));
+    
+    const [profile] = await query.limit(1);
+    
+    // If no profile found, phone number is available
+    if (!profile) return true;
+    
+    // If excludeUserId is provided and matches, it's the same user
+    if (excludeUserId && profile.userId === excludeUserId) return true;
+    
+    // Otherwise, phone number is taken
+    return false;
+  }
+
+  async checkSchoolEmailAvailability(schoolEmail: string, excludeUserId?: string): Promise<boolean> {
+    const query = db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.schoolEmail, schoolEmail));
+    
+    const [profile] = await query.limit(1);
+    
+    // If no profile found, school email is available
+    if (!profile) return true;
+    
+    // If excludeUserId is provided and matches, it's the same user
+    if (excludeUserId && profile.userId === excludeUserId) return true;
+    
+    // Otherwise, school email is taken
     return false;
   }
 

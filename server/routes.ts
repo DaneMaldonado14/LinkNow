@@ -118,12 +118,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get server-verified phone and email (ignores client-supplied values)
       const verified = await storage.getVerifiedPhoneAndEmail(userId);
       
+      // Prepare phone number for uniqueness check
+      const phoneNumber = verified?.phoneNumber || req.body.phoneNumber || '';
+      
+      // Check if phone number is already used by another account
+      if (phoneNumber) {
+        const isPhoneAvailable = await storage.checkPhoneNumberAvailability(phoneNumber, userId);
+        if (!isPhoneAvailable) {
+          return res.status(400).json({ message: "This phone number is already registered to another account" });
+        }
+      }
+      
+      // Check if school email is already used by another account
+      if (req.body.schoolEmail) {
+        const isEmailAvailable = await storage.checkSchoolEmailAvailability(req.body.schoolEmail, userId);
+        if (!isEmailAvailable) {
+          return res.status(400).json({ message: "This student email is already verified on another account" });
+        }
+      }
+      
       // Allow profile creation even without phone verification (temporary for A2P 10DLC registration)
       // If verified, use server-verified data. Otherwise, use client data but mark as unverified.
       const profileData = insertProfileSchema.parse({
         ...req.body,
         userId,
-        phoneNumber: verified?.phoneNumber || req.body.phoneNumber || '',
+        phoneNumber,
         phoneVerified: verified ? true : false,
         email: verified?.email || req.body.email || null,
       });
@@ -158,6 +177,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      
+      // Check phone number uniqueness if being updated
+      if (req.body.phoneNumber) {
+        const isPhoneAvailable = await storage.checkPhoneNumberAvailability(req.body.phoneNumber, userId);
+        if (!isPhoneAvailable) {
+          return res.status(400).json({ message: "This phone number is already registered to another account" });
+        }
+      }
+      
+      // Check student email uniqueness if being updated
+      if (req.body.schoolEmail) {
+        const isEmailAvailable = await storage.checkSchoolEmailAvailability(req.body.schoolEmail, userId);
+        if (!isEmailAvailable) {
+          return res.status(400).json({ message: "This student email is already verified on another account" });
+        }
+      }
       
       const profile = await storage.updateProfile({
         userId,
@@ -1490,6 +1525,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!isValid) {
         return res.status(400).json({ message: "Invalid or expired verification code" });
+      }
+
+      // Check if this school email is already used by another account
+      const isEmailAvailable = await storage.checkSchoolEmailAvailability(email, userId);
+      if (!isEmailAvailable) {
+        return res.status(400).json({ message: "This student email is already verified on another account" });
       }
 
       // Extract school name from email domain
