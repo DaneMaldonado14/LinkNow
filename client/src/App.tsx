@@ -34,6 +34,7 @@ import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import CommunityGuidelines from "@/pages/CommunityGuidelines";
 import AdminDashboard from "@/pages/AdminDashboard";
+import VerifiedAccounts from "@/pages/VerifiedAccounts";
 import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
 
@@ -43,6 +44,7 @@ type ViewState =
   | { type: 'settings' }
   | { type: 'analytics' }
   | { type: 'admin' }
+  | { type: 'verifiedAccounts' }
   | { type: 'choosePlan'; returnTo?: ViewState }
   | { type: 'savedProfiles' }
   | { type: 'blockedUsers' }
@@ -374,7 +376,19 @@ function Router() {
   if (viewState.type === 'admin') {
     return (
       <PageTransition pageKey="admin" direction="none">
-        <AdminDashboard />
+        <AdminDashboard 
+          onViewVerifiedAccounts={() => setViewState({ type: 'verifiedAccounts' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'verifiedAccounts') {
+    return (
+      <PageTransition pageKey="verifiedAccounts" direction="none">
+        <VerifiedAccounts 
+          onBack={() => setViewState({ type: 'admin' })}
+        />
       </PageTransition>
     );
   }

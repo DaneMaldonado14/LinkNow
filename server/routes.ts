@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema } from "@shared/schema";
+import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema, insertReportSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { sendVerificationCode, verifyCode } from "./twilio";
@@ -1257,14 +1257,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/reports', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const reportData = {
+      const reportData = insertReportSchema.parse({
         ...req.body,
         reporterId: userId,
-      };
+      });
       
       const report = await storage.createReport(reportData);
       res.json(report);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid report data", errors: error.errors });
+      }
       console.error("Error creating report:", error);
       res.status(500).json({ message: "Failed to create report" });
     }
