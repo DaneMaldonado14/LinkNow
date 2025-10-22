@@ -517,7 +517,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                     value={[maxAge]}
                     onValueChange={([value]) => setMaxAge(value)}
                     min={minAge + 1}
-                    max={99}
+                    max={100}
                     step={1}
                     className="flex-1"
                     data-testid="slider-max-age"
