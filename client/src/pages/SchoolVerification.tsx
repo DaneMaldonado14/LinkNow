@@ -210,15 +210,33 @@ export default function SchoolVerification({ onBack }: SchoolVerificationProps) 
                 )}
 
                 <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    className="flex-1"
-                    onClick={handleChangeEmail}
-                    disabled={!canChange}
-                    data-testid="button-change-school-email"
-                  >
-                    Change Email
-                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="secondary"
+                        className="flex-1"
+                        disabled={!canChange}
+                        data-testid="button-change-school-email"
+                      >
+                        Change Email
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Change Student Email?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to change your student email? This will remove your current verification and you'll need to verify your new email.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleChangeEmail}>
+                          Yes, Change Email
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                  
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
