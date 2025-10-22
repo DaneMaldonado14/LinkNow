@@ -7,12 +7,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { ArrowLeft, Mail, ShieldCheck, Trash2, AlertCircle } from "lucide-react";
-import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-export default function SchoolVerification() {
-  const [, navigate] = useLocation();
+interface SchoolVerificationProps {
+  onBack: () => void;
+}
+
+export default function SchoolVerification({ onBack }: SchoolVerificationProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -63,7 +65,7 @@ export default function SchoolVerification() {
         title: "Verified!",
         description: "Your student email has been verified successfully",
       });
-      navigate("/settings");
+      onBack();
     },
     onError: (error: any) => {
       toast({
@@ -158,7 +160,7 @@ export default function SchoolVerification() {
       <div className="max-w-lg mx-auto p-6 pt-20">
         <Button
           variant="ghost"
-          onClick={() => navigate("/settings")}
+          onClick={onBack}
           className="mb-4"
           data-testid="button-back"
         >
