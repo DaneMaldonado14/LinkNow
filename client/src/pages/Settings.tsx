@@ -25,7 +25,7 @@ import {
 import { 
   ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
   Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark, MessageCircleOff, MessageSquarePlus,
-  GraduationCap, ShieldCheck, Settings as SettingsIcon
+  GraduationCap, ShieldCheck, Settings as SettingsIcon, Send
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -33,6 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "@/hooks/useLocation";
 import { useTheme } from "@/hooks/useTheme";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
+import FeedbackDialog from "@/components/FeedbackDialog";
 
 interface SettingsProps {
   onBack: () => void;
@@ -59,8 +60,6 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
   const [reportCategory, setReportCategory] = useState("");
   const [reportDescription, setReportDescription] = useState("");
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
-  const [feedbackCategory, setFeedbackCategory] = useState("");
-  const [feedbackText, setFeedbackText] = useState("");
   
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
@@ -191,6 +190,15 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 Admin Panel
               </Button>
             )}
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => setShowFeedbackDialog(true)}
+              data-testid="button-send-feedback"
+            >
+              <Send className="w-5 h-5 mr-2" />
+              Send Feedback
+            </Button>
             <Button
               variant="secondary"
               className="w-full justify-start"
@@ -784,72 +792,10 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
       </AlertDialog>
 
       {/* Send Feedback Dialog */}
-      <AlertDialog open={showFeedbackDialog} onOpenChange={setShowFeedbackDialog}>
-        <AlertDialogContent className="bg-card border-card-border max-w-sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg">Send Feedback</AlertDialogTitle>
-            <AlertDialogDescription className="text-sm">
-              We'd love to hear your thoughts on LinkNow!
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-3 py-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="feedback-category" className="text-sm">Category</Label>
-              <Select value={feedbackCategory} onValueChange={setFeedbackCategory}>
-                <SelectTrigger id="feedback-category" data-testid="select-feedback-category" className="h-9">
-                  <SelectValue placeholder="What's this about?" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="general">General Feedback</SelectItem>
-                  <SelectItem value="feature-suggestion">Feature Suggestion</SelectItem>
-                  <SelectItem value="ui-ux">UI/UX Experience</SelectItem>
-                  <SelectItem value="praise">Praise</SelectItem>
-                  <SelectItem value="improvement">Improvement Idea</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="feedback-text" className="text-sm">Your Feedback</Label>
-              <Textarea
-                id="feedback-text"
-                placeholder="Tell us what you think..."
-                value={feedbackText}
-                onChange={(e) => setFeedbackText(e.target.value)}
-                className="min-h-[100px] resize-none text-sm"
-                data-testid="textarea-feedback"
-              />
-            </div>
-          </div>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel
-              onClick={() => {
-                setFeedbackCategory("");
-                setFeedbackText("");
-              }}
-              data-testid="button-cancel-feedback"
-              className="m-0"
-            >
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                toast({
-                  title: "Feedback Submitted",
-                  description: "Thank you for helping us make LinkNow better!",
-                });
-                setFeedbackCategory("");
-                setFeedbackText("");
-                setShowFeedbackDialog(false);
-              }}
-              disabled={!feedbackCategory || !feedbackText.trim()}
-              data-testid="button-submit-feedback"
-            >
-              Send Feedback
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <FeedbackDialog 
+        open={showFeedbackDialog}
+        onOpenChange={setShowFeedbackDialog}
+      />
     </div>
   );
 }

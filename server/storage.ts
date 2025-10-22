@@ -9,6 +9,7 @@ import {
   savedProfiles,
   blockedUsers,
   reports,
+  feedback,
   events,
   eventAttendees,
   verificationCodes,
@@ -38,6 +39,8 @@ import {
   type InsertBlockedUser,
   type Report,
   type InsertReport,
+  type Feedback,
+  type InsertFeedback,
   type Event,
   type InsertEvent,
   type EventAttendee,
@@ -129,6 +132,11 @@ export interface IStorage {
   // Report operations
   createReport(report: InsertReport): Promise<Report>;
   getReportsByReporter(reporterId: string): Promise<Report[]>;
+  
+  // Feedback operations
+  createFeedback(feedback: InsertFeedback): Promise<Feedback>;
+  getAllFeedback(): Promise<any[]>;
+  updateFeedbackStatus(feedbackId: number, status: string): Promise<void>;
   
   // Event operations
   createEvent(event: InsertEvent): Promise<Event>;
@@ -1406,6 +1414,39 @@ export class DatabaseStorage implements IStorage {
       .from(reports)
       .where(eq(reports.reporterId, reporterId))
       .orderBy(desc(reports.createdAt));
+  }
+
+  // Feedback operations
+  async createFeedback(feedbackData: InsertFeedback): Promise<Feedback> {
+    const [feedbackItem] = await db
+      .insert(feedback)
+      .values(feedbackData)
+      .returning();
+    return feedbackItem;
+  }
+
+  async getAllFeedback(): Promise<any[]> {
+    const allFeedback = await db.select().from(feedback).orderBy(desc(feedback.createdAt));
+    
+    // Get user details for each feedback
+    const feedbackWithUsers = await Promise.all(
+      allFeedback.map(async (item) => {
+        const user = await this.getUserWithProfile(item.userId);
+        return {
+          ...item,
+          user,
+        };
+      })
+    );
+    
+    return feedbackWithUsers;
+  }
+
+  async updateFeedbackStatus(feedbackId: number, status: string): Promise<void> {
+    await db
+      .update(feedback)
+      .set({ status })
+      .where(eq(feedback.id, feedbackId));
   }
 
   // Event operations

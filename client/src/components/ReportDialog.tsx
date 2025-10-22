@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -26,6 +27,7 @@ const REPORT_CATEGORIES = [
 ];
 
 export default function ReportDialog({ userId, userName, open, onOpenChange }: ReportDialogProps) {
+  const [email, setEmail] = useState("");
   const [category, setCategory] = useState(REPORT_CATEGORIES[0]);
   const [description, setDescription] = useState("");
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
@@ -58,6 +60,7 @@ export default function ReportDialog({ userId, userName, open, onOpenChange }: R
         category,
         description,
         evidencePhoto: evidencePhotoUrl,
+        reporterEmail: email || null,
       });
     },
     onSuccess: () => {
@@ -66,6 +69,7 @@ export default function ReportDialog({ userId, userName, open, onOpenChange }: R
         description: "Thank you for helping keep LinkNow safe. We'll review this report.",
       });
       onOpenChange(false);
+      setEmail("");
       setCategory(REPORT_CATEGORIES[0]);
       setDescription("");
       setEvidenceFile(null);
@@ -115,6 +119,21 @@ export default function ReportDialog({ userId, userName, open, onOpenChange }: R
         </DialogHeader>
 
         <div className="space-y-4 mt-4">
+          <div>
+            <Label htmlFor="report-email" className="text-base font-medium">
+              Your Email (optional)
+            </Label>
+            <Input
+              id="report-email"
+              type="email"
+              data-testid="input-report-email"
+              placeholder="your.email@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-2"
+            />
+          </div>
+
           <div>
             <Label className="text-base font-medium">Reason for report</Label>
             <RadioGroup value={category} onValueChange={setCategory} className="mt-3 space-y-2">

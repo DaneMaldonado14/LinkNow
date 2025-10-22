@@ -95,6 +95,44 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
     enabled: !!user,
   });
 
+  // Fetch feedback
+  const { data: feedbackList } = useQuery<any[]>({
+    queryKey: ["/api/admin/feedback"],
+    enabled: !!user,
+  });
+
+  // Combine reports and feedback into a single list
+  const combinedList = useMemo(() => {
+    const items: any[] = [];
+    
+    // Add reports
+    if (reports) {
+      reports.forEach(report => {
+        items.push({
+          ...report,
+          type: 'report',
+          itemId: report.id,
+        });
+      });
+    }
+    
+    // Add feedback
+    if (feedbackList) {
+      feedbackList.forEach(feedback => {
+        items.push({
+          ...feedback,
+          type: 'feedback',
+          itemId: feedback.id,
+        });
+      });
+    }
+    
+    // Sort by createdAt descending
+    items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    
+    return items;
+  }, [reports, feedbackList]);
+
   // Fetch analytics
   const { data: analytics, isLoading: analyticsLoading } = useQuery<any>({
     queryKey: ["/api/admin/analytics"],
@@ -140,6 +178,18 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reports"] });
       toast({ title: "Success", description: "Report status updated" });
+    },
+  });
+
+  // Update feedback status mutation
+  const updateFeedbackMutation = useMutation({
+    mutationFn: async ({ feedbackId, status }: { feedbackId: number; status: string }) => {
+      const res = await apiRequest("POST", `/api/admin/feedback/${feedbackId}/status`, { status });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/feedback"] });
+      toast({ title: "Success", description: "Feedback status updated" });
     },
   });
 
@@ -377,16 +427,17 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
 
             <Card>
               <CardHeader>
-                <CardTitle>Recent Reports</CardTitle>
-                <CardDescription>Review and manage user reports</CardDescription>
+                <CardTitle>Recent Reports & Feedback</CardTitle>
+                <CardDescription>Review and manage user reports and feedback</CardDescription>
               </CardHeader>
               <CardContent>
                 {reportsLoading ? (
-                  <div className="text-center py-8 text-muted-foreground">Loading reports...</div>
-                ) : reports && reports.length > 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">Loading...</div>
+                ) : combinedList && combinedList.length > 0 ? (
                   <Table>
                     <TableHeader>
                       <TableRow>
+                        <TableHead>Type</TableHead>
                         <TableHead>Reporter</TableHead>
                         <TableHead>Reported User</TableHead>
                         <TableHead>Category</TableHead>
@@ -396,38 +447,65 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {reports.slice(0, 20).map((report) => (
-                        <TableRow key={report.id} data-testid={`row-report-${report.id}`}>
-                          <TableCell>{report.reporter?.profile?.name || "Unknown"}</TableCell>
-                          <TableCell>{report.reportedUser?.profile?.name || "Unknown"}</TableCell>
+                      {combinedList.slice(0, 20).map((item) => (
+                        <TableRow key={`${item.type}-${item.itemId}`} data-testid={`row-${item.type}-${item.itemId}`}>
                           <TableCell>
-                            <Badge variant="secondary">{report.category}</Badge>
+                            <Badge variant={item.type === 'report' ? 'destructive' : 'default'}>
+                              {item.type === 'report' ? 'Report' : 'Feedback'}
+                            </Badge>
                           </TableCell>
-                          <TableCell className="max-w-xs truncate">{report.description}</TableCell>
                           <TableCell>
-                            <Badge variant={report.status === "pending" ? "default" : "secondary"}>
-                              {report.status}
+                            {item.type === 'report' 
+                              ? item.reporter?.profile?.name || "Unknown"
+                              : item.user?.profile?.name || "Unknown"}
+                          </TableCell>
+                          <TableCell>
+                            {item.type === 'report' 
+                              ? item.reportedUser?.profile?.name || "Unknown"
+                              : "-"}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{item.category}</Badge>
+                          </TableCell>
+                          <TableCell className="max-w-xs truncate">
+                            {item.type === 'report' ? item.description : item.message}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={item.status === "pending" ? "default" : "secondary"}>
+                              {item.status}
                             </Badge>
                           </TableCell>
                           <TableCell>
                             <div className="flex gap-2">
-                              {report.status === "pending" && (
+                              {item.status === "pending" && (
                                 <Button
                                   size="sm"
                                   variant="default"
-                                  onClick={() => updateReportMutation.mutate({ reportId: report.id, status: "resolved" })}
-                                  data-testid={`button-resolve-report-${report.id}`}
+                                  onClick={() => {
+                                    if (item.type === 'report') {
+                                      updateReportMutation.mutate({ reportId: item.itemId, status: "resolved" });
+                                    } else {
+                                      updateFeedbackMutation.mutate({ feedbackId: item.itemId, status: "resolved" });
+                                    }
+                                  }}
+                                  data-testid={`button-resolve-${item.type}-${item.itemId}`}
                                 >
                                   <CheckCircle className="w-4 h-4 mr-1" />
                                   Resolve
                                 </Button>
                               )}
-                              {report.status === "resolved" && (
+                              {item.status === "resolved" && (
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => updateReportMutation.mutate({ reportId: report.id, status: "pending" })}
-                                  data-testid={`button-reopen-report-${report.id}`}
+                                  onClick={() => {
+                                    if (item.type === 'report') {
+                                      updateReportMutation.mutate({ reportId: item.itemId, status: "pending" });
+                                    } else {
+                                      updateFeedbackMutation.mutate({ feedbackId: item.itemId, status: "pending" });
+                                    }
+                                  }}
+                                  data-testid={`button-reopen-${item.type}-${item.itemId}`}
                                 >
                                   Reopen
                                 </Button>
@@ -439,7 +517,7 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
                     </TableBody>
                   </Table>
                 ) : (
-                  <div className="text-center py-8 text-muted-foreground">No reports found</div>
+                  <div className="text-center py-8 text-muted-foreground">No reports or feedback found</div>
                 )}
               </CardContent>
             </Card>

@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema, insertReportSchema, insertUserActionSchema, insertAuditLogSchema } from "@shared/schema";
+import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema, insertReportSchema, insertFeedbackSchema, insertUserActionSchema, insertAuditLogSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { sendVerificationCode, verifyCode } from "./twilio";
@@ -1284,6 +1284,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Feedback routes
+  app.post('/api/feedback', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const feedbackData = insertFeedbackSchema.parse({
+        ...req.body,
+        userId,
+      });
+      
+      const feedbackItem = await storage.createFeedback(feedbackData);
+      res.json(feedbackItem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid feedback data", errors: error.errors });
+      }
+      console.error("Error creating feedback:", error);
+      res.status(500).json({ message: "Failed to create feedback" });
+    }
+  });
+
   // Events routes
   app.post('/api/events', isAuthenticated, async (req: any, res) => {
     try {
@@ -1703,6 +1723,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating report status:", error);
       res.status(500).json({ message: "Failed to update report status" });
+    }
+  });
+
+  app.get('/api/admin/feedback', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const feedbackList = await storage.getAllFeedback();
+      res.json(feedbackList);
+    } catch (error) {
+      console.error("Error fetching feedback:", error);
+      res.status(500).json({ message: "Failed to fetch feedback" });
+    }
+  });
+
+  app.post('/api/admin/feedback/:id/status', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const feedbackId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!status) {
+        return res.status(400).json({ message: "Status is required" });
+      }
+      
+      await storage.updateFeedbackStatus(feedbackId, status);
+      res.json({ success: true, message: "Feedback status updated" });
+    } catch (error) {
+      console.error("Error updating feedback status:", error);
+      res.status(500).json({ message: "Failed to update feedback status" });
     }
   });
 

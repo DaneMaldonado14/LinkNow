@@ -176,6 +176,17 @@ export const reports = pgTable("reports", {
   category: varchar("category", { length: 100 }).notNull(),
   description: text("description").notNull(),
   evidencePhoto: text("evidence_photo"),
+  reporterEmail: varchar("reporter_email", { length: 255 }),
+  status: varchar("status", { length: 50 }).notNull().default("pending"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const feedback = pgTable("feedback", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  userEmail: varchar("user_email", { length: 255 }).notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  message: text("message").notNull(),
   status: varchar("status", { length: 50 }).notNull().default("pending"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -353,6 +364,15 @@ export const insertReportSchema = createInsertSchema(reports).omit({
   status: true,
 });
 
+export const insertFeedbackSchema = createInsertSchema(feedback).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+}).extend({
+  userEmail: z.string().email("Invalid email format"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+});
+
 export const insertVerificationCodeSchema = createInsertSchema(verificationCodes).omit({
   id: true,
   createdAt: true,
@@ -442,6 +462,9 @@ export type InsertBlockedUser = z.infer<typeof insertBlockedUserSchema>;
 
 export type Report = typeof reports.$inferSelect;
 export type InsertReport = z.infer<typeof insertReportSchema>;
+
+export type Feedback = typeof feedback.$inferSelect;
+export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
 
 export type VerificationCode = typeof verificationCodes.$inferSelect;
 export type InsertVerificationCode = z.infer<typeof insertVerificationCodeSchema>;
