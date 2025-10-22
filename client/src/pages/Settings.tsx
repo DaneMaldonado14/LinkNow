@@ -110,14 +110,8 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
       return await res.json();
     },
     onSuccess: () => {
-      toast({
-        title: "Account Deleted",
-        description: "Your account has been permanently deleted",
-      });
-      // Redirect to landing page after a short delay
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 1500);
+      // Redirect immediately to prevent auth loop
+      window.location.href = "/";
     },
     onError: (error: Error) => {
       toast({
