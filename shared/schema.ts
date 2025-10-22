@@ -49,7 +49,7 @@ export const profiles = pgTable("profiles", {
   
   // Matching preferences
   minAge: integer("min_age").notNull().default(18),
-  maxAge: integer("max_age").notNull().default(99),
+  maxAge: integer("max_age").notNull().default(100),
   maxDistance: integer("max_distance").notNull().default(500), // in feet
   
   // Social media links
@@ -222,8 +222,8 @@ export const insertProfileSchema = createInsertSchema(profiles).omit({
     .min(3, "Username must be at least 3 characters")
     .max(30, "Username must be at most 30 characters")
     .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
-  minAge: z.number().min(18).max(99).default(18),
-  maxAge: z.number().min(18).max(99).default(99),
+  minAge: z.number().min(18).max(100).default(18),
+  maxAge: z.number().min(18).max(100).default(100),
   maxDistance: z.number().min(50).max(528000).default(500),
   phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format").optional().or(z.literal('')),
   schoolEmail: z.string().email().regex(/\.edu$/, "Must be a .edu email address").optional().or(z.literal('')),
