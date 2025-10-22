@@ -6,6 +6,7 @@ export async function sendSchoolVerificationEmail(data: {
   schoolName: string;
 }) {
   console.log('📧 Sending school verification email...');
+  console.log('Using Zoho email:', process.env.ZOHO_EMAIL);
   console.log('Target email:', data.email);
 
   try {
@@ -18,6 +19,12 @@ export async function sendSchoolVerificationEmail(data: {
         pass: process.env.ZOHO_PASSWORD,
       },
     });
+
+    console.log('✅ Transporter created. Testing connection...');
+    
+    // Verify connection
+    await transporter.verify();
+    console.log('✅ SMTP connection verified successfully!');
 
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -35,7 +42,8 @@ export async function sendSchoolVerificationEmail(data: {
       </div>
     `;
 
-    await transporter.sendMail({
+    console.log('📤 Sending email...');
+    const info = await transporter.sendMail({
       from: `"LinkNow" <${process.env.ZOHO_EMAIL}>`,
       to: data.email,
       subject: 'Verify Your Student Email - LinkNow',
@@ -43,9 +51,16 @@ export async function sendSchoolVerificationEmail(data: {
     });
 
     console.log('✅ School verification email sent successfully!');
+    console.log('Message ID:', info.messageId);
+    console.log('Response:', info.response);
+    
     return { success: true };
   } catch (error: any) {
-    console.error('❌ ERROR sending school verification email:', error);
+    console.error('❌ ERROR sending school verification email:');
+    console.error('Error name:', error.name);
+    console.error('Error message:', error.message);
+    console.error('Error code:', error.code);
+    console.error('Full error:', error);
     throw error;
   }
 }
