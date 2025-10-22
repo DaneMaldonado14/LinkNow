@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, Plus, X, Check, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { Camera, Plus, X, Check, Loader2, CheckCircle, XCircle, ChevronRight } from "lucide-react";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
@@ -15,6 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -25,6 +31,7 @@ import {
   distanceToStep, 
   getDistanceLabel 
 } from "@/lib/distanceUtils";
+import { ALL_INTERESTS } from "@/components/FilterDialog";
 
 interface CreateProfileProps {
   onComplete: () => void;
@@ -54,6 +61,7 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [interests, setInterests] = useState<string[]>([]);
   const [currentInterest, setCurrentInterest] = useState("");
   const [showCustomInput, setShowCustomInput] = useState(false);
+  const [showAllInterests, setShowAllInterests] = useState(false);
   const [photoURL, setPhotoURL] = useState<string>("");
   
   // Step 2: Preferences
@@ -389,6 +397,15 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                       </Badge>
                     );
                   })}
+                  <Badge
+                    variant="outline"
+                    className="cursor-pointer transition-all border-primary text-primary hover:bg-primary/10"
+                    onClick={() => setShowAllInterests(true)}
+                    data-testid="badge-view-all-interests"
+                  >
+                    View All
+                    <ChevronRight className="w-3 h-3 ml-1" />
+                  </Badge>
                 </div>
 
                 {/* Selected interests (including custom ones) */}
@@ -598,6 +615,41 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
           </>
         )}
       </div>
+
+      {/* All Interests Dialog */}
+      <Dialog open={showAllInterests} onOpenChange={setShowAllInterests}>
+        <DialogContent className="max-w-sm max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">All Interests</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-wrap gap-2 p-4">
+            {ALL_INTERESTS.map((interest) => (
+              <Badge
+                key={interest}
+                variant={interests.includes(interest) ? "default" : "outline"}
+                className={`cursor-pointer transition-all ${
+                  interests.includes(interest)
+                    ? "bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white"
+                    : ""
+                }`}
+                onClick={() => toggleInterest(interest)}
+                data-testid={`badge-all-interest-${interest.toLowerCase()}`}
+              >
+                {interest}
+              </Badge>
+            ))}
+          </div>
+          <div className="flex justify-end gap-3 p-4 border-t">
+            <Button
+              variant="outline"
+              onClick={() => setShowAllInterests(false)}
+              data-testid="button-close-all-interests"
+            >
+              Done
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
