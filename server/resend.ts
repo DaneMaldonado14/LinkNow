@@ -63,14 +63,9 @@ export async function sendSupportEmail(data: {
       <p style="color: #666; font-size: 12px;">This is a support request from the LinkNow application.</p>
     `;
 
-    // TODO: Change this to support@linknowapp.com once domain is verified in Resend
-    // For now, this sends to the Resend test email. To test with your own email,
-    // replace 'delivered@resend.dev' with your email address
-    const recipientEmail = process.env.SUPPORT_EMAIL || 'delivered@resend.dev';
-    
     const result = await client.emails.send({
       from: `LinkNow Support <${senderEmail}>`,
-      to: recipientEmail,
+      to: 'support@linknowapp.com',
       subject: `[Support] ${data.category}: ${data.subject}`,
       html: emailHtml,
       replyTo: data.userEmail,
