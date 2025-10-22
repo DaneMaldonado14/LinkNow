@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { MapPin, Users, MessageCircle, Zap, Mail, FileText, Shield, Scale } from "lucide-react";
+import { MapPin, Users, MessageCircle, Zap, Mail, FileText, Shield, Scale, Download } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Landing() {
@@ -63,6 +63,15 @@ export default function Landing() {
             data-testid="link-policies-nav"
           >
             Policies
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            className="text-sm"
+            data-testid="button-download"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Download
           </Button>
         </nav>
 

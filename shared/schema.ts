@@ -205,6 +205,62 @@ export const eventAttendees = pgTable("event_attendees", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Moderation Tables
+export const userRoles = pgTable("user_roles", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }).unique(),
+  role: varchar("role", { length: 50 }).notNull().default("user"), // "user", "moderator", "admin"
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const moderationActions = pgTable("moderation_actions", {
+  id: serial("id").primaryKey(),
+  reportId: integer("report_id").references(() => reports.id, { onDelete: "set null" }),
+  moderatorId: varchar("moderator_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  actionType: varchar("action_type", { length: 50 }).notNull(), // "resolved", "dismissed", "banned_user", "warned_user"
+  reason: text("reason"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const userActions = pgTable("user_actions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  moderatorId: varchar("moderator_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  actionType: varchar("action_type", { length: 50 }).notNull(), // "warning", "temp_ban", "perm_ban", "unbanned"
+  reason: text("reason").notNull(),
+  expiresAt: timestamp("expires_at"), // For temp bans
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const auditLogs = pgTable("audit_logs", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "set null" }), // Who performed the action
+  targetUserId: varchar("target_user_id").references(() => users.id, { onDelete: "set null" }), // Who was affected
+  action: varchar("action", { length: 100 }).notNull(),
+  details: jsonb("details"), // Additional context
+  ipAddress: varchar("ip_address", { length: 50 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const analyticsSnapshots = pgTable("analytics_snapshots", {
+  id: serial("id").primaryKey(),
+  date: timestamp("date").notNull().unique(),
+  activeUsers: integer("active_users").notNull().default(0),
+  newUsers: integer("new_users").notNull().default(0),
+  totalUsers: integer("total_users").notNull().default(0),
+  totalConnections: integer("total_connections").notNull().default(0),
+  totalMessages: integer("total_messages").notNull().default(0),
+  totalEvents: integer("total_events").notNull().default(0),
+  reportsOpened: integer("reports_opened").notNull().default(0),
+  reportsClosed: integer("reports_closed").notNull().default(0),
+  totalReports: integer("total_reports").notNull().default(0),
+  bannedUsers: integer("banned_users").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert Schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -295,6 +351,27 @@ export const insertEventSchema = createInsertSchema(events).omit({
   path: ["endTime"],
 });
 
+export const insertModerationActionSchema = createInsertSchema(moderationActions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserActionSchema = createInsertSchema(userActions).omit({
+  id: true,
+  isActive: true,
+  createdAt: true,
+});
+
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAnalyticsSnapshotSchema = createInsertSchema(analyticsSnapshots).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertEventAttendeeSchema = createInsertSchema(eventAttendees).omit({
   id: true,
   createdAt: true,
@@ -349,6 +426,20 @@ export type InsertEvent = z.infer<typeof insertEventSchema>;
 
 export type EventAttendee = typeof eventAttendees.$inferSelect;
 export type InsertEventAttendee = z.infer<typeof insertEventAttendeeSchema>;
+
+export type UserRole = typeof userRoles.$inferSelect;
+
+export type ModerationAction = typeof moderationActions.$inferSelect;
+export type InsertModerationAction = z.infer<typeof insertModerationActionSchema>;
+
+export type UserAction = typeof userActions.$inferSelect;
+export type InsertUserAction = z.infer<typeof insertUserActionSchema>;
+
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+
+export type AnalyticsSnapshot = typeof analyticsSnapshots.$inferSelect;
+export type InsertAnalyticsSnapshot = z.infer<typeof insertAnalyticsSnapshotSchema>;
 
 // Extended types for API responses
 export type UserWithProfile = {
