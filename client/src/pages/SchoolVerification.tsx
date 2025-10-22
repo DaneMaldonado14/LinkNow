@@ -29,8 +29,7 @@ export default function SchoolVerification() {
       setStep("code");
       toast({
         title: "Code Sent",
-        description: `Verification code sent to ${email}. Check your spam/junk folder if you don't see it!`,
-        duration: 8000,
+        description: `Verification code sent to ${email}`,
       });
     },
     onError: (error: any) => {
@@ -160,13 +159,6 @@ export default function SchoolVerification() {
                   </div>
                 </div>
 
-                <div className="p-3 bg-chart-1/10 border border-chart-1/30 rounded-md" data-testid="warning-check-spam">
-                  <p className="text-sm font-medium text-chart-1 mb-1">Check Your Inbox</p>
-                  <p className="text-xs text-muted-foreground">
-                    We sent a 6-digit code to your email. <strong>Check your spam/junk folder</strong> if you don't see it in your inbox.
-                  </p>
-                </div>
-
                 <div className="space-y-2">
                   <Label htmlFor="code">Verification Code</Label>
                   <Input
@@ -207,6 +199,14 @@ export default function SchoolVerification() {
             )}
           </CardContent>
         </Card>
+
+        {step === "code" && (
+          <div className="mt-4 text-center" data-testid="text-check-spam">
+            <p className="text-xs text-muted-foreground">
+              Don't see the email? Check your spam or junk folder.
+            </p>
+          </div>
+        )}
 
         <div className="mt-6 p-4 bg-muted/50 rounded-lg">
           <h3 className="font-semibold mb-2 flex items-center gap-2">
