@@ -1631,6 +1631,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   // Admin routes
+  // Development only: Make current user admin
+  if (process.env.NODE_ENV === 'development') {
+    app.post('/api/admin/make-me-admin', isAuthenticated, async (req: any, res) => {
+      try {
+        const userId = req.user.claims.sub;
+        await storage.setUserRole(userId, 'admin');
+        res.json({ success: true, message: "User is now admin" });
+      } catch (error) {
+        console.error("Error making user admin:", error);
+        res.status(500).json({ message: "Failed to make user admin" });
+      }
+    });
+  }
+
   app.get('/api/admin/check-role', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
