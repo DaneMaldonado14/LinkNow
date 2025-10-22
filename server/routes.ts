@@ -1703,6 +1703,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/admin/school-accounts', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const schoolAccounts = await storage.getSchoolAccounts();
+      res.json(schoolAccounts);
+    } catch (error) {
+      console.error("Error fetching school accounts:", error);
+      res.status(500).json({ message: "Failed to fetch school accounts" });
+    }
+  });
+
+  app.get('/api/admin/premium-users', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const premiumUsers = await storage.getAllPremiumUsers();
+      res.json(premiumUsers);
+    } catch (error) {
+      console.error("Error fetching premium users:", error);
+      res.status(500).json({ message: "Failed to fetch premium users" });
+    }
+  });
+
+  app.get('/api/admin/revenue-stats', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const stats = await storage.getRevenueStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching revenue stats:", error);
+      res.status(500).json({ message: "Failed to fetch revenue stats" });
+    }
+  });
+
+  app.delete('/api/admin/users/:userId', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const userId = req.params.userId;
+      await storage.deleteUser(userId);
+      res.json({ success: true, message: "User deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  app.delete('/api/admin/subscriptions/:userId', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const userId = req.params.userId;
+      await storage.deleteSubscription(userId);
+      res.json({ success: true, message: "Subscription removed successfully" });
+    } catch (error) {
+      console.error("Error removing subscription:", error);
+      res.status(500).json({ message: "Failed to remove subscription" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time messaging

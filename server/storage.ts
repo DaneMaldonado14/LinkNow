@@ -12,6 +12,8 @@ import {
   events,
   eventAttendees,
   verificationCodes,
+  subscriptions,
+  userRoles,
   type User,
   type UpsertUser,
   type Profile,
@@ -38,6 +40,8 @@ import {
   type InsertEvent,
   type EventAttendee,
   type InsertEventAttendee,
+  type Subscription,
+  type InsertSubscription,
   type UserWithProfile,
   type ConnectionWithUser,
   type ConversationPreview,
@@ -135,10 +139,22 @@ export interface IStorage {
   
   // Admin operations
   getUserRole(userId: string): Promise<string>;
+  setUserRole(userId: string, role: string): Promise<void>;
   getAllReports(): Promise<any[]>;
   getAllUsersWithProfiles(): Promise<UserWithProfile[]>;
   getAnalytics(): Promise<any>;
   updateReportStatus(reportId: number, status: string): Promise<void>;
+  
+  // Subscription operations
+  getSubscription(userId: string): Promise<Subscription | undefined>;
+  createSubscription(subscription: InsertSubscription): Promise<Subscription>;
+  updateSubscription(userId: string, updates: Partial<InsertSubscription>): Promise<void>;
+  deleteSubscription(userId: string): Promise<void>;
+  getAllPremiumUsers(): Promise<any[]>;
+  getRevenueStats(): Promise<{ monthlyRevenue: number; activeSubscriptions: number }>;
+  
+  // School account operations
+  getSchoolAccounts(): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1495,13 +1511,32 @@ export class DatabaseStorage implements IStorage {
 
   // Admin operations
   async getUserRole(userId: string): Promise<string> {
-    // For now, hardcode admin user - later you can add role management
-    // Replace with your actual user ID to grant admin access
-    const adminUserIds = [
-      "48486292", // Add your user ID here
-    ];
+    const [userRole] = await db
+      .select()
+      .from(userRoles)
+      .where(eq(userRoles.userId, userId))
+      .limit(1);
     
-    return adminUserIds.includes(userId) ? "admin" : "user";
+    return userRole?.role || "user";
+  }
+
+  async setUserRole(userId: string, role: string): Promise<void> {
+    const existing = await db
+      .select()
+      .from(userRoles)
+      .where(eq(userRoles.userId, userId))
+      .limit(1);
+    
+    if (existing.length > 0) {
+      await db
+        .update(userRoles)
+        .set({ role })
+        .where(eq(userRoles.userId, userId));
+    } else {
+      await db
+        .insert(userRoles)
+        .values({ userId, role });
+    }
   }
 
   async getAllReports(): Promise<any[]> {
@@ -1576,6 +1611,102 @@ export class DatabaseStorage implements IStorage {
       .update(reports)
       .set({ status })
       .where(eq(reports.id, reportId));
+  }
+
+  // Subscription operations
+  async getSubscription(userId: string): Promise<Subscription | undefined> {
+    const [subscription] = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, userId))
+      .limit(1);
+    return subscription;
+  }
+
+  async createSubscription(subscription: InsertSubscription): Promise<Subscription> {
+    const [newSubscription] = await db
+      .insert(subscriptions)
+      .values(subscription)
+      .returning();
+    return newSubscription;
+  }
+
+  async updateSubscription(userId: string, updates: Partial<InsertSubscription>): Promise<void> {
+    await db
+      .update(subscriptions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(subscriptions.userId, userId));
+  }
+
+  async deleteSubscription(userId: string): Promise<void> {
+    await db
+      .delete(subscriptions)
+      .where(eq(subscriptions.userId, userId));
+  }
+
+  async getAllPremiumUsers(): Promise<any[]> {
+    const allSubscriptions = await db.select().from(subscriptions);
+    
+    const usersWithSubscriptions = await Promise.all(
+      allSubscriptions.map(async (subscription) => {
+        const user = await this.getUserWithProfile(subscription.userId);
+        return {
+          ...user,
+          subscription,
+        };
+      })
+    );
+    
+    return usersWithSubscriptions;
+  }
+
+  async getRevenueStats(): Promise<{ monthlyRevenue: number; activeSubscriptions: number }> {
+    const activeSubscriptions = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.status, 'active'));
+    
+    // Calculate monthly revenue
+    const monthlyRevenue = activeSubscriptions.reduce((total, sub) => {
+      if (sub.billingCycle === 'monthly') {
+        return total + (sub.amount || 0);
+      } else if (sub.billingCycle === 'weekly') {
+        // Convert weekly to monthly (4.33 weeks per month)
+        return total + ((sub.amount || 0) * 4.33);
+      }
+      return total;
+    }, 0);
+    
+    return {
+      monthlyRevenue: Math.round(monthlyRevenue * 100) / 100,
+      activeSubscriptions: activeSubscriptions.length,
+    };
+  }
+
+  // School account operations
+  async getSchoolAccounts(): Promise<any[]> {
+    const allProfiles = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.isStudentVerified, true));
+    
+    const schoolAccounts = await Promise.all(
+      allProfiles.map(async (profile) => {
+        const user = await this.getUser(profile.userId);
+        return {
+          userId: profile.userId,
+          name: profile.name,
+          username: profile.username,
+          schoolEmail: profile.schoolEmail,
+          schoolName: profile.schoolName,
+          phoneNumber: profile.phoneNumber,
+          userEmail: user?.email,
+          verifiedAt: profile.updatedAt,
+        };
+      })
+    );
+    
+    return schoolAccounts;
   }
 }
 
