@@ -4,20 +4,31 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Mail, ShieldCheck, Trash2, AlertCircle } from "lucide-react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function SchoolVerification() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [schoolName, setSchoolName] = useState("");
+  const [isChangingEmail, setIsChangingEmail] = useState(false);
+
+  // Get current profile to check verification status
+  const { data: profile } = useQuery({
+    queryKey: ["/api/profile"],
+  });
+
+  const profileData = profile as any;
 
   const sendCodeMutation = useMutation({
     mutationFn: async (email: string) => {
@@ -63,6 +74,31 @@ export default function SchoolVerification() {
     },
   });
 
+  const deleteVerificationMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", "/api/school/verify");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      toast({
+        title: "Verification Removed",
+        description: "Your student verification has been removed",
+      });
+      setStep("email");
+      setEmail("");
+      setCode("");
+      setSchoolName("");
+      setIsChangingEmail(false);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "Failed to remove verification",
+      });
+    },
+  });
+
   const handleSendCode = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.endsWith(".edu")) {
@@ -88,6 +124,34 @@ export default function SchoolVerification() {
     }
     verifyCodeMutation.mutate();
   };
+
+  const handleChangeEmail = () => {
+    // Check if 14 days have passed since last change
+    if (profileData?.lastSchoolEmailChange) {
+      const lastChange = new Date(profileData.lastSchoolEmailChange);
+      const daysSinceChange = Math.floor((Date.now() - lastChange.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (daysSinceChange < 14) {
+        const daysRemaining = 14 - daysSinceChange;
+        toast({
+          variant: "destructive",
+          title: "Cannot Change Yet",
+          description: `You can change your student email in ${daysRemaining} day${daysRemaining !== 1 ? 's' : ''}`,
+        });
+        return;
+      }
+    }
+    
+    // Allow change - set flag to show email form
+    setIsChangingEmail(true);
+    setStep("email");
+    setEmail("");
+  };
+
+  // Check if user is already verified
+  const isVerified = profileData?.isStudentVerified;
+  const canChange = !profileData?.lastSchoolEmailChange || 
+    Math.floor((Date.now() - new Date(profileData.lastSchoolEmailChange).getTime()) / (1000 * 60 * 60 * 24)) >= 14;
 
   return (
     <div className="h-full overflow-auto bg-background">
@@ -118,7 +182,73 @@ export default function SchoolVerification() {
           </CardHeader>
 
           <CardContent>
-            {step === "email" ? (
+            {isVerified && step === "email" && !isChangingEmail ? (
+              <div className="space-y-4">
+                <div className="p-4 bg-chart-3/10 border border-chart-3/30 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-chart-3 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-foreground">Verified Student</p>
+                      <p className="text-sm text-muted-foreground mt-1">{profileData.schoolName}</p>
+                      <p className="text-xs text-muted-foreground">{profileData.schoolEmail}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {!canChange && profileData?.lastSchoolEmailChange && (
+                  <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-500 mt-0.5" />
+                      <p className="text-xs text-amber-600 dark:text-amber-500">
+                        You can change your student email again on{" "}
+                        {new Date(new Date(profileData.lastSchoolEmailChange).getTime() + 14 * 24 * 60 * 60 * 1000).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={handleChangeEmail}
+                    disabled={!canChange}
+                    data-testid="button-change-school-email"
+                  >
+                    Change Email
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="destructive"
+                        className="flex-1"
+                        data-testid="button-delete-verification"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Remove
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Remove Student Verification?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This will remove your verified student badge and school information from your profile. You can verify again later.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => deleteVerificationMutation.mutate()}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          Remove Verification
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </div>
+            ) : step === "email" ? (
               <form onSubmit={handleSendCode} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email">School Email Address</Label>
@@ -201,8 +331,8 @@ export default function SchoolVerification() {
         </Card>
 
         {step === "code" && (
-          <div className="mt-4 text-center" data-testid="text-check-spam">
-            <p className="text-xs text-muted-foreground">
+          <div className="mt-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg" data-testid="text-check-spam">
+            <p className="text-sm font-medium text-amber-600 dark:text-amber-500 text-center">
               Don't see the email? Check your spam or junk folder.
             </p>
           </div>

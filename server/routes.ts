@@ -1422,6 +1422,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/school/verify/send', isAuthenticated, async (req: any, res) => {
     try {
       const { email } = req.body;
+      const userId = req.user.claims.sub;
       
       if (!email) {
         return res.status(400).json({ message: "Email is required" });
@@ -1430,6 +1431,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate .edu email
       if (!email.endsWith('.edu')) {
         return res.status(400).json({ message: "Email must end with .edu" });
+      }
+
+      // Check 14-day cooldown (applies even if verification was removed)
+      const profile = await storage.getProfile(userId);
+      if (profile?.lastSchoolEmailChange) {
+        const daysSinceChange = Math.floor((Date.now() - new Date(profile.lastSchoolEmailChange).getTime()) / (1000 * 60 * 60 * 24));
+        
+        if (daysSinceChange < 14) {
+          const daysRemaining = 14 - daysSinceChange;
+          return res.status(400).json({ 
+            message: `You can change your student email in ${daysRemaining} day${daysRemaining !== 1 ? 's' : ''}` 
+          });
+        }
       }
 
       // Extract school name from email domain
@@ -1494,6 +1508,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           schoolEmail: email,
           isStudentVerified: true,
           schoolName: formattedSchoolName,
+          lastSchoolEmailChange: new Date(),
         };
         await storage.updateProfile(updateData);
       }
@@ -1506,6 +1521,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error verifying school code:", error);
       res.status(500).json({ message: "Failed to verify code" });
+    }
+  });
+
+  // Delete school verification
+  app.delete('/api/school/verify', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      const profile = await storage.getProfile(userId);
+      if (profile) {
+        const updateData: any = {
+          ...profile,
+          phoneNumber: profile.phoneNumber ?? undefined,
+          phoneVerified: profile.phoneVerified ?? undefined,
+          schoolEmail: undefined,
+          isStudentVerified: false,
+          schoolName: undefined,
+        };
+        await storage.updateProfile(updateData);
+      }
+
+      res.json({ success: true, message: "Student verification removed" });
+    } catch (error) {
+      console.error("Error removing school verification:", error);
+      res.status(500).json({ message: "Failed to remove verification" });
     }
   });
 
