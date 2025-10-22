@@ -12,7 +12,7 @@ export default function StudentVerificationDialog({ open, onOpenChange, schoolNa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <div className="p-2 bg-chart-3/10 rounded-lg">

@@ -280,8 +280,6 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                       </Badge>
                     </button>
                   )}
-                  <span className="text-xl text-muted-foreground">✓</span>
-                  <span className="text-xl">👑</span>
                 </div>
                 <p className="text-muted-foreground mt-1">@{user.name.toLowerCase().replace(' ', '_')}</p>
                 {user.isStudentVerified && user.schoolName && (

@@ -1743,7 +1743,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
 
       {/* Location Learn More Dialog */}
       <Dialog open={showLocationLearnMore} onOpenChange={setShowLocationLearnMore}>
-        <DialogContent className="bg-card border-card-border max-w-md">
+        <DialogContent className="bg-card border-card-border max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MapPin className="w-5 h-5 text-primary" />
