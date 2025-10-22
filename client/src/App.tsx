@@ -231,6 +231,7 @@ function Router() {
           onTermsOfService={() => setViewState({ type: 'termsOfService' })}
           onPrivacyPolicy={() => setViewState({ type: 'privacyPolicy' })}
           onCommunityGuidelines={() => setViewState({ type: 'communityGuidelines' })}
+          onAdminPanel={() => setViewState({ type: 'admin' })}
         />
       </PageTransition>
     );

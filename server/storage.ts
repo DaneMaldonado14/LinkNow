@@ -132,6 +132,13 @@ export interface IStorage {
   removeEventAttendee(eventId: number, userId: string): Promise<void>;
   getEventAttendees(eventId: number): Promise<EventAttendee[]>;
   getUserEventStatus(eventId: number, userId: string): Promise<EventAttendee | undefined>;
+  
+  // Admin operations
+  getUserRole(userId: string): Promise<string>;
+  getAllReports(): Promise<any[]>;
+  getAllUsersWithProfiles(): Promise<UserWithProfile[]>;
+  getAnalytics(): Promise<any>;
+  updateReportStatus(reportId: number, status: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1484,6 +1491,91 @@ export class DatabaseStorage implements IStorage {
       )
       .limit(1);
     return attendee;
+  }
+
+  // Admin operations
+  async getUserRole(userId: string): Promise<string> {
+    // For now, hardcode admin user - later you can add role management
+    // Replace with your actual user ID to grant admin access
+    const adminUserIds = [
+      "48486292", // Add your user ID here
+    ];
+    
+    return adminUserIds.includes(userId) ? "admin" : "user";
+  }
+
+  async getAllReports(): Promise<any[]> {
+    const allReports = await db.select().from(reports);
+    
+    // Get user details for each report
+    const reportsWithUsers = await Promise.all(
+      allReports.map(async (report) => {
+        const reporter = await this.getUserWithProfile(report.reporterId);
+        const reportedUser = await this.getUserWithProfile(report.reportedUserId);
+        return {
+          ...report,
+          reporter,
+          reportedUser,
+        };
+      })
+    );
+    
+    return reportsWithUsers;
+  }
+
+  async getAllUsersWithProfiles(): Promise<UserWithProfile[]> {
+    const allUsers = await db.select().from(users);
+    
+    const usersWithProfiles = await Promise.all(
+      allUsers.map(async (user) => {
+        const profile = await this.getProfile(user.id);
+        return {
+          ...user,
+          profile: profile || null,
+        };
+      })
+    );
+    
+    return usersWithProfiles;
+  }
+
+  async getAnalytics(): Promise<any> {
+    // Get counts
+    const allUsers = await db.select().from(users);
+    const allConnections = await db.select().from(connections).where(eq(connections.status, 'accepted'));
+    const allMessages = await db.select().from(messages);
+    const allEvents = await db.select().from(events);
+    const allReports = await db.select().from(reports);
+    
+    // Calculate active users (users with location update in last 24 hours)
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const allProfiles = await db.select().from(profiles);
+    const activeUsers = allProfiles.filter(p => p.lastActivityAt && new Date(p.lastActivityAt) > oneDayAgo);
+    
+    // Calculate new users today
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const newUsers = allUsers.filter(u => u.createdAt && new Date(u.createdAt) >= today);
+    
+    return {
+      totalUsers: allUsers.length,
+      activeUsers: activeUsers.length,
+      newUsers: newUsers.length,
+      totalConnections: allConnections.length,
+      totalMessages: allMessages.length,
+      totalEvents: allEvents.length,
+      totalReports: allReports.length,
+      reportsOpened: allReports.filter(r => r.status === 'pending').length,
+      reportsClosed: allReports.filter(r => r.status === 'resolved').length,
+      bannedUsers: 0, // TODO: Implement when user banning is added
+    };
+  }
+
+  async updateReportStatus(reportId: number, status: string): Promise<void> {
+    await db
+      .update(reports)
+      .set({ status })
+      .where(eq(reports.id, reportId));
   }
 }
 

@@ -25,7 +25,7 @@ import {
 import { 
   ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
   Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark, MessageCircleOff, MessageSquarePlus,
-  GraduationCap, ShieldCheck
+  GraduationCap, ShieldCheck, Settings as SettingsIcon
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -47,9 +47,10 @@ interface SettingsProps {
   onPrivacyPolicy?: () => void;
   onCommunityGuidelines?: () => void;
   onSchoolVerification?: () => void;
+  onAdminPanel?: () => void;
 }
 
-export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification }: SettingsProps) {
+export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification, onAdminPanel }: SettingsProps) {
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
@@ -82,6 +83,12 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["/api/profile"],
+  });
+
+  const { data: userRole } = useQuery({
+    queryKey: ["/api/admin/check-role"],
+    retry: false,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const updateProfileMutation = useMutation({
@@ -173,6 +180,17 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {userRole === 'admin' && (
+              <Button
+                variant="default"
+                className="w-full justify-start bg-gradient-to-r from-primary to-chart-2"
+                onClick={() => handleNavigateAway(onAdminPanel)}
+                data-testid="button-admin-panel"
+              >
+                <SettingsIcon className="w-5 h-5 mr-2" />
+                Admin Panel
+              </Button>
+            )}
             <Button
               variant="secondary"
               className="w-full justify-start"

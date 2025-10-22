@@ -1613,6 +1613,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin authorization middleware
+  const isAdmin = async (req: any, res: any, next: any) => {
+    try {
+      const userId = req.user.claims.sub;
+      const role = await storage.getUserRole(userId);
+      
+      if (role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      next();
+    } catch (error) {
+      console.error("Error checking admin role:", error);
+      res.status(500).json({ message: "Failed to verify admin access" });
+    }
+  };
+
+  // Admin routes
+  app.get('/api/admin/check-role', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const role = await storage.getUserRole(userId);
+      res.json(role);
+    } catch (error) {
+      console.error("Error checking role:", error);
+      res.status(500).json({ message: "Failed to check role" });
+    }
+  });
+
+  app.get('/api/admin/reports', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const reports = await storage.getAllReports();
+      res.json(reports);
+    } catch (error) {
+      console.error("Error fetching reports:", error);
+      res.status(500).json({ message: "Failed to fetch reports" });
+    }
+  });
+
+  app.get('/api/admin/users', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const users = await storage.getAllUsersWithProfiles();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.get('/api/admin/analytics', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const analytics = await storage.getAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  app.post('/api/admin/reports/:id/status', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const reportId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!status) {
+        return res.status(400).json({ message: "Status is required" });
+      }
+      
+      await storage.updateReportStatus(reportId, status);
+      res.json({ success: true, message: "Report status updated" });
+    } catch (error) {
+      console.error("Error updating report status:", error);
+      res.status(500).json({ message: "Failed to update report status" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time messaging
