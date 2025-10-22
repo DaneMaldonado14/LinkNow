@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import StudentVerificationDialog from "@/components/StudentVerificationDialog";
 import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 
@@ -47,6 +49,7 @@ export default function ProfileHeader({
   socialLinks = {}
 }: ProfileHeaderProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+  const [showStudentDialog, setShowStudentDialog] = useState(false);
 
   return (
     <div className="relative">
@@ -101,11 +104,21 @@ export default function ProfileHeader({
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               {name}
               {isStudentVerified && (
-                <Badge variant="secondary" className="text-xs flex items-center gap-1 bg-chart-3/20 text-chart-3 border-chart-3/30">
-                  <GraduationCap className="w-3 h-3" />
-                  Student
-                  <ShieldCheck className="w-3 h-3" />
-                </Badge>
+                <button
+                  onClick={() => setShowStudentDialog(true)}
+                  className="focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-lg"
+                  aria-label="View student verification details"
+                  data-testid="badge-student-verified"
+                >
+                  <Badge 
+                    variant="secondary" 
+                    className="text-xs flex items-center gap-1 bg-chart-3/20 text-chart-3 border-chart-3/30 cursor-pointer hover-elevate active-elevate-2"
+                  >
+                    <GraduationCap className="w-3 h-3" />
+                    Student
+                    <ShieldCheck className="w-3 h-3" />
+                  </Badge>
+                </button>
               )}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">{age} years old</p>
@@ -210,6 +223,12 @@ export default function ProfileHeader({
           )}
         </div>
       </div>
+
+      <StudentVerificationDialog
+        open={showStudentDialog}
+        onOpenChange={setShowStudentDialog}
+        schoolName={schoolName}
+      />
     </div>
   );
 }

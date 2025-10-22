@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield, Flag, UserMinus } from "lucide-react";
+import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield, Flag, UserMinus, GraduationCap, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import StudentVerificationDialog from "@/components/StudentVerificationDialog";
 import ReportDialog from "@/components/ReportDialog";
 import {
   DropdownMenu,
@@ -40,6 +41,8 @@ interface UserPopupProps {
     distance?: number;
     mutualConnections?: number;
     engagementScore?: number;
+    isStudentVerified?: boolean;
+    schoolName?: string;
   };
   onMessage: () => void;
   onAddFriend: () => void;
@@ -49,6 +52,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
   const { toast } = useToast();
   const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
+  const [showStudentDialog, setShowStudentDialog] = useState(false);
 
   // Check if profile is saved
   const { data: isSavedData } = useQuery<{ isSaved: boolean }>({
@@ -257,12 +261,35 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
 
               {/* Name and Age */}
               <div className="text-center px-6">
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex items-center justify-center gap-2 flex-wrap">
                   <h2 className="text-2xl font-bold text-foreground">{user.name}</h2>
+                  {user.isStudentVerified && (
+                    <button
+                      onClick={() => setShowStudentDialog(true)}
+                      className="focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded-lg"
+                      aria-label="View student verification details"
+                      data-testid="badge-student-verified-popup"
+                    >
+                      <Badge 
+                        variant="secondary" 
+                        className="text-xs flex items-center gap-1 bg-chart-3/20 text-chart-3 border-chart-3/30 cursor-pointer hover-elevate active-elevate-2"
+                      >
+                        <GraduationCap className="w-3 h-3" />
+                        Student
+                        <ShieldCheck className="w-3 h-3" />
+                      </Badge>
+                    </button>
+                  )}
                   <span className="text-xl text-muted-foreground">✓</span>
                   <span className="text-xl">👑</span>
                 </div>
                 <p className="text-muted-foreground mt-1">@{user.name.toLowerCase().replace(' ', '_')}</p>
+                {user.isStudentVerified && user.schoolName && (
+                  <p className="text-sm text-muted-foreground flex items-center justify-center gap-1 mt-1">
+                    <GraduationCap className="w-4 h-4" />
+                    {user.schoolName}
+                  </p>
+                )}
                 
                 {/* Engagement Level Badge */}
                 {user.engagementScore !== undefined && (() => {
@@ -414,6 +441,12 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
         userName={user.name}
         open={showReportDialog}
         onOpenChange={setShowReportDialog}
+      />
+
+      <StudentVerificationDialog
+        open={showStudentDialog}
+        onOpenChange={setShowStudentDialog}
+        schoolName={user.schoolName}
       />
     </>
   );
