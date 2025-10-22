@@ -6,6 +6,10 @@ export async function sendSupportEmail(data: {
   subject: string;
   message: string;
 }) {
+  console.log('📧 Starting to send support email...');
+  console.log('Using Zoho email:', process.env.ZOHO_EMAIL);
+  console.log('Target email: support@linknowapp.com');
+
   try {
     // Create transporter using Zoho SMTP
     const transporter = nodemailer.createTransport({
@@ -17,6 +21,12 @@ export async function sendSupportEmail(data: {
         pass: process.env.ZOHO_PASSWORD,
       },
     });
+
+    console.log('✅ Transporter created. Testing connection...');
+    
+    // Verify connection
+    await transporter.verify();
+    console.log('✅ SMTP connection verified successfully!');
 
     const emailHtml = `
       <h2>Support Request from LinkNow</h2>
@@ -30,7 +40,8 @@ export async function sendSupportEmail(data: {
       <p style="color: #666; font-size: 12px;">This is a support request from the LinkNow application.</p>
     `;
 
-    await transporter.sendMail({
+    console.log('📤 Sending email...');
+    const info = await transporter.sendMail({
       from: `"LinkNow Support" <${process.env.ZOHO_EMAIL}>`,
       to: 'support@linknowapp.com',
       subject: `[Support] ${data.category}: ${data.subject}`,
@@ -38,9 +49,17 @@ export async function sendSupportEmail(data: {
       replyTo: data.userEmail,
     });
 
+    console.log('✅ Email sent successfully!');
+    console.log('Message ID:', info.messageId);
+    console.log('Response:', info.response);
+
     return { success: true };
-  } catch (error) {
-    console.error('Error sending support email:', error);
+  } catch (error: any) {
+    console.error('❌ ERROR sending support email:');
+    console.error('Error name:', error.name);
+    console.error('Error message:', error.message);
+    console.error('Error code:', error.code);
+    console.error('Full error:', error);
     throw error;
   }
 }
