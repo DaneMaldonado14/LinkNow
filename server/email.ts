@@ -27,27 +27,48 @@ export async function sendSchoolVerificationEmail(data: {
     console.log('✅ SMTP connection verified successfully!');
 
     const emailHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #00bcd4;">Verify Your Student Email</h2>
-        <p>Hello from LinkNow!</p>
-        <p>You're verifying your student email for <strong>${data.schoolName}</strong>.</p>
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #00bcd4; margin-bottom: 10px;">Student Email Verification</h2>
+        <p style="color: #333; margin-bottom: 15px;">Hello,</p>
+        <p style="color: #333; margin-bottom: 15px;">You requested to verify your student email for <strong>${data.schoolName}</strong> on LinkNow.</p>
         <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
-          <p style="margin: 0; color: #666;">Your verification code is:</p>
+          <p style="margin: 0 0 10px 0; color: #666;">Your verification code:</p>
           <h1 style="margin: 10px 0; color: #00bcd4; font-size: 36px; letter-spacing: 5px;">${data.code}</h1>
         </div>
-        <p>This code will expire in 10 minutes.</p>
-        <p style="color: #999; font-size: 12px; margin-top: 30px;">
-          If you didn't request this verification, you can safely ignore this email.
+        <p style="color: #333; margin-bottom: 10px;">This code expires in 10 minutes.</p>
+        <p style="color: #666; font-size: 14px; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px;">
+          If you did not request this verification, please ignore this email.
         </p>
       </div>
     `;
+
+    // Plain text version for better deliverability
+    const emailText = `
+Student Email Verification - LinkNow
+
+Hello,
+
+You requested to verify your student email for ${data.schoolName} on LinkNow.
+
+Your verification code: ${data.code}
+
+This code expires in 10 minutes.
+
+If you did not request this verification, please ignore this email.
+    `.trim();
 
     console.log('📤 Sending email...');
     const info = await transporter.sendMail({
       from: `"LinkNow" <${process.env.ZOHO_EMAIL}>`,
       to: data.email,
-      subject: 'Verify Your Student Email - LinkNow',
+      subject: 'Student Email Verification - LinkNow',
       html: emailHtml,
+      text: emailText,
+      headers: {
+        'X-Priority': '1',
+        'X-MSMail-Priority': 'High',
+        'Importance': 'high'
+      }
     });
 
     console.log('✅ School verification email sent successfully!');

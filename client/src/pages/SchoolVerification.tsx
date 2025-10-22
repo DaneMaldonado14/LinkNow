@@ -29,7 +29,8 @@ export default function SchoolVerification() {
       setStep("code");
       toast({
         title: "Code Sent",
-        description: `Verification code sent to ${email}`,
+        description: `Verification code sent to ${email}. Check your spam/junk folder if you don't see it!`,
+        duration: 8000,
       });
     },
     onError: (error: any) => {
@@ -157,6 +158,13 @@ export default function SchoolVerification() {
                     <p className="font-medium">{schoolName}</p>
                     <p className="text-sm text-muted-foreground">{email}</p>
                   </div>
+                </div>
+
+                <div className="p-3 bg-chart-1/10 border border-chart-1/30 rounded-md" data-testid="warning-check-spam">
+                  <p className="text-sm font-medium text-chart-1 mb-1">Check Your Inbox</p>
+                  <p className="text-xs text-muted-foreground">
+                    We sent a 6-digit code to your email. <strong>Check your spam/junk folder</strong> if you don't see it in your inbox.
+                  </p>
                 </div>
 
                 <div className="space-y-2">
