@@ -47,19 +47,30 @@ export async function sendSupportEmail(data: {
   try {
     const { client, fromEmail } = await getUncachableResendClient();
     
+    // Use Resend's verified email or the configured fromEmail
+    // For production, verify your domain at https://resend.com/domains
+    const senderEmail = fromEmail || 'onboarding@resend.dev';
+    
     const emailHtml = `
-      <h2>Support Request</h2>
+      <h2>Support Request from LinkNow</h2>
       <p><strong>From:</strong> ${data.userEmail}</p>
       <p><strong>Category:</strong> ${data.category}</p>
       <p><strong>Subject:</strong> ${data.subject}</p>
       <hr />
       <h3>Message:</h3>
       <p>${data.message.replace(/\n/g, '<br>')}</p>
+      <hr />
+      <p style="color: #666; font-size: 12px;">This is a support request from the LinkNow application.</p>
     `;
 
+    // TODO: Change this to support@linknowapp.com once domain is verified in Resend
+    // For now, this sends to the Resend test email. To test with your own email,
+    // replace 'delivered@resend.dev' with your email address
+    const recipientEmail = process.env.SUPPORT_EMAIL || 'delivered@resend.dev';
+    
     const result = await client.emails.send({
-      from: fromEmail,
-      to: 'support@linknowapp.com',
+      from: `LinkNow Support <${senderEmail}>`,
+      to: recipientEmail,
       subject: `[Support] ${data.category}: ${data.subject}`,
       html: emailHtml,
       replyTo: data.userEmail,
