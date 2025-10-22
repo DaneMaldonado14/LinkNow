@@ -5,12 +5,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -49,13 +56,15 @@ import {
   Activity,
   Clock,
   FileText,
-  Calendar,
+  Calendar as CalendarIcon,
   AlertTriangle,
+  Ban,
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Report, UserWithProfile } from "@shared/schema";
+import { format } from "date-fns";
+import type { Report, UserWithProfile, AuditLog } from "@shared/schema";
 
 interface AdminDashboardProps {
   onViewVerifiedAccounts?: () => void;
@@ -69,6 +78,16 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
   const [deleteUserDialog, setDeleteUserDialog] = useState<string | null>(null);
   const [removeSubDialog, setRemoveSubDialog] = useState<string | null>(null);
   const [userSearchQuery, setUserSearchQuery] = useState("");
+  
+  // Ban user dialog state
+  const [banUserDialog, setBanUserDialog] = useState<UserWithProfile | null>(null);
+  const [banActionType, setBanActionType] = useState<'warning' | 'temp_ban' | 'perm_ban'>('warning');
+  const [banReason, setBanReason] = useState("");
+  const [banExpiryDate, setBanExpiryDate] = useState<Date | undefined>(undefined);
+  
+  // Bulk actions state
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  const [bulkDeleteDialog, setBulkDeleteDialog] = useState(false);
 
   // Fetch reports
   const { data: reports, isLoading: reportsLoading } = useQuery<(Report & { reportedUser: UserWithProfile, reporter: UserWithProfile })[]>({
@@ -104,6 +123,12 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
   const { data: revenueStats } = useQuery<{ monthlyRevenue: number; activeSubscriptions: number }>({
     queryKey: ["/api/admin/revenue-stats"],
     enabled: !!user && selectedTab === "analytics",
+  });
+
+  // Fetch audit logs
+  const { data: auditLogs, isLoading: auditLogsLoading } = useQuery<AuditLog[]>({
+    queryKey: ["/api/admin/audit-logs"],
+    enabled: !!user && selectedTab === "system",
   });
 
   // Update report status mutation
@@ -145,6 +170,51 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
     },
   });
 
+  // Ban user mutation
+  const banUserMutation = useMutation({
+    mutationFn: async ({ userId, actionType, reason, expiresAt }: { userId: string; actionType: string; reason: string; expiresAt?: Date }) => {
+      const res = await apiRequest("POST", "/api/admin/ban-user", { userId, actionType, reason, expiresAt: expiresAt?.toISOString() });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/audit-logs"] });
+      toast({ title: "Success", description: "User action applied successfully" });
+      setBanUserDialog(null);
+      setBanReason("");
+      setBanExpiryDate(undefined);
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to apply user action",
+        variant: "destructive"
+      });
+    },
+  });
+
+  // Bulk delete users mutation
+  const bulkDeleteUsersMutation = useMutation({
+    mutationFn: async (userIds: string[]) => {
+      const res = await apiRequest("POST", "/api/admin/bulk-delete-users", { userIds });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/audit-logs"] });
+      toast({ title: "Success", description: `${selectedUserIds.length} users deleted successfully` });
+      setSelectedUserIds([]);
+      setBulkDeleteDialog(false);
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to delete users",
+        variant: "destructive"
+      });
+    },
+  });
+
   // Debounced user search with useMemo
   const filteredUsers = useMemo(() => {
     if (!allUsers) return [];
@@ -163,6 +233,51 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
              phone.includes(query);
     });
   }, [allUsers, userSearchQuery]);
+
+  // Handlers for bulk selection
+  const toggleUserSelection = (userId: string) => {
+    setSelectedUserIds(prev =>
+      prev.includes(userId)
+        ? prev.filter(id => id !== userId)
+        : [...prev, userId]
+    );
+  };
+
+  const toggleAllUsers = () => {
+    if (selectedUserIds.length === filteredUsers.length) {
+      setSelectedUserIds([]);
+    } else {
+      setSelectedUserIds(filteredUsers.map(u => u.id));
+    }
+  };
+
+  // Handle ban user submit
+  const handleBanSubmit = () => {
+    if (!banUserDialog || !banReason.trim()) {
+      toast({
+        title: "Error",
+        description: "Please provide a reason for the action",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (banActionType === 'temp_ban' && !banExpiryDate) {
+      toast({
+        title: "Error",
+        description: "Please select an expiry date for temporary bans",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    banUserMutation.mutate({
+      userId: banUserDialog.id,
+      actionType: banActionType,
+      reason: banReason,
+      expiresAt: banActionType === 'temp_ban' ? banExpiryDate : undefined,
+    });
+  };
 
   if (authLoading) {
     return (
@@ -373,12 +488,45 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
                   />
                 </div>
 
+                {/* Bulk Actions */}
+                {filteredUsers && filteredUsers.length > 0 && (
+                  <div className="flex items-center gap-4 p-4 bg-muted/50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={selectedUserIds.length === filteredUsers.length}
+                        onCheckedChange={toggleAllUsers}
+                        data-testid="checkbox-select-all-users"
+                      />
+                      <span className="text-sm font-medium">Select All</span>
+                    </div>
+                    {selectedUserIds.length > 0 && (
+                      <>
+                        <Badge variant="secondary" data-testid="badge-selected-count">
+                          {selectedUserIds.length} selected
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => setBulkDeleteDialog(true)}
+                          data-testid="button-bulk-delete"
+                        >
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Bulk Delete
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
+
                 {usersLoading ? (
                   <div className="text-center py-8 text-muted-foreground">Loading users...</div>
                 ) : filteredUsers && filteredUsers.length > 0 ? (
                   <Table>
                     <TableHeader>
                       <TableRow>
+                        <TableHead className="w-12">
+                          <span className="sr-only">Select</span>
+                        </TableHead>
                         <TableHead>Name</TableHead>
                         <TableHead>Email</TableHead>
                         <TableHead>Username</TableHead>
@@ -389,6 +537,13 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
                     <TableBody>
                       {filteredUsers.slice(0, 50).map((user) => (
                         <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
+                          <TableCell>
+                            <Checkbox
+                              checked={selectedUserIds.includes(user.id)}
+                              onCheckedChange={() => toggleUserSelection(user.id)}
+                              data-testid={`checkbox-user-${user.id}`}
+                            />
+                          </TableCell>
                           <TableCell>{user.profile?.name || "No profile"}</TableCell>
                           <TableCell>{user.email || "N/A"}</TableCell>
                           <TableCell>{user.profile?.username ? `@${user.profile.username}` : "N/A"}</TableCell>
@@ -403,6 +558,20 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
                               >
                                 <Eye className="w-4 h-4 mr-1" />
                                 View
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="default"
+                                onClick={() => {
+                                  setBanUserDialog(user);
+                                  setBanActionType('warning');
+                                  setBanReason("");
+                                  setBanExpiryDate(undefined);
+                                }}
+                                data-testid={`button-ban-user-${user.id}`}
+                              >
+                                <Ban className="w-4 h-4 mr-1" />
+                                Ban
                               </Button>
                               <Button
                                 size="sm"
@@ -714,6 +883,53 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
                 </CardContent>
               </Card>
             </div>
+
+            {/* Activity Logs Card */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="w-5 h-5" />
+                  Activity Logs
+                </CardTitle>
+                <CardDescription>Recent admin actions and system events</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {auditLogsLoading ? (
+                  <div className="text-center py-8 text-muted-foreground">Loading audit logs...</div>
+                ) : auditLogs && auditLogs.length > 0 ? (
+                  <Table data-testid="table-audit-logs">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Timestamp</TableHead>
+                        <TableHead>Action</TableHead>
+                        <TableHead>User</TableHead>
+                        <TableHead>Target User</TableHead>
+                        <TableHead>Details</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {auditLogs.slice(0, 50).map((log) => (
+                        <TableRow key={log.id} data-testid={`row-audit-log-${log.id}`}>
+                          <TableCell className="text-sm">
+                            {format(new Date(log.createdAt), 'MMM dd, yyyy HH:mm:ss')}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{log.action}</Badge>
+                          </TableCell>
+                          <TableCell className="text-sm">{log.userId || "System"}</TableCell>
+                          <TableCell className="text-sm">{log.targetUserId || "N/A"}</TableCell>
+                          <TableCell className="text-sm max-w-xs truncate">
+                            {log.details ? JSON.stringify(log.details) : "N/A"}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">No audit logs found</div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
@@ -825,6 +1041,120 @@ export default function AdminDashboard({ onViewVerifiedAccounts }: AdminDashboar
               data-testid="button-confirm-remove-sub"
             >
               Remove Subscription
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Ban User Dialog */}
+      <Dialog open={!!banUserDialog} onOpenChange={() => {
+        setBanUserDialog(null);
+        setBanReason("");
+        setBanExpiryDate(undefined);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ban or Warn User</DialogTitle>
+            <DialogDescription>
+              Apply a warning, temporary ban, or permanent ban to {banUserDialog?.profile?.name || "this user"}
+            </DialogDescription>
+          </DialogHeader>
+          {banUserDialog && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="action-type">Action Type</Label>
+                <Select value={banActionType} onValueChange={(value: any) => setBanActionType(value)}>
+                  <SelectTrigger id="action-type" data-testid="select-action-type">
+                    <SelectValue placeholder="Select action type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="warning">Warning</SelectItem>
+                    <SelectItem value="temp_ban">Temporary Ban</SelectItem>
+                    <SelectItem value="perm_ban">Permanent Ban</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="ban-reason">Reason (required)</Label>
+                <Textarea
+                  id="ban-reason"
+                  placeholder="Enter the reason for this action..."
+                  value={banReason}
+                  onChange={(e) => setBanReason(e.target.value)}
+                  rows={4}
+                  data-testid="textarea-ban-reason"
+                />
+              </div>
+
+              {banActionType === 'temp_ban' && (
+                <div className="space-y-2">
+                  <Label>Expiry Date (required for temporary bans)</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                        data-testid="button-select-expiry-date"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {banExpiryDate ? format(banExpiryDate, 'PPP') : "Pick a date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={banExpiryDate}
+                        onSelect={setBanExpiryDate}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setBanUserDialog(null);
+                setBanReason("");
+                setBanExpiryDate(undefined);
+              }}
+              data-testid="button-cancel-ban"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleBanSubmit}
+              disabled={banUserMutation.isPending}
+              data-testid="button-submit-ban"
+            >
+              {banUserMutation.isPending ? "Applying..." : "Apply Action"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Delete Confirmation */}
+      <AlertDialog open={bulkDeleteDialog} onOpenChange={setBulkDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedUserIds.length} Users?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete {selectedUserIds.length} user accounts and all associated data.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-bulk-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => bulkDeleteUsersMutation.mutate(selectedUserIds)}
+              className="bg-destructive hover:bg-destructive/90"
+              data-testid="button-confirm-bulk-delete"
+            >
+              Delete {selectedUserIds.length} Users
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema, insertReportSchema } from "@shared/schema";
+import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema, insertReportSchema, insertUserActionSchema, insertAuditLogSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { sendVerificationCode, verifyCode } from "./twilio";
@@ -1755,6 +1755,154 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error removing subscription:", error);
       res.status(500).json({ message: "Failed to remove subscription" });
+    }
+  });
+
+  // User action (ban/warning) endpoints
+  app.get('/api/admin/user-actions/:userId', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const userId = req.params.userId;
+      const actions = await storage.getUserActions(userId);
+      res.json(actions);
+    } catch (error) {
+      console.error("Error fetching user actions:", error);
+      res.status(500).json({ message: "Failed to fetch user actions" });
+    }
+  });
+
+  app.post('/api/admin/ban-user', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const moderatorId = req.user.claims.sub;
+      const { userId, actionType, reason, expiresAt } = req.body;
+
+      // Validate input
+      if (!userId || !actionType || !reason) {
+        return res.status(400).json({ message: "userId, actionType, and reason are required" });
+      }
+
+      // Cannot ban yourself
+      if (userId === moderatorId) {
+        return res.status(400).json({ message: "You cannot ban yourself" });
+      }
+
+      // Validate action type
+      if (!['warning', 'temp_ban', 'perm_ban'].includes(actionType)) {
+        return res.status(400).json({ message: "Invalid action type" });
+      }
+
+      // Validate expiry date for temp bans
+      if (actionType === 'temp_ban') {
+        if (!expiresAt) {
+          return res.status(400).json({ message: "Temporary bans must have an expiry date" });
+        }
+        const expiryDate = new Date(expiresAt);
+        if (expiryDate <= new Date()) {
+          return res.status(400).json({ message: "Expiry date must be in the future" });
+        }
+      }
+
+      // Validate no expiry for warnings and perm bans
+      if ((actionType === 'warning' || actionType === 'perm_ban') && expiresAt) {
+        return res.status(400).json({ message: `${actionType === 'warning' ? 'Warnings' : 'Permanent bans'} should not have an expiry date` });
+      }
+
+      // Create ban/warning
+      const action = await storage.banUser({
+        userId,
+        moderatorId,
+        actionType,
+        reason,
+        expiresAt: expiresAt ? new Date(expiresAt) : undefined,
+      });
+
+      // Create audit log
+      await storage.createAuditLog({
+        userId: moderatorId,
+        targetUserId: userId,
+        action: `${actionType}_user`,
+        details: { actionType, reason, expiresAt },
+        ipAddress: req.ip,
+      });
+
+      res.json({ success: true, action });
+    } catch (error) {
+      console.error("Error banning user:", error);
+      res.status(500).json({ message: "Failed to ban user" });
+    }
+  });
+
+  app.post('/api/admin/unban-user', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const moderatorId = req.user.claims.sub;
+      const { userId } = req.body;
+
+      if (!userId) {
+        return res.status(400).json({ message: "userId is required" });
+      }
+
+      await storage.unbanUser(userId, moderatorId);
+
+      // Create audit log
+      await storage.createAuditLog({
+        userId: moderatorId,
+        targetUserId: userId,
+        action: 'unban_user',
+        details: { reason: 'Ban removed by moderator' },
+        ipAddress: req.ip,
+      });
+
+      res.json({ success: true, message: "User unbanned successfully" });
+    } catch (error) {
+      console.error("Error unbanning user:", error);
+      res.status(500).json({ message: "Failed to unban user" });
+    }
+  });
+
+  // Audit log endpoints
+  app.get('/api/admin/audit-logs', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 100;
+      const logs = await storage.getAuditLogs(limit);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching audit logs:", error);
+      res.status(500).json({ message: "Failed to fetch audit logs" });
+    }
+  });
+
+  // Bulk delete users endpoint
+  app.post('/api/admin/bulk-delete-users', isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const moderatorId = req.user.claims.sub;
+      const { userIds } = req.body;
+
+      if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
+        return res.status(400).json({ message: "userIds array is required and cannot be empty" });
+      }
+
+      // Cannot delete yourself
+      if (userIds.includes(moderatorId)) {
+        return res.status(400).json({ message: "You cannot delete yourself" });
+      }
+
+      // Delete all users
+      for (const userId of userIds) {
+        await storage.deleteUser(userId);
+      }
+
+      // Create audit log
+      await storage.createAuditLog({
+        userId: moderatorId,
+        targetUserId: null,
+        action: 'bulk_delete_users',
+        details: { userIds, count: userIds.length },
+        ipAddress: req.ip,
+      });
+
+      res.json({ success: true, message: `${userIds.length} users deleted successfully` });
+    } catch (error) {
+      console.error("Error bulk deleting users:", error);
+      res.status(500).json({ message: "Failed to bulk delete users" });
     }
   });
 

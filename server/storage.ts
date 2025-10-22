@@ -14,6 +14,8 @@ import {
   verificationCodes,
   subscriptions,
   userRoles,
+  userActions,
+  auditLogs,
   type User,
   type UpsertUser,
   type Profile,
@@ -42,6 +44,10 @@ import {
   type InsertEventAttendee,
   type Subscription,
   type InsertSubscription,
+  type UserAction,
+  type InsertUserAction,
+  type AuditLog,
+  type InsertAuditLog,
   type UserWithProfile,
   type ConnectionWithUser,
   type ConversationPreview,
@@ -155,6 +161,16 @@ export interface IStorage {
   
   // School account operations
   getSchoolAccounts(): Promise<any[]>;
+  
+  // User action operations (bans, warnings)
+  getActiveBan(userId: string): Promise<UserAction | undefined>;
+  banUser(action: InsertUserAction): Promise<UserAction>;
+  unbanUser(userId: string, moderatorId: string): Promise<void>;
+  getUserActions(userId: string): Promise<UserAction[]>;
+  
+  // Audit log operations
+  getAuditLogs(limit?: number): Promise<AuditLog[]>;
+  createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1707,6 +1723,107 @@ export class DatabaseStorage implements IStorage {
     );
     
     return schoolAccounts;
+  }
+
+  // User action operations (bans, warnings)
+  async getActiveBan(userId: string): Promise<UserAction | undefined> {
+    const [action] = await db
+      .select()
+      .from(userActions)
+      .where(
+        and(
+          eq(userActions.userId, userId),
+          eq(userActions.isActive, true),
+          or(
+            eq(userActions.actionType, 'temp_ban'),
+            eq(userActions.actionType, 'perm_ban')
+          )
+        )
+      )
+      .orderBy(desc(userActions.createdAt))
+      .limit(1);
+    
+    if (!action) return undefined;
+    
+    // Check if temp ban has expired
+    if (action.actionType === 'temp_ban' && action.expiresAt && new Date() > action.expiresAt) {
+      await db
+        .update(userActions)
+        .set({ isActive: false })
+        .where(eq(userActions.id, action.id));
+      return undefined;
+    }
+    
+    return action;
+  }
+
+  async banUser(action: InsertUserAction): Promise<UserAction> {
+    // Deactivate any existing active bans first
+    await db
+      .update(userActions)
+      .set({ isActive: false })
+      .where(
+        and(
+          eq(userActions.userId, action.userId),
+          eq(userActions.isActive, true)
+        )
+      );
+
+    // Create new ban/warning
+    const [newAction] = await db
+      .insert(userActions)
+      .values(action)
+      .returning();
+    
+    return newAction;
+  }
+
+  async unbanUser(userId: string, moderatorId: string): Promise<void> {
+    // Deactivate all active bans
+    await db
+      .update(userActions)
+      .set({ isActive: false })
+      .where(
+        and(
+          eq(userActions.userId, userId),
+          eq(userActions.isActive, true)
+        )
+      );
+
+    // Create unbanned action
+    await db.insert(userActions).values({
+      userId,
+      moderatorId,
+      actionType: 'unbanned',
+      reason: 'Ban removed by moderator',
+      isActive: true,
+    });
+  }
+
+  async getUserActions(userId: string): Promise<UserAction[]> {
+    return await db
+      .select()
+      .from(userActions)
+      .where(eq(userActions.userId, userId))
+      .orderBy(desc(userActions.createdAt));
+  }
+
+  // Audit log operations
+  async getAuditLogs(limit: number = 100): Promise<AuditLog[]> {
+    return await db
+      .select()
+      .from(auditLogs)
+      .orderBy(desc(auditLogs.createdAt))
+      .limit(limit);
+  }
+
+  async createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
+    const [auditLog] = await db
+      .insert(auditLogs)
+      .values(log)
+      .returning();
+    
+    return auditLog;
   }
 }
 
