@@ -33,6 +33,7 @@ import SchoolVerification from "@/pages/SchoolVerification";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import CommunityGuidelines from "@/pages/CommunityGuidelines";
+import AdminDashboard from "@/pages/AdminDashboard";
 import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
 
@@ -41,6 +42,7 @@ type ViewState =
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'settings' }
   | { type: 'analytics' }
+  | { type: 'admin' }
   | { type: 'choosePlan'; returnTo?: ViewState }
   | { type: 'savedProfiles' }
   | { type: 'blockedUsers' }
@@ -364,6 +366,14 @@ function Router() {
         <CommunityGuidelines 
           onBack={() => setViewState({ type: 'settings' })}
         />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'admin') {
+    return (
+      <PageTransition pageKey="admin" direction="none">
+        <AdminDashboard />
       </PageTransition>
     );
   }
