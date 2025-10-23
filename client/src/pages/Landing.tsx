@@ -17,7 +17,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-export default function Landing() {
+interface LandingProps {
+  onGetStarted?: () => void;
+}
+
+export default function Landing({ onGetStarted }: LandingProps) {
   const { isAuthenticated, isLoading } = useAuth();
   const { t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -284,7 +288,7 @@ export default function Landing() {
                 <Button
                   size="lg"
                   className="text-xl px-10 py-5 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-                  onClick={() => (window.location.href = "/api/login")}
+                  onClick={onGetStarted || (() => (window.location.href = "/api/login"))}
                   data-testid="button-login"
                 >
                   Login Now
@@ -593,7 +597,7 @@ export default function Landing() {
             <Button
               size="lg"
               className="text-lg px-10 py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-              onClick={() => (window.location.href = "/api/login")}
+              onClick={onGetStarted || (() => (window.location.href = "/api/login"))}
               data-testid="button-login-bottom"
             >
               Join LinkNow

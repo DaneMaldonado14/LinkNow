@@ -34,33 +34,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Phone verification routes (called by authenticated users during onboarding)
-  // Check if phone number exists in the system
-  app.post('/api/verification/check-phone', isAuthenticated, async (req: any, res) => {
-    try {
-      const { phoneNumber } = req.body;
-      const userId = req.user.claims.sub;
-      
-      if (!phoneNumber) {
-        return res.status(400).json({ message: "Phone number is required" });
-      }
-      
-      // Basic phone number validation (E.164 format)
-      const phoneRegex = /^\+[1-9]\d{1,14}$/;
-      if (!phoneRegex.test(phoneNumber)) {
-        return res.status(400).json({ message: "Invalid phone number format. Please use E.164 format (e.g., +1234567890)" });
-      }
-      
-      // Check if phone number already exists (excluding current user's own phone)
-      const isAvailable = await storage.checkPhoneNumberAvailability(phoneNumber, userId);
-      res.json({ exists: !isAvailable, available: isAvailable });
-    } catch (error: any) {
-      console.error("Error checking phone number:", error);
-      res.status(500).json({ message: "Failed to check phone number" });
-    }
-  });
-
-  app.post('/api/verification/send', isAuthenticated, async (req: any, res) => {
+  // Phone verification routes - NO authentication required (happens BEFORE account creation)
+  app.post('/api/verification/send', async (req: any, res) => {
     try {
       const { phoneNumber } = req.body;
       
@@ -72,6 +47,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const phoneRegex = /^\+[1-9]\d{1,14}$/;
       if (!phoneRegex.test(phoneNumber)) {
         return res.status(400).json({ message: "Invalid phone number format. Please use E.164 format (e.g., +1234567890)" });
+      }
+      
+      // Check if phone number already exists in the system
+      const isAvailable = await storage.checkPhoneNumberAvailability(phoneNumber);
+      if (!isAvailable) {
+        return res.status(400).json({ message: "This phone number is already registered" });
       }
       
       await sendVerificationCode(phoneNumber);
@@ -85,19 +66,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/verification/verify', isAuthenticated, async (req: any, res) => {
+  app.post('/api/verification/verify', async (req: any, res) => {
     try {
-      const { phoneNumber, code, email } = req.body;
-      const userId = req.user.claims.sub;
+      const { phoneNumber, code } = req.body;
       
       if (!phoneNumber || !code) {
         return res.status(400).json({ message: "Phone number and code are required" });
       }
       
-      const result = await verifyCode(phoneNumber, code, userId, email || undefined);
+      // Verify without userId since user hasn't created account yet
+      const result = await verifyCode(phoneNumber, code);
       
       if (result.verified) {
-        // Verification stored server-side - will be checked during profile creation
+        // Verification stored server-side with phone number
         res.json({ success: true, verified: true });
       } else {
         res.status(400).json({ success: false, verified: false, message: "Invalid or expired code" });

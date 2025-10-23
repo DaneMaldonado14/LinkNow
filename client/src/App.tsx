@@ -63,6 +63,7 @@ function Router() {
   const [viewState, setViewState] = useState<ViewState>({ type: 'main', tab: 'discover' });
   const [previousTab, setPreviousTab] = useState<'discover' | 'messages' | 'connections' | 'profile'>('discover');
   const [transitionDirection, setTransitionDirection] = useState<'left' | 'right' | 'none'>('none');
+  const [showPhoneVerification, setShowPhoneVerification] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(() => {
     return localStorage.getItem('phoneVerified') === 'true';
   });
@@ -73,23 +74,15 @@ function Router() {
   const currentUser = user as any;
 
 
-  // Clear onboarding flags when NOT authenticated OR when user doesn't have a profile
+  // Clear onboarding flags when NOT authenticated
   useEffect(() => {
-    // If NOT authenticated, clear all onboarding flags to show landing page
+    // If NOT authenticated, clear premium flag only (keep phone verified status)
     if (!isAuthenticated) {
-      localStorage.removeItem('phoneVerified');
       localStorage.removeItem('premiumOfferShown');
-      setPhoneVerified(false);
       setPremiumOfferShown(false);
+      setShowPhoneVerification(false); // Reset phone verification dialog
     }
-    // If authenticated but no profile (new user), also clear flags
-    else if (isAuthenticated && !currentUser?.profile) {
-      localStorage.removeItem('phoneVerified');
-      localStorage.removeItem('premiumOfferShown');
-      setPhoneVerified(false);
-      setPremiumOfferShown(false);
-    }
-  }, [isAuthenticated, currentUser?.profile]);
+  }, [isAuthenticated]);
 
   // Initialize location tracking for authenticated users
   useLocation();
@@ -118,6 +111,9 @@ function Router() {
   const handlePhoneVerified = () => {
     localStorage.setItem('phoneVerified', 'true');
     setPhoneVerified(true);
+    setShowPhoneVerification(false);
+    // After phone verification, redirect to Replit Auth to create account
+    window.location.href = "/api/login";
   };
 
   const handlePremiumAccept = (tier: 'standard' | 'pro') => {
@@ -189,14 +185,14 @@ function Router() {
     );
   }
 
-  // Show landing page if not authenticated
-  if (!isAuthenticated) {
-    return <Landing />;
+  // Show phone verification dialog when triggered from Landing page
+  if (showPhoneVerification) {
+    return <PhoneVerification onComplete={handlePhoneVerified} />;
   }
 
-  // Show phone verification if user hasn't verified phone yet
-  if (!phoneVerified) {
-    return <PhoneVerification onComplete={handlePhoneVerified} />;
+  // Show landing page if not authenticated
+  if (!isAuthenticated) {
+    return <Landing onGetStarted={() => setShowPhoneVerification(true)} />;
   }
 
   // Show profile creation if user doesn't have a profile
