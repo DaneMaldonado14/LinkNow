@@ -10,6 +10,7 @@ import { useLanguageSync } from "@/hooks/useLanguageSync";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Landing from "@/pages/Landing";
+import Auth from "@/pages/Auth";
 import PhoneVerification from "@/pages/PhoneVerification";
 import CreateProfile from "@/pages/CreateProfile";
 import PremiumOffer from "@/pages/PremiumOffer";
@@ -186,8 +187,12 @@ function Router() {
     );
   }
 
-  // Show landing page if not authenticated
+  // Show auth or landing page if not authenticated
   if (!isAuthenticated) {
+    // Check if the hash is "#auth" to show the auth page
+    if (window.location.hash === '#auth') {
+      return <Auth onSuccess={() => window.location.reload()} />;
+    }
     return <Landing />;
   }
 

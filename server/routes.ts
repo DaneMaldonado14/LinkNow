@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupPasswordAuth, isAuthenticated } from "./passwordAuth";
 import { insertProfileSchema, insertLocationSchema, insertConnectionSchema, insertMessageSchema, insertMessageRequestSchema, insertEventSchema, insertReportSchema, insertFeedbackSchema, insertUserActionSchema, insertAuditLogSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -14,25 +14,8 @@ import { storeSchoolVerificationCode, verifySchoolCode } from "./schoolVerificat
 const userSockets = new Map<string, WebSocket>();
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup Replit Auth
-  await setupAuth(app);
-
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const userWithProfile = await storage.getUserWithProfile(userId);
-      
-      if (!userWithProfile) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      
-      res.json(userWithProfile);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Setup Password Auth
+  await setupPasswordAuth(app);
 
   // Phone verification routes - called by authenticated users during onboarding
   app.post('/api/verification/send', isAuthenticated, async (req: any, res) => {
@@ -69,7 +52,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/verification/verify', isAuthenticated, async (req: any, res) => {
     try {
       const { phoneNumber, code, email } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       if (!phoneNumber || !code) {
         return res.status(400).json({ message: "Phone number and code are required" });
@@ -93,7 +76,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile routes
   app.get('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const profile = await storage.getProfile(userId);
       
       if (!profile) {
@@ -120,7 +103,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       // Get server-verified phone and email (ignores client-supplied values)
       const verified = await storage.getVerifiedPhoneAndEmail(userId);
@@ -183,7 +166,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       // Check phone number uniqueness if being updated
       if (req.body.phoneNumber) {
@@ -219,7 +202,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/profile/tutorial-completed', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       const profile = await storage.updateProfile({
         userId,
@@ -239,7 +222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/profile/dismiss-promo', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       const profile = await storage.updateProfile({
         userId,
@@ -260,7 +243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/profile/username-available', isAuthenticated, async (req: any, res) => {
     try {
       const { username } = req.query;
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       if (!username || typeof username !== 'string') {
         return res.status(400).json({ message: "Username is required" });
@@ -282,7 +265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/profile/username', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { username } = req.body;
       
       if (!username) {
@@ -339,7 +322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       // Delete user and all associated data (cascade)
       await storage.deleteUser(userId);
@@ -360,7 +343,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/profile/:userId', isAuthenticated, async (req: any, res) => {
     try {
       const { userId } = req.params;
-      const currentUserId = req.user.claims.sub;
+      const currentUserId = req.session.userId;
       
       // Check if users are mutually blocked
       const isBlocked = await storage.isUserBlocked(currentUserId, userId);
@@ -438,7 +421,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "photoURL is required" });
     }
 
-    const userId = req.user.claims.sub;
+    const userId = req.session.userId;
 
     try {
       const objectStorageService = new ObjectStorageService();
@@ -470,7 +453,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "photoURL is required" });
     }
 
-    const userId = req.user.claims.sub;
+    const userId = req.session.userId;
 
     try {
       const objectStorageService = new ObjectStorageService();
@@ -508,7 +491,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.delete("/api/profile/photos/:photoPath(*)", isAuthenticated, async (req: any, res) => {
-    const userId = req.user.claims.sub;
+    const userId = req.session.userId;
     const photoPath = `/${req.params.photoPath}`;
 
     try {
@@ -541,7 +524,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Location routes
   app.post('/api/location', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       // Check if user has location enabled
       const profile = await storage.getProfile(userId);
@@ -567,7 +550,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/nearby', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const maxDistance = parseInt(req.query.maxDistance as string) || 500; // default 500ft
       
       const currentLocation = await storage.getLastLocation(userId);
@@ -628,7 +611,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/users/search', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const searchQuery = req.query.q as string;
       
       if (!searchQuery || searchQuery.trim().length === 0) {
@@ -674,7 +657,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Connection routes
   app.post('/api/connections', isAuthenticated, async (req: any, res) => {
     try {
-      const requesterId = req.user.claims.sub;
+      const requesterId = req.session.userId;
       const { receiverId } = req.body;
       
       if (!receiverId) {
@@ -708,7 +691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { status } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       if (!['accepted', 'declined', 'blocked'].includes(status)) {
         return res.status(400).json({ message: "Invalid status" });
@@ -763,7 +746,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/connections', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const connections = await storage.getAcceptedConnections(userId);
       res.json(connections);
     } catch (error) {
@@ -774,7 +757,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/connections/pending-received', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const connections = await storage.getPendingReceivedConnections(userId);
       res.json(connections);
     } catch (error) {
@@ -785,7 +768,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/connections/pending-sent', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const connections = await storage.getPendingSentConnections(userId);
       res.json(connections);
     } catch (error) {
@@ -796,7 +779,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/connections/check/:otherUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       
       const connection = await storage.getConnectionsBetweenUsers(userId, otherUserId);
@@ -818,7 +801,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/connections/:otherUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       
       // Check if connection exists
@@ -838,7 +821,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Message routes
   app.get('/api/messages/:otherUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       const limit = parseInt(req.query.limit as string) || 50;
       
@@ -856,7 +839,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/messages', isAuthenticated, async (req: any, res) => {
     try {
-      const senderId = req.user.claims.sub;
+      const senderId = req.session.userId;
       
       const messageData = insertMessageSchema.parse({
         ...req.body,
@@ -932,7 +915,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const conversations = await storage.getConversations(userId);
       res.json(conversations);
     } catch (error) {
@@ -943,7 +926,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/messages/unread/count', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const count = await storage.getUnreadCount(userId);
       res.json({ count });
     } catch (error) {
@@ -955,7 +938,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Conversation metadata routes
   app.post('/api/conversations/:otherUserId/pin', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       await storage.pinConversation(userId, otherUserId);
       res.json({ success: true });
@@ -967,7 +950,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/conversations/:otherUserId/unpin', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       await storage.unpinConversation(userId, otherUserId);
       res.json({ success: true });
@@ -979,7 +962,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/conversations/:otherUserId/mute', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       await storage.muteConversation(userId, otherUserId);
       res.json({ success: true });
@@ -991,7 +974,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/conversations/:otherUserId/unmute', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       await storage.unmuteConversation(userId, otherUserId);
       res.json({ success: true });
@@ -1003,7 +986,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/conversations/:otherUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       await storage.deleteConversation(userId, otherUserId);
       res.json({ success: true });
@@ -1015,7 +998,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/conversations/deleted', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const deletedConversations = await storage.getDeletedConversations(userId);
       res.json(deletedConversations);
     } catch (error) {
@@ -1026,7 +1009,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/conversations/:otherUserId/restore', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       await storage.restoreConversation(userId, otherUserId);
       res.json({ success: true });
@@ -1038,7 +1021,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/conversations/:otherUserId/metadata', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       const metadata = await storage.getConversationMetadata(userId, otherUserId);
       // Return default values if no metadata exists
@@ -1056,7 +1039,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/conversations/:otherUserId/read-receipts', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { otherUserId } = req.params;
       const { sendReadReceipts } = req.body;
       
@@ -1071,7 +1054,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Message request routes
   app.get('/api/message-requests/received', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const requests = await storage.getReceivedMessageRequests(userId);
       res.json(requests);
     } catch (error) {
@@ -1082,7 +1065,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/message-requests/sent', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const requests = await storage.getSentMessageRequests(userId);
       res.json(requests);
     } catch (error) {
@@ -1093,7 +1076,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/message-requests/:requestId/accept', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const requestId = parseInt(req.params.requestId);
       
       const request = await storage.acceptMessageRequest(requestId);
@@ -1122,7 +1105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/message-requests/:requestId/reject', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const requestId = parseInt(req.params.requestId);
       
       // Get the request first to verify ownership
@@ -1148,7 +1131,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Saved profiles routes
   app.get('/api/saved-profiles', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const savedProfiles = await storage.getSavedProfiles(userId);
       res.json(savedProfiles);
     } catch (error) {
@@ -1159,7 +1142,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/saved-profiles/:savedUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { savedUserId } = req.params;
       
       const savedProfile = await storage.saveProfile({
@@ -1175,7 +1158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/saved-profiles/:savedUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { savedUserId } = req.params;
       
       await storage.unsaveProfile(userId, savedUserId);
@@ -1188,7 +1171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/saved-profiles/check/:savedUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { savedUserId } = req.params;
       
       const isSaved = await storage.isProfileSaved(userId, savedUserId);
@@ -1202,7 +1185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Blocked users routes
   app.get('/api/blocked-users', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const blockedUsers = await storage.getBlockedUsers(userId);
       res.json(blockedUsers);
     } catch (error) {
@@ -1213,7 +1196,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/blocked-users/:blockedUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { blockedUserId } = req.params;
       
       // First, unfriend the user if they're connected
@@ -1236,7 +1219,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/blocked-users/:blockedUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { blockedUserId } = req.params;
       
       await storage.unblockUser(userId, blockedUserId);
@@ -1249,7 +1232,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/blocked-users/check/:blockedUserId', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { blockedUserId } = req.params;
       
       const isBlocked = await storage.isUserBlocked(userId, blockedUserId);
@@ -1263,7 +1246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Reports routes
   app.post('/api/reports', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const reportData = insertReportSchema.parse({
         ...req.body,
         reporterId: userId,
@@ -1282,7 +1265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/reports', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const reports = await storage.getReportsByReporter(userId);
       res.json(reports);
     } catch (error) {
@@ -1294,7 +1277,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Feedback routes
   app.post('/api/feedback', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const feedbackData = insertFeedbackSchema.parse({
         ...req.body,
         userId,
@@ -1314,7 +1297,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Events routes
   app.post('/api/events', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const eventData = insertEventSchema.parse({
         ...req.body,
         creatorId: userId,
@@ -1333,7 +1316,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/events/nearby', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const userLocation = await storage.getLastLocation(userId);
       
       if (!userLocation) {
@@ -1384,7 +1367,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/events/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { id } = req.params;
       
       const event = await storage.getEvent(parseInt(id));
@@ -1406,7 +1389,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/events/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { id } = req.params;
       
       const event = await storage.getEvent(parseInt(id));
@@ -1429,7 +1412,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Event attendee routes
   app.post('/api/events/:id/attend', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { id } = req.params;
       const { status } = req.body;
       
@@ -1448,7 +1431,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/events/:id/attend', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { id } = req.params;
       
       await storage.removeEventAttendee(parseInt(id), userId);
@@ -1472,7 +1455,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/events/:id/status', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const { id } = req.params;
       
       const status = await storage.getUserEventStatus(parseInt(id), userId);
@@ -1487,7 +1470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/school/verify/send', isAuthenticated, async (req: any, res) => {
     try {
       const { email } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       
       if (!email) {
         return res.status(400).json({ message: "Email is required" });
@@ -1521,7 +1504,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Store verification code (expires in 10 minutes)
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-      await storeSchoolVerificationCode(email, code, expiresAt, req.user.claims.sub);
+      await storeSchoolVerificationCode(email, code, expiresAt, req.session.userId);
 
       // Send verification email
       await sendSchoolVerificationEmail({
@@ -1544,7 +1527,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/school/verify/confirm', isAuthenticated, async (req: any, res) => {
     try {
       const { email, code } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
 
       if (!email || !code) {
         return res.status(400).json({ message: "Email and code are required" });
@@ -1598,7 +1581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Delete school verification
   app.delete('/api/school/verify', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
 
       const profile = await storage.getProfile(userId);
       if (profile) {
@@ -1646,7 +1629,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin authorization middleware
   const isAdmin = async (req: any, res: any, next: any) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const role = await storage.getUserRole(userId);
       
       if (role !== 'admin') {
@@ -1665,7 +1648,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   if (process.env.NODE_ENV === 'development') {
     app.post('/api/admin/make-me-admin', isAuthenticated, async (req: any, res) => {
       try {
-        const userId = req.user.claims.sub;
+        const userId = req.session.userId;
         await storage.setUserRole(userId, 'admin');
         res.json({ success: true, message: "User is now admin" });
       } catch (error) {
@@ -1677,7 +1660,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/admin/check-role', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.session.userId;
       const role = await storage.getUserRole(userId);
       res.json(role);
     } catch (error) {
@@ -1826,7 +1809,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/ban-user', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const moderatorId = req.user.claims.sub;
+      const moderatorId = req.session.userId;
       const { userId, actionType, reason, expiresAt } = req.body;
 
       // Validate input
@@ -1887,7 +1870,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/unban-user', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const moderatorId = req.user.claims.sub;
+      const moderatorId = req.session.userId;
       const { userId } = req.body;
 
       if (!userId) {
@@ -1927,7 +1910,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Bulk delete users endpoint
   app.post('/api/admin/bulk-delete-users', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const moderatorId = req.user.claims.sub;
+      const moderatorId = req.session.userId;
       const { userIds } = req.body;
 
       if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {

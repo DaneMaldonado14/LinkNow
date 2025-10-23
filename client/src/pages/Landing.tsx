@@ -26,7 +26,7 @@ export default function Landing() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      window.location.reload();
+      window.location.href = "/";
     }
   }, [isAuthenticated, isLoading]);
 
@@ -284,13 +284,13 @@ export default function Landing() {
                 <Button
                   size="lg"
                   className="text-xl px-10 py-5 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-                  onClick={() => (window.location.href = "/api/login")}
+                  onClick={() => (window.location.href = "/#auth")}
                   data-testid="button-login"
                 >
                   Login Now
                 </Button>
                 <p className="text-sm text-muted-foreground text-center">
-                  Secure authentication powered by Replit Auth
+                  Secure and encrypted authentication
                 </p>
               </div>
             </div>
@@ -591,7 +591,7 @@ export default function Landing() {
                   if (isAuthenticated) {
                     window.location.href = "/";
                   } else {
-                    window.location.href = "/api/login";
+                    window.location.href = "/#auth";
                   }
                 }}
                 data-testid="button-get-started-premium"
@@ -612,7 +612,7 @@ export default function Landing() {
             <Button
               size="lg"
               className="text-lg px-10 py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-              onClick={() => (window.location.href = "/api/login")}
+              onClick={() => (window.location.href = "/#auth")}
               data-testid="button-login-bottom"
             >
               Join LinkNow
@@ -633,7 +633,7 @@ export default function Landing() {
                   Email: <a href="mailto:support@linknowapp.com" className="text-primary hover:underline">support@linknowapp.com</a>
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Secure authentication powered by Replit Auth
+                  Secure and encrypted authentication
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">

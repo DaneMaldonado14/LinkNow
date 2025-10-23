@@ -60,8 +60,11 @@ import { db } from "./db";
 import { eq, and, or, sql, desc, asc } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations (Required for Replit Auth)
+  // User operations (Required for Replit Auth and Password Auth)
   getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByPhoneNumber(phoneNumber: string): Promise<User | undefined>;
+  createUser(user: { email: string; password: string }): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
   deleteUser(userId: string): Promise<void>;
   getVerifiedPhoneAndEmail(userId: string): Promise<{ phoneNumber: string; email: string | null } | undefined>;
@@ -257,6 +260,39 @@ export class DatabaseStorage implements IStorage {
       phoneNumber: verification.phoneNumber,
       email: verification.email || null,
     };
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+    return user;
+  }
+
+  async getUserByPhoneNumber(phoneNumber: string): Promise<User | undefined> {
+    // Find user by phone number in their profile
+    const [profile] = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.phoneNumber, phoneNumber));
+    
+    if (!profile) {
+      return undefined;
+    }
+
+    return this.getUser(profile.userId);
+  }
+
+  async createUser(userData: { email: string; password: string }): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values({
+        email: userData.email,
+        password: userData.password,
+      })
+      .returning();
+    return user;
   }
 
   // Profile operations
