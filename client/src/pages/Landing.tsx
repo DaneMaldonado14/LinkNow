@@ -562,14 +562,27 @@ export default function Landing() {
               <h2 className="text-3xl font-bold mb-4 text-foreground">
                 Premium Features Available
               </h2>
-              <p className="text-lg mb-6 text-muted-foreground">
+              {/* Desktop description */}
+              <p className="hidden md:block text-lg mb-6 text-muted-foreground">
                 Unlock exclusive premium features like Advanced Analytics, Interest-Based Matching, and Profile Boost to elevate your visibility, connect with the right people, and make every interaction count.
               </p>
-              <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground mb-6">
+              {/* Desktop horizontal list */}
+              <div className="hidden md:flex flex-wrap justify-center gap-4 text-sm text-muted-foreground mb-6">
                 <span>✓ Unlimited Connections</span>
                 <span>✓ Advanced Analytics</span>
                 <span>✓ Priority Support</span>
                 <span>✓ Profile Boost</span>
+              </div>
+              {/* Mobile vertical list */}
+              <div className="md:hidden flex flex-col items-start max-w-xs mx-auto gap-2 text-sm text-muted-foreground mb-6">
+                <span>✓ Unlimited Discovery</span>
+                <span>✓ Advanced Analytics</span>
+                <span>✓ Interest-Based Filtering</span>
+                <span>✓ Profile Boost</span>
+                <span>✓ Premium Badge</span>
+                <span>✓ Ad-Free Experience</span>
+                <span>✓ Rich Media Sharing</span>
+                <span>✓ Enhanced Insights</span>
               </div>
               <Button
                 size="lg"
