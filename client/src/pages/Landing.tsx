@@ -1,8 +1,14 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { MapPin, Users, MessageCircle, Zap, Mail, FileText, Shield, Scale, Download } from "lucide-react";
+import { MapPin, Users, MessageCircle, Download, ChevronDown, Sparkles, Shield, Zap, Globe, Heart, TrendingUp, Clock, Target, Award, Briefcase, GraduationCap, Plane } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -29,8 +35,9 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 animate-gradient">
-      <div className="container mx-auto px-4 py-4 max-w-4xl">
-        <nav className="flex flex-wrap justify-end gap-4 py-4">
+      <div className="container mx-auto px-4 py-4 max-w-6xl">
+        {/* Navigation */}
+        <nav className="flex flex-wrap justify-end items-center gap-4 py-4">
           <Button
             variant="ghost"
             size="sm"
@@ -52,18 +59,39 @@ export default function Landing() {
           >
             <a href="/contact.html">Contact</a>
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('policies-section')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="text-sm"
-            data-testid="link-policies-nav"
-          >
-            Policies
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-sm"
+                data-testid="button-policies-dropdown"
+              >
+                Policies
+                <ChevronDown className="w-4 h-4 ml-1" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem
+                onClick={() => window.open('/terms.html', '_blank')}
+                data-testid="dropdown-item-terms"
+              >
+                Terms of Service
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => window.open('/privacy.html', '_blank')}
+                data-testid="dropdown-item-privacy"
+              >
+                Privacy Policy
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => window.open('/guidelines.html', '_blank')}
+                data-testid="dropdown-item-guidelines"
+              >
+                Community Guidelines
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button
             variant="default"
             size="sm"
@@ -75,7 +103,8 @@ export default function Landing() {
           </Button>
         </nav>
 
-        <div className="text-center mb-12 pt-4" id="about-section">
+        {/* Hero Section */}
+        <div className="text-center mb-12 pt-8">
           <div className="mb-8">
             <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient mb-4">
               <MapPin className="w-12 h-12 text-white" />
@@ -96,10 +125,11 @@ export default function Landing() {
             onClick={() => (window.location.href = "/api/login")}
             data-testid="button-login"
           >
-            {t('auth.getStarted')}
+            Login
           </Button>
         </div>
 
+        {/* Feature Cards */}
         <div className="grid md:grid-cols-3 gap-6 mt-16">
           <div className="p-6 rounded-lg bg-card border border-border hover-elevate">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
@@ -138,104 +168,243 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="mt-16 p-8 rounded-lg bg-gradient-to-r from-primary/10 to-chart-2/10 animate-gradient border border-primary/20">
-          <div className="flex items-center gap-4 justify-center">
-            <Zap className="w-8 h-8 text-primary" />
-            <div>
-              <h3 className="text-xl font-semibold text-foreground mb-1">
-                Proximity-Based Networking
-              </h3>
-              <p className="text-muted-foreground">
-                Connect with professionals, creators, and like-minded people in
-                your immediate vicinity
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-16 pt-12 border-t border-border space-y-8" id="policies-section">
-          <div className="grid md:grid-cols-3 gap-6">
-            <a
-              href="#terms"
-              onClick={(e) => {
-                e.preventDefault();
-                window.open('/terms.html', '_blank');
-              }}
-              className="p-6 rounded-lg bg-card border border-border hover-elevate group"
-              data-testid="link-terms"
-            >
-              <Scale className="w-8 h-8 text-primary mb-3" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Terms of Service
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Review our complete terms and conditions
-              </p>
-            </a>
-
-            <a
-              href="#privacy"
-              onClick={(e) => {
-                e.preventDefault();
-                window.open('/privacy.html', '_blank');
-              }}
-              className="p-6 rounded-lg bg-card border border-border hover-elevate group"
-              data-testid="link-privacy"
-            >
-              <Shield className="w-8 h-8 text-primary mb-3" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Privacy Policy
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                See how we protect and handle your data
-              </p>
-            </a>
-
-            <a
-              href="#guidelines"
-              onClick={(e) => {
-                e.preventDefault();
-                window.open('/guidelines.html', '_blank');
-              }}
-              className="p-6 rounded-lg bg-card border border-border hover-elevate group"
-              data-testid="link-guidelines"
-            >
-              <FileText className="w-8 h-8 text-primary mb-3" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Community Guidelines
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Our standards for safe community interaction
-              </p>
-            </a>
+        {/* App Information Section - Scrollable */}
+        <div className="mt-20 space-y-12" id="about-section">
+          {/* Section Title */}
+          <div className="text-center">
+            <h2 className="text-3xl font-bold mb-3 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent">
+              Why LinkNow?
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              The future of proximity-based networking is here. Connect with the right people at the right time, right where you are.
+            </p>
           </div>
 
-          <div className="mt-8 p-6 rounded-lg bg-gradient-to-r from-primary/10 to-chart-2/10 border border-primary/20">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Mail className="w-6 h-6 text-primary" />
-                <div className="text-center md:text-left">
-                  <h3 className="text-lg font-semibold text-foreground">
-                    Contact Us
+          {/* Feature Grid 1 */}
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="p-8 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                  <Sparkles className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
+                    Discover Nearby Connections
                   </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Get in touch with our support team
+                  <p className="text-muted-foreground leading-relaxed">
+                    Whether you're at a conference, event, or just exploring your neighborhood, LinkNow helps you find and connect with people who share your interests in real-time. Our advanced proximity detection ensures you never miss an opportunity to network with someone nearby.
                   </p>
                 </div>
               </div>
-              <a href="/contact.html">
-                <Button
-                  variant="default"
-                  data-testid="button-contact-us"
-                >
-                  <Mail className="w-4 h-4 mr-2" />
-                  Send Message
-                </Button>
-              </a>
+            </div>
+
+            <div className="p-8 rounded-lg bg-gradient-to-br from-chart-2/10 to-primary/10 border border-chart-2/20">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-chart-2/20 flex items-center justify-center flex-shrink-0">
+                  <Shield className="w-6 h-6 text-chart-2" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
+                    Your Privacy, Protected
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We take privacy seriously. Your exact location is never shared with other users - only approximate proximity. Control who can see you, who can message you, and manage your visibility with flexible privacy settings. You're always in control of your data.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="text-center space-y-2">
+          {/* Feature Grid 2 */}
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Zap className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
+                    Instant Messaging
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Connect instantly with real-time messaging. Once you've made a connection, start chatting immediately. Share ideas, coordinate meetups, and build meaningful relationships with our intuitive messaging system that keeps conversations flowing.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-chart-2/10 flex items-center justify-center flex-shrink-0">
+                  <Globe className="w-6 h-6 text-chart-2" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
+                    Global & Local Search
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Not limited to just nearby users. Search globally for people with specific interests, skills, or backgrounds. Our intelligent search ranks results by proximity and shared interests, helping you find the perfect connections whether they're next door or across the globe.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Feature Grid 3 */}
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Heart className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
+                    Interest-Based Matching
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Choose from over 100 interests to personalize your profile. Our smart matching algorithm prioritizes users who share your passions, whether it's technology, arts, sports, or entrepreneurship. Find your tribe with precision matching that goes beyond simple proximity.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-chart-2/10 flex items-center justify-center flex-shrink-0">
+                  <TrendingUp className="w-6 h-6 text-chart-2" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
+                    Events & Gatherings
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Create and discover local events happening around you. From professional networking mixers to casual meetups, coordinate gatherings with your connections. Track attendance, invite friends, and never miss opportunities to meet face-to-face.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Feature Grid 4 */}
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20">
+              <Clock className="w-8 h-8 text-primary mb-3" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Real-Time Activity
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                See who's active and online near you right now. Our activity status shows you the best times to reach out and connect.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-lg bg-gradient-to-br from-chart-2/10 to-transparent border border-chart-2/20">
+              <Target className="w-8 h-8 text-chart-2 mb-3" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Customizable Radius
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Adjust your discovery radius from 50 feet to 100 miles. Perfect for both intimate local networking and broader regional connections.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20">
+              <Award className="w-8 h-8 text-primary mb-3" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Student Verification
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Students can verify their .edu email to display a verified badge on their profile, making academic networking seamless.
+              </p>
+            </div>
+          </div>
+
+          {/* Use Cases Section */}
+          <div className="mt-16 p-10 rounded-lg bg-gradient-to-r from-primary/10 via-chart-2/10 to-primary/10 border border-primary/20">
+            <h2 className="text-2xl font-bold text-center text-foreground mb-8">
+              Perfect For Every Scenario
+            </h2>
+            <div className="grid md:grid-cols-2 gap-6 text-muted-foreground">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Target className="w-5 h-5 text-primary" />
+                  <h4 className="font-semibold text-foreground">Conferences & Events</h4>
+                </div>
+                <p className="text-sm leading-relaxed">
+                  Navigate large events with ease. Find speakers, attendees with similar interests, and coordinate meetups in real-time. Never leave a conference without making meaningful connections.
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Briefcase className="w-5 h-5 text-chart-2" />
+                  <h4 className="font-semibold text-foreground">Professional Networking</h4>
+                </div>
+                <p className="text-sm leading-relaxed">
+                  Expand your professional network locally. Connect with entrepreneurs, investors, and industry professionals in your area. Build valuable business relationships that matter.
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <GraduationCap className="w-5 h-5 text-primary" />
+                  <h4 className="font-semibold text-foreground">Campus Connections</h4>
+                </div>
+                <p className="text-sm leading-relaxed">
+                  Students can discover classmates, study groups, and campus organizations. Verify your student status and connect with verified peers across your university.
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Plane className="w-5 h-5 text-chart-2" />
+                  <h4 className="font-semibold text-foreground">Travel & Exploration</h4>
+                </div>
+                <p className="text-sm leading-relaxed">
+                  Exploring a new city? Find locals and fellow travelers who share your interests. Get insider tips, discover hidden gems, and make friends wherever you go.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Premium Features Teaser */}
+          <div className="mt-16 p-10 rounded-lg bg-gradient-to-br from-primary to-chart-2 text-white">
+            <div className="text-center max-w-3xl mx-auto">
+              <Sparkles className="w-12 h-12 mx-auto mb-4" />
+              <h2 className="text-3xl font-bold mb-4">
+                Upgrade to Premium
+              </h2>
+              <p className="text-lg mb-6 text-white/90">
+                Unlock advanced features like unlimited search radius, priority visibility, advanced filters, and detailed analytics. See who's viewed your profile and get the most out of your networking experience.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4 text-sm text-white/90">
+                <span>✓ Unlimited Connections</span>
+                <span>✓ Advanced Analytics</span>
+                <span>✓ Priority Support</span>
+                <span>✓ Profile Boost</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Final CTA */}
+          <div className="mt-16 text-center pb-16">
+            <h2 className="text-3xl font-bold mb-4 text-foreground">
+              Ready to Connect?
+            </h2>
+            <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+              Join thousands of professionals, students, and creators who are building meaningful connections in their communities.
+            </p>
+            <Button
+              size="lg"
+              className="text-lg px-10 py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
+              onClick={() => (window.location.href = "/api/login")}
+              data-testid="button-login-bottom"
+            >
+              Get Started with LinkNow
+            </Button>
+            <p className="text-sm text-muted-foreground mt-4">
+              Free to start. No credit card required.
+            </p>
+          </div>
+
+          {/* Footer */}
+          <div className="text-center space-y-2 border-t border-border pt-8">
             <p className="text-sm text-muted-foreground">
               <strong className="text-foreground">LinkNow</strong> - Proximity-Based Social Networking
             </p>
