@@ -17,7 +17,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-export default function Landing() {
+interface LandingProps {
+  onShowAuth: () => void;
+}
+
+export default function Landing({ onShowAuth }: LandingProps) {
   const { isAuthenticated, isLoading } = useAuth();
   const { t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -284,7 +288,7 @@ export default function Landing() {
                 <Button
                   size="lg"
                   className="text-xl px-10 py-5 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-                  onClick={() => (window.location.href = "/#auth")}
+                  onClick={onShowAuth}
                   data-testid="button-login"
                 >
                   Login Now
@@ -587,13 +591,7 @@ export default function Landing() {
               <Button
                 size="lg"
                 className="bg-gradient-to-r from-primary to-chart-2 text-white hover:opacity-90"
-                onClick={() => {
-                  if (isAuthenticated) {
-                    window.location.href = "/";
-                  } else {
-                    window.location.href = "/#auth";
-                  }
-                }}
+                onClick={onShowAuth}
                 data-testid="button-get-started-premium"
               >
                 Get Started with Premium
@@ -612,7 +610,7 @@ export default function Landing() {
             <Button
               size="lg"
               className="text-lg px-10 py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-              onClick={() => (window.location.href = "/#auth")}
+              onClick={onShowAuth}
               data-testid="button-login-bottom"
             >
               Join LinkNow

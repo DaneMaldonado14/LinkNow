@@ -64,6 +64,7 @@ function Router() {
   const [viewState, setViewState] = useState<ViewState>({ type: 'main', tab: 'discover' });
   const [previousTab, setPreviousTab] = useState<'discover' | 'messages' | 'connections' | 'profile'>('discover');
   const [transitionDirection, setTransitionDirection] = useState<'left' | 'right' | 'none'>('none');
+  const [showAuth, setShowAuth] = useState(false);
   const [showPhoneVerification, setShowPhoneVerification] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(() => {
     return localStorage.getItem('phoneVerified') === 'true';
@@ -189,11 +190,10 @@ function Router() {
 
   // Show auth or landing page if not authenticated
   if (!isAuthenticated) {
-    // Check if the hash is "#auth" to show the auth page
-    if (window.location.hash === '#auth') {
+    if (showAuth) {
       return <Auth onSuccess={() => window.location.reload()} />;
     }
-    return <Landing />;
+    return <Landing onShowAuth={() => setShowAuth(true)} />;
   }
 
   // ONBOARDING FLOW (only for new users without profiles - NEVER on refresh)
