@@ -525,7 +525,10 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">
-            <h1 className="text-2xl font-bold text-white drop-shadow-lg">Discover</h1>
+            <div>
+              <h2 className="text-sm font-semibold text-white/70 drop-shadow mb-1">LinkNow</h2>
+              <h1 className="text-2xl font-bold text-white drop-shadow-lg">Discover</h1>
+            </div>
             <div className="flex gap-2">
               <Button
                 size="icon"
