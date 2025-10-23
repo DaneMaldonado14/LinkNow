@@ -34,8 +34,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Phone verification routes - NO authentication required (happens BEFORE account creation)
-  app.post('/api/verification/send', async (req: any, res) => {
+  // Phone verification routes - called by authenticated users during onboarding
+  app.post('/api/verification/send', isAuthenticated, async (req: any, res) => {
     try {
       const { phoneNumber } = req.body;
       
@@ -66,19 +66,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/verification/verify', async (req: any, res) => {
+  app.post('/api/verification/verify', isAuthenticated, async (req: any, res) => {
     try {
-      const { phoneNumber, code } = req.body;
+      const { phoneNumber, code, email } = req.body;
+      const userId = req.user.claims.sub;
       
       if (!phoneNumber || !code) {
         return res.status(400).json({ message: "Phone number and code are required" });
       }
       
-      // Verify without userId since user hasn't created account yet
-      const result = await verifyCode(phoneNumber, code);
+      // Verify with userId
+      const result = await verifyCode(phoneNumber, code, userId, email || undefined);
       
       if (result.verified) {
-        // Verification stored server-side with phone number
+        // Verification stored server-side
         res.json({ success: true, verified: true });
       } else {
         res.status(400).json({ success: false, verified: false, message: "Invalid or expired code" });

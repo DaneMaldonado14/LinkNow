@@ -74,13 +74,15 @@ function Router() {
   const currentUser = user as any;
 
 
-  // Clear onboarding flags when NOT authenticated
+  // Clear onboarding flags when user logs out
   useEffect(() => {
-    // If NOT authenticated, clear premium flag only (keep phone verified status)
+    // If NOT authenticated, clear all onboarding flags so they start fresh on next login
     if (!isAuthenticated) {
+      localStorage.removeItem('phoneVerified');
       localStorage.removeItem('premiumOfferShown');
+      setPhoneVerified(false);
       setPremiumOfferShown(false);
-      setShowPhoneVerification(false); // Reset phone verification dialog
+      setShowPhoneVerification(false);
     }
   }, [isAuthenticated]);
 
@@ -111,9 +113,7 @@ function Router() {
   const handlePhoneVerified = () => {
     localStorage.setItem('phoneVerified', 'true');
     setPhoneVerified(true);
-    setShowPhoneVerification(false);
-    // After phone verification, redirect to Replit Auth to create account
-    window.location.href = "/api/login";
+    // Don't redirect - just move to next step (profile creation)
   };
 
   const handlePremiumAccept = (tier: 'standard' | 'pro') => {
@@ -130,6 +130,7 @@ function Router() {
     localStorage.setItem('premiumOfferShown', 'true');
     localStorage.setItem('selectedTier', 'basic');
     setPremiumOfferShown(true);
+    // Don't reload - just continue to main app
   };
 
   // Handle unauthorized errors globally
@@ -185,23 +186,24 @@ function Router() {
     );
   }
 
-  // Show phone verification dialog when triggered from Landing page
-  if (showPhoneVerification) {
-    return <PhoneVerification onComplete={handlePhoneVerified} />;
-  }
-
   // Show landing page if not authenticated
   if (!isAuthenticated) {
-    return <Landing onGetStarted={() => setShowPhoneVerification(true)} />;
+    return <Landing />;
   }
 
-  // Show profile creation if user doesn't have a profile
+  // ONBOARDING FLOW (only for new users without profiles)
   if (!currentUser?.profile) {
+    // Show phone verification first (during signup only)
+    if (!phoneVerified) {
+      return <PhoneVerification onComplete={handlePhoneVerified} />;
+    }
+    
+    // Then show profile creation
     return <CreateProfile onComplete={() => window.location.reload()} />;
   }
 
-  // Show premium offer after profile creation (first time only)
-  if (!premiumOfferShown) {
+  // EXISTING USERS (have profile) - Show premium offer ONCE if not shown yet
+  if (!premiumOfferShown && currentUser?.profile) {
     return (
       <PremiumOffer 
         onAccept={handlePremiumAccept}
