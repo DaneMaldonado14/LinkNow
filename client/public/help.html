@@ -51,7 +51,7 @@
         }
         .header {
             text-align: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2rem;
         }
         .header-icon {
             display: inline-flex;
@@ -81,6 +81,42 @@
             color: hsl(var(--muted-foreground));
             font-size: 1.1rem;
         }
+        .search-section {
+            margin-bottom: 2rem;
+        }
+        .search-container {
+            position: relative;
+            max-width: 42rem;
+            margin: 0 auto;
+        }
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.25rem;
+            height: 1.25rem;
+            color: hsl(var(--muted-foreground));
+            pointer-events: none;
+        }
+        .search-input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            background-color: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: 0.75rem;
+            color: hsl(var(--foreground));
+            font-size: 1rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .search-input::placeholder {
+            color: hsl(var(--muted-foreground));
+        }
+        .search-input:focus {
+            border-color: hsl(var(--primary));
+            box-shadow: 0 0 0 3px hsl(var(--primary) / 0.1);
+        }
         .topics-grid {
             display: grid;
             gap: 1.5rem;
@@ -92,6 +128,10 @@
             border-radius: 0.75rem;
             padding: 1.5rem;
             backdrop-filter: blur(10px);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .topic-card.hidden {
+            display: none;
         }
         .topic-header {
             display: flex;
@@ -175,6 +215,34 @@
             color: hsl(var(--muted-foreground));
             line-height: 1.6;
         }
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 3rem 1.5rem;
+            background-color: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+        }
+        .no-results.visible {
+            display: block;
+        }
+        .no-results-icon {
+            width: 4rem;
+            height: 4rem;
+            margin: 0 auto 1.5rem;
+            color: hsl(var(--muted-foreground));
+        }
+        .no-results h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            margin-bottom: 0.5rem;
+        }
+        .no-results p {
+            color: hsl(var(--muted-foreground));
+            font-size: 1rem;
+        }
         .footer {
             margin-top: 3rem;
             padding-top: 1.5rem;
@@ -182,6 +250,13 @@
             text-align: center;
             color: hsl(var(--muted-foreground));
             font-size: 0.875rem;
+        }
+        .footer a {
+            color: hsl(var(--primary));
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
         }
         @media (max-width: 640px) {
             body {
@@ -223,9 +298,39 @@
             <p class="subtitle">Find answers to common questions</p>
         </div>
 
-        <div class="topics-grid">
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-container">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInput"
+                    placeholder="Search for help..."
+                    data-testid="input-help-search"
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+
+        <!-- No Results Message -->
+        <div class="no-results" id="noResults">
+            <svg class="no-results-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+                <line x1="11" y1="8" x2="11" y2="14"/>
+                <line x1="11" y1="16" x2="11.01" y2="16"/>
+            </svg>
+            <h2>No results found</h2>
+            <p id="noResultsQuery">Try a different search term</p>
+        </div>
+
+        <div class="topics-grid" id="topicsGrid">
             <!-- Getting Started -->
-            <div class="topic-card">
+            <div class="topic-card" data-topic="getting-started">
                 <div class="topic-header">
                     <div class="topic-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -264,7 +369,7 @@
             </div>
 
             <!-- Features & Functionality -->
-            <div class="topic-card">
+            <div class="topic-card" data-topic="features">
                 <div class="topic-header">
                     <div class="topic-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -306,7 +411,7 @@
             </div>
 
             <!-- Privacy & Safety -->
-            <div class="topic-card">
+            <div class="topic-card" data-topic="privacy-safety">
                 <div class="topic-header">
                     <div class="topic-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -349,7 +454,7 @@
             </div>
 
             <!-- Events -->
-            <div class="topic-card">
+            <div class="topic-card" data-topic="events">
                 <div class="topic-header">
                     <div class="topic-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -388,7 +493,7 @@
             </div>
 
             <!-- Account & Billing -->
-            <div class="topic-card">
+            <div class="topic-card" data-topic="account-billing">
                 <div class="topic-header">
                     <div class="topic-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -431,7 +536,7 @@
             </div>
 
             <!-- Technical Issues -->
-            <div class="topic-card">
+            <div class="topic-card" data-topic="technical">
                 <div class="topic-header">
                     <div class="topic-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -479,5 +584,83 @@
             <p style="margin-top: 1.5rem;">&copy; 2025 LinkNow. All rights reserved.</p>
         </div>
     </div>
+
+    <script>
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Search functionality
+        function performSearch(query) {
+            const searchQuery = query.toLowerCase().trim();
+            const topicCards = document.querySelectorAll('.topic-card');
+            const noResults = document.getElementById('noResults');
+            const noResultsQuery = document.getElementById('noResultsQuery');
+            let visibleCount = 0;
+
+            // If search is empty, show all topics
+            if (searchQuery === '') {
+                topicCards.forEach(card => {
+                    card.classList.remove('hidden');
+                });
+                noResults.classList.remove('visible');
+                return;
+            }
+
+            // Filter topics
+            topicCards.forEach(card => {
+                const title = card.querySelector('.topic-title')?.textContent.toLowerCase() || '';
+                const description = card.querySelector('.topic-description')?.textContent.toLowerCase() || '';
+                const questions = Array.from(card.querySelectorAll('summary')).map(s => s.textContent.toLowerCase());
+                const answers = Array.from(card.querySelectorAll('.answer')).map(a => a.textContent.toLowerCase());
+
+                // Check if search query matches any content
+                const matchesTitle = title.includes(searchQuery);
+                const matchesDescription = description.includes(searchQuery);
+                const matchesQuestion = questions.some(q => q.includes(searchQuery));
+                const matchesAnswer = answers.some(a => a.includes(searchQuery));
+
+                const hasMatch = matchesTitle || matchesDescription || matchesQuestion || matchesAnswer;
+
+                if (hasMatch) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Show/hide "no results" message
+            if (visibleCount === 0) {
+                noResults.classList.add('visible');
+                noResultsQuery.textContent = `No results found for "${query}"`;
+            } else {
+                noResults.classList.remove('visible');
+            }
+        }
+
+        // Create debounced search function with 300ms delay
+        const debouncedSearch = debounce(performSearch, 300);
+
+        // Attach event listener to search input
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            debouncedSearch(e.target.value);
+        });
+
+        // Focus search input on page load for better UX
+        window.addEventListener('load', () => {
+            searchInput.focus();
+        });
+    </script>
 </body>
 </html>

@@ -223,44 +223,46 @@ export default function Landing() {
           </Sheet>
         </nav>
 
-        {/* Hero Section */}
-        <div className="text-center mb-12 pt-8">
-          <div className="mb-8">
-            <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient mb-4">
-              <MapPin className="w-12 h-12 text-white" />
+        {/* Hero Section - Desktop Two-Column Layout */}
+        <div className="grid md:grid-cols-2 gap-8 items-center py-6 mb-8">
+          {/* LEFT: Login Section */}
+          <div className="order-2 md:order-1">
+            <div className="max-w-md mx-auto md:mx-0">
+              <h2 className="text-2xl font-bold mb-6 text-foreground">Log In to LinkNow</h2>
+              <div className="space-y-4">
+                <Button
+                  size="lg"
+                  className="w-full text-lg py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
+                  onClick={() => (window.location.href = "/api/login")}
+                  data-testid="button-login"
+                >
+                  Continue with Replit
+                </Button>
+                <p className="text-sm text-muted-foreground text-center">
+                  Secure authentication powered by Replit Auth
+                </p>
+              </div>
             </div>
           </div>
 
-          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent">
-            LinkNow
-          </h1>
-
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            {t('onboarding.tagline')}
-          </p>
-
-          {/* Why Choose LinkNow Section */}
-          <div className="mt-10 mb-8 max-w-3xl mx-auto">
-            <h2 className="text-2xl font-bold text-foreground mb-3">
-              Why Choose LinkNow?
-            </h2>
-            <p className="text-base text-muted-foreground">
-              Whether you're at a conference, exploring a new city, or simply want to expand your network, LinkNow makes it effortless to discover and connect with like-minded people in your area.
+          {/* RIGHT: Logo and Tagline */}
+          <div className="text-center order-1 md:order-2">
+            <div className="mb-6">
+              <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient mb-4">
+                <MapPin className="w-12 h-12 text-white" />
+              </div>
+            </div>
+            <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent">
+              LinkNow
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-md mx-auto">
+              {t('onboarding.tagline')}
             </p>
           </div>
-
-          <Button
-            size="lg"
-            className="text-lg px-8 py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
-            onClick={() => (window.location.href = "/api/login")}
-            data-testid="button-login"
-          >
-            Login
-          </Button>
         </div>
 
         {/* Feature Cards */}
-        <div className="grid md:grid-cols-3 gap-6 mt-16">
+        <div className="grid md:grid-cols-3 gap-6 mt-8">
           <div className="p-6 rounded-lg bg-card border border-border hover-elevate">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MapPin className="w-6 h-6 text-primary" />
@@ -299,7 +301,7 @@ export default function Landing() {
         </div>
 
         {/* App Information Section - Scrollable */}
-        <div className="mt-20 space-y-12" id="about-section">
+        <div className="mt-12 space-y-12" id="about-section">
           {/* Section Title */}
           <div className="text-center">
             <h2 className="text-3xl font-bold mb-3 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent">
