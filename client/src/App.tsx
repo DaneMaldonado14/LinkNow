@@ -10,7 +10,6 @@ import { useLanguageSync } from "@/hooks/useLanguageSync";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import Landing from "@/pages/Landing";
-import Consent from "@/pages/Consent";
 import PhoneVerification from "@/pages/PhoneVerification";
 import CreateProfile from "@/pages/CreateProfile";
 import PremiumOffer from "@/pages/PremiumOffer";
@@ -64,9 +63,6 @@ function Router() {
   const [viewState, setViewState] = useState<ViewState>({ type: 'main', tab: 'discover' });
   const [previousTab, setPreviousTab] = useState<'discover' | 'messages' | 'connections' | 'profile'>('discover');
   const [transitionDirection, setTransitionDirection] = useState<'left' | 'right' | 'none'>('none');
-  const [consentAccepted, setConsentAccepted] = useState(() => {
-    return localStorage.getItem('consentAccepted') === 'true';
-  });
   const [phoneVerified, setPhoneVerified] = useState(() => {
     return localStorage.getItem('phoneVerified') === 'true';
   });
@@ -79,10 +75,8 @@ function Router() {
   // Clear onboarding flags if user doesn't have a profile (new user)
   useEffect(() => {
     if (isAuthenticated && !currentUser?.profile) {
-      localStorage.removeItem('consentAccepted');
       localStorage.removeItem('phoneVerified');
       localStorage.removeItem('premiumOfferShown');
-      setConsentAccepted(false);
       setPhoneVerified(false);
       setPremiumOfferShown(false);
     }
@@ -110,11 +104,6 @@ function Router() {
     
     setPreviousTab(newTab);
     setViewState({ type: 'main', tab: newTab });
-  };
-
-  const handleConsentAccept = () => {
-    localStorage.setItem('consentAccepted', 'true');
-    setConsentAccepted(true);
   };
 
   const handlePhoneVerified = () => {
@@ -177,11 +166,6 @@ function Router() {
   // Show landing page if not authenticated
   if (!isAuthenticated) {
     return <Landing />;
-  }
-
-  // Show consent page if user hasn't accepted terms yet
-  if (!consentAccepted) {
-    return <Consent onAccept={handleConsentAccept} />;
   }
 
   // Show phone verification if user hasn't verified phone yet
