@@ -552,7 +552,8 @@ export default function Landing() {
           <div 
             id="premium-section"
             ref={premiumRef}
-            className={`mt-16 p-10 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20 ${shineVisible ? 'shine-effect' : ''}`}
+            className={`mt-16 p-10 rounded-lg border border-primary/20 ${shineVisible ? 'shine-effect' : ''}`}
+            style={{ background: 'linear-gradient(135deg, #000000 0%, #0a0015 50%, #000000 100%)' }}
           >
             <div className="text-center max-w-3xl mx-auto">
               <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary animate-sparkle" />
