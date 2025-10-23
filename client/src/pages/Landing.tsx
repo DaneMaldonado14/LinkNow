@@ -39,7 +39,7 @@ export default function Landing() {
           }
         });
       },
-      { threshold: 0.3 }
+      { threshold: 0.1 }
     );
 
     if (premiumRef.current) {
@@ -257,7 +257,7 @@ export default function Landing() {
               <div className="space-y-4 flex flex-col items-center">
                 <Button
                   size="lg"
-                  className="text-xl px-8 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
+                  className="text-xl px-10 py-5 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
                   onClick={() => (window.location.href = "/api/login")}
                   data-testid="button-login"
                 >
