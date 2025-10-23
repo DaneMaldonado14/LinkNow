@@ -151,11 +151,11 @@ export default function TermsOfService({ onBack }: TermsOfServiceProps) {
                 For questions about these terms, contact us at:
                 <br />
                 <br />
-                <strong>Legal:</strong> legal@linknow.app
+                <strong>Legal:</strong> support@linknowapp.com
                 <br />
-                <strong>Support:</strong> support@linknow.app
+                <strong>Support:</strong> support@linknowapp.com
                 <br />
-                <strong>Website:</strong> www.linknow.app
+                <strong>Website:</strong> www.linknowapp.com
               </p>
             </section>
 

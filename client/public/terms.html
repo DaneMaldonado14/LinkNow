@@ -6,145 +6,258 @@
     <title>Terms of Service - LinkNow</title>
     <style>
         :root {
-            --primary: #06b6d4;
-            --background: #0a0a0a;
-            --foreground: #fafafa;
-            --muted: #a1a1aa;
+            --primary: 186.9 100% 42.9%;
+            --secondary: 270 100% 70%;
+            --background: 0 0% 3.9%;
+            --foreground: 0 0% 98%;
+            --card: 0 0% 9.02%;
+            --muted: 0 0% 14.9%;
+            --muted-foreground: 0 0% 63.9%;
+            --border: 0 0% 14.9%;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             line-height: 1.6;
-            color: var(--foreground);
-            background-color: var(--background);
-            max-width: 900px;
+            color: hsl(var(--foreground));
+            background: linear-gradient(to bottom right, hsl(var(--background)), hsl(var(--background)), hsl(var(--primary) / 0.05));
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        .container {
+            max-width: 50rem;
             margin: 0 auto;
-            padding: 20px;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: hsl(var(--muted));
+            color: hsl(var(--foreground));
+            text-decoration: none;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background-color: hsl(var(--muted) / 0.8);
+            transform: translateX(-2px);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(to right, hsl(var(--primary)), hsl(var(--secondary)));
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+        }
+        .header-icon svg {
+            width: 2rem;
+            height: 2rem;
+            color: white;
         }
         h1 {
-            color: var(--primary);
-            border-bottom: 2px solid var(--primary);
-            padding-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: hsl(var(--muted-foreground));
+            font-size: 1.1rem;
+        }
+        .content {
+            background-color: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
         }
         h2 {
-            color: var(--primary);
-            margin-top: 30px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid hsl(var(--primary));
+        }
+        h2:first-child {
+            margin-top: 0;
         }
         h3 {
-            color: var(--foreground);
-            margin-top: 20px;
-        }
-        ul {
-            margin: 10px 0;
-            padding-left: 25px;
-        }
-        li {
-            margin: 8px 0;
-        }
-        strong {
-            color: var(--foreground);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
         }
         p {
-            color: var(--muted);
-            margin: 15px 0;
+            color: hsl(var(--muted-foreground));
+            margin: 1rem 0;
         }
-        .last-updated {
-            color: var(--muted);
-            font-size: 0.9em;
-            text-align: center;
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        li {
+            color: hsl(var(--muted-foreground));
+            margin: 0.75rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        li::before {
+            content: "•";
+            color: hsl(var(--primary));
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        strong {
+            color: hsl(var(--foreground));
+        }
+        a {
+            color: hsl(var(--primary));
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
         }
         .footer {
-            margin-top: 50px;
-            padding-top: 20px;
-            border-top: 1px solid #333;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid hsl(var(--border));
             text-align: center;
-            color: var(--muted);
-            font-size: 0.9em;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+        }
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .content {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>Terms of Service</h1>
-    <p class="last-updated">Last Updated: October 20, 2025</p>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        
+        <div class="header">
+            <div class="header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+            </div>
+            <h1>Terms of Service</h1>
+            <p class="subtitle">Last Updated: October 20, 2025</p>
+        </div>
 
-    <h2>1. About LinkNow</h2>
-    <p>LinkNow is a proximity-based connection platform designed for adults (18+) that allows users to make meaningful connections in shared physical spaces through various types of relationships and interactions.</p>
-    <ul>
-        <li><strong>Professional Networking:</strong> Connect with other users for business networking, career opportunities, and professional development</li>
-        <li><strong>Dating & Relationships:</strong> Meet people for romantic connections and dating opportunities</li>
-        <li><strong>Social Connections:</strong> Build friendships and social connections in a safe, moderated environment</li>
-        <li><strong>Safety-First Approach:</strong> All interactions include safety features and community moderation</li>
-    </ul>
-    <p><strong>Connection Types:</strong> Our platform supports all types of authentic relationships while maintaining a safe, respectful community environment with robust safety features for proximity-based meetings.</p>
+        <div class="content">
+            <h2>1. About LinkNow</h2>
+            <p>LinkNow is a proximity-based connection platform designed for adults (18+) that allows users to make meaningful connections in shared physical spaces through various types of relationships and interactions.</p>
+            <ul>
+                <li><strong>Professional Networking:</strong> Connect with other users for business networking, career opportunities, and professional development</li>
+                <li><strong>Dating & Relationships:</strong> Meet people for romantic connections and dating opportunities</li>
+                <li><strong>Social Connections:</strong> Build friendships and social connections in a safe, moderated environment</li>
+                <li><strong>Safety-First Approach:</strong> All interactions include safety features and community moderation</li>
+            </ul>
+            <p><strong>Connection Types:</strong> Our platform supports all types of authentic relationships while maintaining a safe, respectful community environment with robust safety features for proximity-based meetings.</p>
 
-    <h2>2. Eligibility</h2>
-    <h3>Age Requirement</h3>
-    <ul>
-        <li>You must be at least 18 years old to download and use LinkNow</li>
-        <li>This app is designed for adults only</li>
-        <li>By using the App, you represent and warrant that you are at least 18 years old</li>
-        <li>We require users to be 18+ and may take steps to verify age</li>
-    </ul>
+            <h2>2. Eligibility</h2>
+            <h3>Age Requirement</h3>
+            <ul>
+                <li>You must be at least 18 years old to download and use LinkNow</li>
+                <li>This app is designed for adults only</li>
+                <li>By using the App, you represent and warrant that you are at least 18 years old</li>
+                <li>We require users to be 18+ and may take steps to verify age</li>
+            </ul>
 
-    <h2>3. Acceptance of Terms</h2>
-    <p>By accessing or using LinkNow, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using the service.</p>
+            <h2>3. Acceptance of Terms</h2>
+            <p>By accessing or using LinkNow, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using the service.</p>
 
-    <h2>4. Location Services & Safety</h2>
-    <p>LinkNow uses approximate location data to facilitate connections between users in shared spaces. We do not store exact coordinates permanently; location data used for proximity is encrypted in transit via TLS and automatically deleted after 24 hours of inactivity. Location sharing can be disabled at any time.</p>
-    <h3>Meeting Safety</h3>
-    <ul>
-        <li>Always meet new connections in public, well-populated areas</li>
-        <li>Inform someone about your plans and location when meeting others</li>
-        <li>Trust your instincts and prioritize your safety</li>
-        <li>Use LinkNow's safety features including blocking and reporting</li>
-    </ul>
+            <h2>4. Location Services & Safety</h2>
+            <p>LinkNow uses approximate location data to facilitate connections between users in shared spaces. We do not store exact coordinates permanently; location data used for proximity is encrypted in transit via TLS and automatically deleted after 24 hours of inactivity. Location sharing can be disabled at any time.</p>
+            <h3>Meeting Safety</h3>
+            <ul>
+                <li>Always meet new connections in public, well-populated areas</li>
+                <li>Inform someone about your plans and location when meeting others</li>
+                <li>Trust your instincts and prioritize your safety</li>
+                <li>Use LinkNow's safety features including blocking and reporting</li>
+            </ul>
 
-    <h2>5. User Conduct</h2>
-    <p>You agree to use LinkNow responsibly and in accordance with our community standards:</p>
-    <ul>
-        <li>Treat all users with respect and dignity across all connection types</li>
-        <li>Use authentic, recent photos and honest profile information</li>
-        <li>Respect others' boundaries, preferences, and communication styles</li>
-        <li>Do not share others' personal information without consent</li>
-        <li>Report inappropriate behavior, harassment, or safety concerns</li>
-        <li>Do not use the service for illegal activities</li>
-        <li>Do not create fake profiles or misrepresent your identity</li>
-        <li>Follow platform safety guidelines for proximity-based meetings</li>
-    </ul>
+            <h2>5. User Conduct</h2>
+            <p>You agree to use LinkNow responsibly and in accordance with our community standards:</p>
+            <ul>
+                <li>Treat all users with respect and dignity across all connection types</li>
+                <li>Use authentic, recent photos and honest profile information</li>
+                <li>Respect others' boundaries, preferences, and communication styles</li>
+                <li>Do not share others' personal information without consent</li>
+                <li>Report inappropriate behavior, harassment, or safety concerns</li>
+                <li>Do not use the service for illegal activities</li>
+                <li>Do not create fake profiles or misrepresent your identity</li>
+                <li>Follow platform safety guidelines for proximity-based meetings</li>
+            </ul>
 
-    <h2>6. Premium Subscription</h2>
-    <p>Premium features are available via subscription:</p>
-    <ul>
-        <li><strong>Basic:</strong> Free - Unlimited Discovery, Standard Messaging, Basic Analytics, Interest-Based Filtering</li>
-        <li><strong>Standard:</strong> $3.99/week - All premium features including Advanced Analytics, Profile Boost, Premium Badge, Ad-Free Experience, Rich Media Sharing, and Enhanced Insights</li>
-        <li><strong>Pro:</strong> $14.99/month - Same premium features as Standard, billed monthly for better value</li>
-    </ul>
-    <p>Subscriptions automatically renew unless cancelled. You can cancel anytime through your device's subscription settings. Refunds are handled according to the App Store or Google Play policies. All premium features are currently free during our beta period.</p>
+            <h2>6. Premium Subscription</h2>
+            <p>Premium features are available via subscription:</p>
+            <ul>
+                <li><strong>Basic:</strong> Free - Unlimited Discovery, Standard Messaging, Basic Analytics, Interest-Based Filtering</li>
+                <li><strong>Standard:</strong> $3.99/week - All premium features including Advanced Analytics, Profile Boost, Premium Badge, Ad-Free Experience, Rich Media Sharing, and Enhanced Insights</li>
+                <li><strong>Pro:</strong> $14.99/month - Same premium features as Standard, billed monthly for better value</li>
+            </ul>
+            <p>Subscriptions automatically renew unless cancelled. You can cancel anytime through your device's subscription settings. Refunds are handled according to the App Store or Google Play policies. All premium features are currently free during our beta period.</p>
 
-    <h2>7. Safety & Security</h2>
-    <p>We employ industry-standard security measures including encrypted messaging (in transit via TLS), periodic security reviews, and regular monitoring of platform security. Users can report, block, and restrict interactions with others at any time. All reports are reviewed by our safety team.</p>
-    <h3>Message Access for Safety</h3>
-    <p>To maintain a safe community environment, LinkNow reserves the right to access and review private messages when a user is reported for violations of our Terms of Service or Community Guidelines. This access is strictly limited to safety investigations and is conducted by our trained safety team to protect all users from harassment, threats, illegal activity, or other harmful behavior.</p>
+            <h2>7. Safety & Security</h2>
+            <p>We employ industry-standard security measures including encrypted messaging (in transit via TLS), periodic security reviews, and regular monitoring of platform security. Users can report, block, and restrict interactions with others at any time. All reports are reviewed by our safety team.</p>
+            <h3>Message Access for Safety</h3>
+            <p>To maintain a safe community environment, LinkNow reserves the right to access and review private messages when a user is reported for violations of our Terms of Service or Community Guidelines. This access is strictly limited to safety investigations and is conducted by our trained safety team to protect all users from harassment, threats, illegal activity, or other harmful behavior.</p>
 
-    <h2>8. Account Termination</h2>
-    <p>We reserve the right to suspend or terminate accounts that violate these terms. Users may delete their accounts at any time, resulting in permanent deletion of all associated data within 30 days.</p>
+            <h2>8. Account Termination</h2>
+            <p>We reserve the right to suspend or terminate accounts that violate these terms. Users may delete their accounts at any time, resulting in permanent deletion of all associated data within 30 days.</p>
 
-    <h2>9. Limitation of Liability</h2>
-    <p>LinkNow is provided "as is" without warranties. We are not liable for any damages arising from use of the service, interactions between users, or technical issues. Maximum liability is limited to the amount paid for premium services.</p>
+            <h2>9. Limitation of Liability</h2>
+            <p>LinkNow is provided "as is" without warranties. We are not liable for any damages arising from use of the service, interactions between users, or technical issues. Maximum liability is limited to the amount paid for premium services.</p>
 
-    <h2>10. Changes to Terms</h2>
-    <p>We may update these terms periodically. Continued use of LinkNow after changes constitutes acceptance of the new terms. We will notify users of significant changes through the app.</p>
+            <h2>10. Changes to Terms</h2>
+            <p>We may update these terms periodically. Continued use of LinkNow after changes constitutes acceptance of the new terms. We will notify users of significant changes through the app.</p>
 
-    <h2>11. Contact Information</h2>
-    <p>For questions about these terms, contact us at:</p>
-    <p>
-        <strong>Legal:</strong> legal@linknow.app<br>
-        <strong>Support:</strong> support@linknow.app<br>
-        <strong>Website:</strong> www.linknow.app
-    </p>
+            <h2>11. Contact Information</h2>
+            <p>For questions about these terms, contact us at:</p>
+            <p>
+                <strong>Email:</strong> support@linknowapp.com<br>
+                <strong>Website:</strong> www.linknowapp.com
+            </p>
 
-    <div class="footer">
-        <p><em>By using LinkNow, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.</em></p>
-        <p>&copy; 2025 LinkNow. All rights reserved.</p>
+            <div class="footer">
+                <p><em>By using LinkNow, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.</em></p>
+                <p>&copy; 2025 LinkNow. All rights reserved.</p>
+            </div>
+        </div>
     </div>
 </body>
 </html>

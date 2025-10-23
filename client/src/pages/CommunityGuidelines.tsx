@@ -127,9 +127,9 @@ export default function CommunityGuidelines({ onBack }: CommunityGuidelinesProps
                 For questions about these guidelines, contact us at:
                 <br />
                 <br />
-                <strong>Legal:</strong> legal@linknow.app
+                <strong>Legal:</strong> support@linknowapp.com
                 <br />
-                <strong>Support:</strong> support@linknow.app
+                <strong>Support:</strong> support@linknowapp.com
               </p>
             </section>
 

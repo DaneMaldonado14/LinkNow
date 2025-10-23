@@ -219,11 +219,11 @@ export default function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 For privacy questions or to exercise your rights, contact us at:
                 <br />
                 <br />
-                <strong>Privacy:</strong> privacy@linknow.app
+                <strong>Privacy:</strong> support@linknowapp.com
                 <br />
-                <strong>Support:</strong> support@linknow.app
+                <strong>Support:</strong> support@linknowapp.com
                 <br />
-                <strong>Website:</strong> www.linknow.app
+                <strong>Website:</strong> www.linknowapp.com
               </p>
             </section>
 

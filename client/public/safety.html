@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Center - LinkNow</title>
+    <style>
+        :root {
+            --primary: 186.9 100% 42.9%;
+            --secondary: 270 100% 70%;
+            --background: 0 0% 3.9%;
+            --foreground: 0 0% 98%;
+            --card: 0 0% 9.02%;
+            --muted: 0 0% 14.9%;
+            --muted-foreground: 0 0% 63.9%;
+            --border: 0 0% 14.9%;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: hsl(var(--foreground));
+            background: linear-gradient(to bottom right, hsl(var(--background)), hsl(var(--background)), hsl(var(--primary) / 0.05));
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        .container {
+            max-width: 50rem;
+            margin: 0 auto;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: hsl(var(--muted));
+            color: hsl(var(--foreground));
+            text-decoration: none;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background-color: hsl(var(--muted) / 0.8);
+            transform: translateX(-2px);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(to right, hsl(var(--primary)), hsl(var(--secondary)));
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+        }
+        .header-icon svg {
+            width: 2rem;
+            height: 2rem;
+            color: white;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: hsl(var(--muted-foreground));
+            font-size: 1.1rem;
+        }
+        .content {
+            background-color: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid hsl(var(--primary));
+        }
+        h2:first-child {
+            margin-top: 0;
+        }
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        p {
+            color: hsl(var(--muted-foreground));
+            margin: 1rem 0;
+        }
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        li {
+            color: hsl(var(--muted-foreground));
+            margin: 0.75rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        li::before {
+            content: "•";
+            color: hsl(var(--primary));
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        strong {
+            color: hsl(var(--foreground));
+        }
+        a {
+            color: hsl(var(--primary));
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid hsl(var(--border));
+            text-align: center;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+        }
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        
+        <div class="header">
+            <div class="header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+            </div>
+            <h1>Safety Center</h1>
+            <p class="subtitle">Your safety is our priority</p>
+        </div>
+
+        <div class="content">
+            <h2>Our Commitment to Your Safety</h2>
+            <p>
+                At LinkNow, we're dedicated to creating a safe, respectful environment for all users. We've built comprehensive safety features and policies to protect our community while enabling meaningful connections.
+            </p>
+
+            <h2>Privacy Protection</h2>
+            <h3>Location Privacy</h3>
+            <ul>
+                <li><strong>Approximate Proximity Only:</strong> Your exact GPS location is never shared with other users. We only display approximate distance ranges.</li>
+                <li><strong>Control Your Visibility:</strong> Turn location tracking on/off anytime. Use auto-hide mode to limit your visibility after set time intervals.</li>
+                <li><strong>Privacy Settings:</strong> Control who can see you, message you, and send connection requests through granular privacy controls.</li>
+            </ul>
+
+            <h3>Data Security</h3>
+            <ul>
+                <li><strong>Encrypted Communications:</strong> All messages and data transmissions are encrypted to protect your privacy.</li>
+                <li><strong>Secure Authentication:</strong> Phone number verification and secure authentication powered by Replit Auth.</li>
+                <li><strong>No Data Selling:</strong> We never sell your personal information to third parties.</li>
+            </ul>
+
+            <h2>User Safety Features</h2>
+            <h3>Blocking & Reporting</h3>
+            <ul>
+                <li><strong>Block Users:</strong> Instantly block any user. Blocked users cannot see your profile, send messages, or view you in discovery.</li>
+                <li><strong>Report System:</strong> Report inappropriate behavior, spam, harassment, or safety concerns with detailed categories and optional photo evidence.</li>
+                <li><strong>Swift Response:</strong> Our moderation team reviews all reports promptly and takes appropriate action.</li>
+            </ul>
+
+            <h3>Connection Control</h3>
+            <ul>
+                <li><strong>Connection Requests:</strong> No one can message you without an accepted connection, unless you choose "Anyone" in privacy settings.</li>
+                <li><strong>Unfriend Anytime:</strong> Remove connections instantly if you feel uncomfortable or want to discontinue communication.</li>
+                <li><strong>Message Settings:</strong> Mute notifications, disable read receipts, or restrict messaging per conversation.</li>
+            </ul>
+
+            <h2>Community Guidelines</h2>
+            <p>We expect all users to follow our <a href="/guidelines.html" target="_blank">Community Guidelines</a>. Prohibited behaviors include:</p>
+            <ul>
+                <li>Harassment, bullying, or threatening language</li>
+                <li>Hate speech, discrimination, or offensive content</li>
+                <li>Spam, scams, or fraudulent activity</li>
+                <li>Sexual harassment or unwanted advances</li>
+                <li>Sharing inappropriate content or explicit material</li>
+                <li>Impersonation or misleading information</li>
+            </ul>
+
+            <h2>Verification & Trust</h2>
+            <ul>
+                <li><strong>Phone Verification:</strong> All users must verify their phone number during signup to reduce fake accounts.</li>
+                <li><strong>Student Verification:</strong> Students can verify their .edu email for a verified badge, increasing trust.</li>
+                <li><strong>Profile Authenticity:</strong> We encourage genuine profiles and monitor for suspicious activity.</li>
+            </ul>
+
+            <h2>Meeting Safety Tips</h2>
+            <p>If you decide to meet someone in person from LinkNow, please follow these safety guidelines:</p>
+            <ul>
+                <li><strong>Meet in Public:</strong> Always choose busy, public locations for first meetings.</li>
+                <li><strong>Tell Someone:</strong> Inform a friend or family member about your plans, including where you're going and who you're meeting.</li>
+                <li><strong>Stay Sober:</strong> Keep a clear head and maintain awareness of your surroundings.</li>
+                <li><strong>Trust Your Instincts:</strong> If something feels wrong, leave immediately.</li>
+                <li><strong>Verify Identity:</strong> Video chat or exchange verified social media profiles before meeting.</li>
+                <li><strong>Arrange Your Own Transportation:</strong> Don't rely on your connection for rides to or from the meeting location.</li>
+            </ul>
+
+            <h2>Account Security</h2>
+            <ul>
+                <li><strong>Secure Authentication:</strong> Your account is protected with Replit Auth security.</li>
+                <li><strong>Username Changes:</strong> 14-day cooldown on username changes to prevent impersonation.</li>
+                <li><strong>Email Verification:</strong> Verified student emails have 14-day change cooldowns to prevent abuse.</li>
+            </ul>
+
+            <h2>Minors & Age Restrictions</h2>
+            <p>
+                LinkNow is intended for users 18 years and older. During account creation, users must confirm they meet the minimum age requirement. We take violations of age restrictions seriously and will terminate accounts found to be underage.
+            </p>
+
+            <h2>Get Help</h2>
+            <p>If you need help, feel threatened, or want to report a safety concern:</p>
+            <ul>
+                <li><strong>Report In-App:</strong> Use the report function on any user profile or message.</li>
+                <li><strong>Contact Support:</strong> Email us at <a href="mailto:support@linknowapp.com">support@linknowapp.com</a></li>
+                <li><strong>Emergency Situations:</strong> If you're in immediate danger, contact local law enforcement immediately (911 in the US).</li>
+            </ul>
+
+            <h2>Our Moderation Team</h2>
+            <p>
+                Our dedicated moderation team reviews reports 24/7. We take appropriate action including warnings, account suspension, or permanent bans for violations. Serious safety threats are reported to law enforcement when necessary.
+            </p>
+
+            <h2>Continuous Improvement</h2>
+            <p>
+                We continuously update our safety features and policies based on user feedback and evolving best practices. Your input helps us create a safer community for everyone.
+            </p>
+
+            <p style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid hsl(var(--border));">
+                <strong>Questions?</strong> Contact us at <a href="mailto:support@linknowapp.com">support@linknowapp.com</a><br>
+                <strong>Last Updated:</strong> October 2025
+            </p>
+        </div>
+
+        <div class="footer">
+            <p><strong>LinkNow</strong> - Proximity-Based Social Networking</p>
+            <p>
+                <a href="/terms.html" target="_blank">Terms of Service</a> • 
+                <a href="/privacy.html" target="_blank">Privacy Policy</a> • 
+                <a href="/guidelines.html" target="_blank">Community Guidelines</a>
+            </p>
+            <p>&copy; 2025 LinkNow. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
