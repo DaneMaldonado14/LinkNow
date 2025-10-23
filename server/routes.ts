@@ -35,6 +35,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Phone verification routes (called by authenticated users during onboarding)
+  // Check if phone number exists in the system
+  app.post('/api/verification/check-phone', isAuthenticated, async (req: any, res) => {
+    try {
+      const { phoneNumber } = req.body;
+      const userId = req.user.claims.sub;
+      
+      if (!phoneNumber) {
+        return res.status(400).json({ message: "Phone number is required" });
+      }
+      
+      // Basic phone number validation (E.164 format)
+      const phoneRegex = /^\+[1-9]\d{1,14}$/;
+      if (!phoneRegex.test(phoneNumber)) {
+        return res.status(400).json({ message: "Invalid phone number format. Please use E.164 format (e.g., +1234567890)" });
+      }
+      
+      // Check if phone number already exists (excluding current user's own phone)
+      const isAvailable = await storage.checkPhoneNumberAvailability(phoneNumber, userId);
+      res.json({ exists: !isAvailable, available: isAvailable });
+    } catch (error: any) {
+      console.error("Error checking phone number:", error);
+      res.status(500).json({ message: "Failed to check phone number" });
+    }
+  });
+
   app.post('/api/verification/send', isAuthenticated, async (req: any, res) => {
     try {
       const { phoneNumber } = req.body;

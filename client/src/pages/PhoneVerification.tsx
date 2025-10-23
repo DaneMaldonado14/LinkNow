@@ -29,6 +29,34 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
     }
   }, [countdown]);
 
+  // Check if phone number exists mutation
+  const checkPhoneMutation = useMutation({
+    mutationFn: async (): Promise<{ exists: boolean; available: boolean }> => {
+      const res = await apiRequest("POST", "/api/verification/check-phone", { phoneNumber });
+      return res.json();
+    },
+    onSuccess: (data: { exists: boolean; available: boolean }) => {
+      if (data.exists) {
+        toast({
+          title: "Account already exists",
+          description: "This phone number is already registered. Please log in to your existing account instead.",
+          variant: "destructive",
+        });
+      } else {
+        // Phone number is available, proceed to send verification code
+        sendCodeMutation.mutate();
+      }
+    },
+    onError: (error: any) => {
+      const message = error.message || "Failed to check phone number. Please try again.";
+      toast({
+        title: "Error",
+        description: message,
+        variant: "destructive",
+      });
+    },
+  });
+
   // Send verification code mutation
   const sendCodeMutation = useMutation({
     mutationFn: async () => {
@@ -102,7 +130,8 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
       return;
     }
     
-    sendCodeMutation.mutate();
+    // First check if phone number exists
+    checkPhoneMutation.mutate();
   };
 
   const handleVerifyCode = (e: React.FormEvent) => {
@@ -156,7 +185,7 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   className="text-base"
                   required
-                  disabled={sendCodeMutation.isPending}
+                  disabled={checkPhoneMutation.isPending || sendCodeMutation.isPending}
                 />
                 <p className="text-xs text-muted-foreground">
                   Include country code (e.g., +1 for US)
@@ -168,12 +197,12 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
                 type="submit"
                 className="w-full"
                 size="lg"
-                disabled={sendCodeMutation.isPending || !phoneNumber}
+                disabled={checkPhoneMutation.isPending || sendCodeMutation.isPending || !phoneNumber}
               >
-                {sendCodeMutation.isPending ? (
+                {checkPhoneMutation.isPending || sendCodeMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Sending...
+                    {checkPhoneMutation.isPending ? "Checking..." : "Sending..."}
                   </>
                 ) : (
                   <>
