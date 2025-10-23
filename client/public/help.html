@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Center - LinkNow</title>
+    <style>
+        :root {
+            --primary: 186.9 100% 42.9%;
+            --secondary: 270 100% 70%;
+            --background: 0 0% 3.9%;
+            --foreground: 0 0% 98%;
+            --card: 0 0% 9.02%;
+            --muted: 0 0% 14.9%;
+            --muted-foreground: 0 0% 63.9%;
+            --border: 0 0% 14.9%;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: hsl(var(--foreground));
+            background: linear-gradient(135deg, #000000 0%, #0a0015 50%, #000000 100%);
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        .container {
+            max-width: 50rem;
+            margin: 0 auto;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: hsl(var(--muted));
+            color: hsl(var(--foreground));
+            text-decoration: none;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background-color: hsl(var(--muted) / 0.8);
+            transform: translateX(-2px);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(to right, hsl(var(--primary)), hsl(var(--secondary)));
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+        }
+        .header-icon svg {
+            width: 2rem;
+            height: 2rem;
+            color: white;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: hsl(var(--muted-foreground));
+            font-size: 1.1rem;
+        }
+        .topics-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .topic-card {
+            background-color: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+        .topic-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .topic-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--secondary) / 0.15));
+            border-radius: 0.5rem;
+            flex-shrink: 0;
+        }
+        .topic-icon svg {
+            width: 1.5rem;
+            height: 1.5rem;
+            color: hsl(var(--primary));
+        }
+        .topic-info {
+            flex: 1;
+        }
+        .topic-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            margin-bottom: 0.25rem;
+        }
+        .topic-description {
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        .topic-count {
+            color: hsl(var(--muted-foreground));
+            font-size: 0.75rem;
+        }
+        .questions {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid hsl(var(--border));
+        }
+        details {
+            margin-bottom: 0.75rem;
+        }
+        summary {
+            cursor: pointer;
+            padding: 0.75rem;
+            background-color: hsl(var(--background));
+            border-radius: 0.5rem;
+            font-weight: 500;
+            color: hsl(var(--foreground));
+            transition: all 0.2s;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        summary::before {
+            content: "▶";
+            display: inline-block;
+            transition: transform 0.2s;
+            color: hsl(var(--primary));
+            font-size: 0.75rem;
+        }
+        details[open] summary::before {
+            transform: rotate(90deg);
+        }
+        summary:hover {
+            background-color: hsl(var(--muted));
+        }
+        .answer {
+            padding: 1rem;
+            padding-left: 2rem;
+            color: hsl(var(--muted-foreground));
+            line-height: 1.6;
+        }
+        .footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid hsl(var(--border));
+            text-align: center;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+        }
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .topic-card {
+                padding: 1rem;
+            }
+            .topic-header {
+                gap: 0.75rem;
+            }
+            .topic-icon {
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+            .topic-icon svg {
+                width: 1.25rem;
+                height: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        
+        <div class="header">
+            <div class="header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h1>Help Center</h1>
+            <p class="subtitle">Find answers to common questions</p>
+        </div>
+
+        <div class="topics-grid">
+            <!-- Getting Started -->
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div class="topic-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                            <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                            <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                        </svg>
+                    </div>
+                    <div class="topic-info">
+                        <div class="topic-title">Getting Started</div>
+                        <div class="topic-description">Learn the basics of using LinkNow</div>
+                        <div class="topic-count">3 questions</div>
+                    </div>
+                </div>
+                <div class="questions">
+                    <details>
+                        <summary>What is LinkNow?</summary>
+                        <div class="answer">
+                            LinkNow is a GPS-based proximity social networking app that helps you connect with people nearby in real-time. Whether you're at a conference, event, or just exploring your area, LinkNow makes it easy to discover and connect with interesting people around you.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>How do I create an account?</summary>
+                        <div class="answer">
+                            Simply download the app and sign up with your phone number and email. You'll need to create a profile with your basic information, interests, and preferences. Make sure to enable location services to get the full LinkNow experience.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>Is my location shared with everyone?</summary>
+                        <div class="answer">
+                            If location sharing is enabled, people nearby using the app will be able to see your profile within the set distance range. You can disable location sharing at any time in Settings.
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Features & Functionality -->
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div class="topic-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                    </div>
+                    <div class="topic-info">
+                        <div class="topic-title">Features & Functionality</div>
+                        <div class="topic-description">Discover all LinkNow features</div>
+                        <div class="topic-count">4 questions</div>
+                    </div>
+                </div>
+                <div class="questions">
+                    <details>
+                        <summary>How does proximity matching work?</summary>
+                        <div class="answer">
+                            LinkNow uses GPS to find people within your selected distance range (50 feet to 100 miles). It then matches you with nearby users who share your interests, making it easier to connect with those you'd like to meet.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>What are the subscription tiers?</summary>
+                        <div class="answer">
+                            We offer three tiers: Basic (Free) with essential features, Premium (Weekly) with full access to all features, and Pro (Monthly), which offers the same Premium benefits with a monthly billing option.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>How do I send messages?</summary>
+                        <div class="answer">
+                            You can only message people you're connected with. Once someone accepts your connection request, you can start chatting in real-time. Navigate to the Messages tab to view all your conversations.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>What are engagement scores?</summary>
+                        <div class="answer">
+                            Engagement scores reflect your activity and interactions on the platform. You earn points by completing your profile, making connections, and being active. Higher scores can increase your credibility and visibility.
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Privacy & Safety -->
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div class="topic-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <div class="topic-info">
+                        <div class="topic-title">Privacy & Safety</div>
+                        <div class="topic-description">Protect yourself and stay safe</div>
+                        <div class="topic-count">4 questions</div>
+                    </div>
+                </div>
+                <div class="questions">
+                    <details>
+                        <summary>How do I block someone?</summary>
+                        <div class="answer">
+                            Go to their profile, tap the three dots menu, and select 'Block User'. Blocked users cannot see your profile, send you messages, or view your location.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>How do I report inappropriate behavior?</summary>
+                        <div class="answer">
+                            Tap the three dots on any user's profile and select 'Report'. Choose the appropriate category, provide details, and submit. Our team reviews all reports within 24 hours.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>Can I hide my profile temporarily?</summary>
+                        <div class="answer">
+                            Yes. Go to Settings > Location and toggle 'Auto-Hide Profile' to control who can see your profile. You can also disable location sharing to prevent appearing in nearby searches.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>What data does LinkNow collect?</summary>
+                        <div class="answer">
+                            We collect only the data necessary to provide our services: your profile information, location data (when enabled), messages, and usage analytics. See our Privacy Policy for complete details.
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Events -->
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div class="topic-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <div class="topic-info">
+                        <div class="topic-title">Events</div>
+                        <div class="topic-description">Create and discover nearby events</div>
+                        <div class="topic-count">3 questions</div>
+                    </div>
+                </div>
+                <div class="questions">
+                    <details>
+                        <summary>How do I create an event?</summary>
+                        <div class="answer">
+                            On the Discover page, tap the '+' button in the Events section. Fill in the event details, set the location (physical or virtual), and publish. Others nearby will see your event and can RSVP.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>Can I make my event private?</summary>
+                        <div class="answer">
+                            Yes. When creating an event, you can toggle the privacy setting to hide the exact address. This is useful for virtual events or when you want to share the location only with confirmed attendees.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>How do I find events near me?</summary>
+                        <div class="answer">
+                            Events are shown in the Discover page below the proximity map. You can filter events by distance (10-100 miles) and category. Tap any event card to see full details and RSVP.
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Account & Billing -->
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div class="topic-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                            <line x1="1" y1="10" x2="23" y2="10"/>
+                        </svg>
+                    </div>
+                    <div class="topic-info">
+                        <div class="topic-title">Account & Billing</div>
+                        <div class="topic-description">Manage your account and subscription</div>
+                        <div class="topic-count">4 questions</div>
+                    </div>
+                </div>
+                <div class="questions">
+                    <details>
+                        <summary>How do I cancel my subscription?</summary>
+                        <div class="answer">
+                            Go to Settings > Premium Subscription and tap 'Manage Subscription'. You can downgrade or cancel at any time. Your subscription remains active until the end of the billing period.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>How do I delete my account?</summary>
+                        <div class="answer">
+                            Go to Settings > Account Management > Delete Account. This action is permanent and will remove all your data, messages, connections, and location history.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>Can I change my username?</summary>
+                        <div class="answer">
+                            Yes. Go to Edit Profile and update your username. Note that usernames must be unique and can only contain letters, numbers, and underscores.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>I forgot my password. How do I reset it?</summary>
+                        <div class="answer">
+                            On the login screen, tap 'Forgot Password'. Enter your email address and we'll send you a password reset link. Check your spam folder if you don't see it within a few minutes.
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Technical Issues -->
+            <div class="topic-card">
+                <div class="topic-header">
+                    <div class="topic-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                    </div>
+                    <div class="topic-info">
+                        <div class="topic-title">Technical Issues</div>
+                        <div class="topic-description">Troubleshoot common problems</div>
+                        <div class="topic-count">4 questions</div>
+                    </div>
+                </div>
+                <div class="questions">
+                    <details>
+                        <summary>Why can't I see people nearby?</summary>
+                        <div class="answer">
+                            Make sure location services are enabled for LinkNow in your device settings. Also check that Location is enabled in the app Settings. If the issue persists, try closing and reopening the app.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>My messages aren't sending. What should I do?</summary>
+                        <div class="answer">
+                            Check your internet connection. If you're on cellular data, make sure you have a stable signal. Try switching between WiFi and cellular. If the problem continues, contact support.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>The app keeps crashing. How do I fix this?</summary>
+                        <div class="answer">
+                            First, try force closing and reopening the app. If that doesn't work, check for updates in the App Store. As a last resort, uninstall and reinstall the app. Contact support if the issue persists.
+                        </div>
+                    </details>
+                    <details>
+                        <summary>How do I update the app?</summary>
+                        <div class="answer">
+                            Visit the App Store or Google Play Store, search for LinkNow, and tap 'Update' if an update is available. We recommend enabling automatic updates in your device settings.
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Still need help?</strong></p>
+            <p>Contact us at <a href="mailto:support@linknowapp.com">support@linknowapp.com</a></p>
+            <p style="margin-top: 1.5rem;">&copy; 2025 LinkNow. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -599,6 +599,15 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
+              onClick={() => window.open('/safety.html', '_blank')}
+              data-testid="button-safety-center"
+            >
+              <Shield className="w-5 h-5 mr-2" />
+              Safety Center
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
               onClick={() => setShowReportDialog(true)}
               data-testid="button-report-problem"
             >
