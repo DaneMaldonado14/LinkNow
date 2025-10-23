@@ -228,11 +228,11 @@ export default function Landing() {
           {/* LEFT: Login Section */}
           <div className="order-2 md:order-1">
             <div className="max-w-md mx-auto md:mx-0">
-              <h2 className="text-2xl font-bold mb-6 text-foreground">Log In to LinkNow</h2>
-              <div className="space-y-4">
+              <h2 className="text-2xl font-bold mb-6 text-foreground text-center">Log In to LinkNow</h2>
+              <div className="space-y-4 flex flex-col items-center">
                 <Button
                   size="lg"
-                  className="w-full text-lg py-6 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
+                  className="text-xl px-8 bg-gradient-to-r from-primary to-chart-2 animate-gradient hover:opacity-90"
                   onClick={() => (window.location.href = "/api/login")}
                   data-testid="button-login"
                 >
@@ -258,7 +258,7 @@ export default function Landing() {
 
         {/* Feature Cards */}
         <div className="grid md:grid-cols-3 gap-6 mt-8">
-          <div className="p-6 rounded-lg bg-card border border-border hover-elevate">
+          <div className="p-6 rounded-lg bg-card border border-border hover-pop">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MapPin className="w-6 h-6 text-primary" />
             </div>
@@ -270,7 +270,7 @@ export default function Landing() {
             </p>
           </div>
 
-          <div className="p-6 rounded-lg bg-card border border-border hover-elevate">
+          <div className="p-6 rounded-lg bg-card border border-border hover-pop">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <Users className="w-6 h-6 text-primary" />
             </div>
@@ -282,7 +282,7 @@ export default function Landing() {
             </p>
           </div>
 
-          <div className="p-6 rounded-lg bg-card border border-border hover-elevate">
+          <div className="p-6 rounded-lg bg-card border border-border hover-pop">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
               <MessageCircle className="w-6 h-6 text-primary" />
             </div>
@@ -310,7 +310,7 @@ export default function Landing() {
           {/* Feature Grid 1 */}
           <div className="grid md:grid-cols-2 gap-8">
             <div
-              className="p-8 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20 hover-elevate">
+              className="p-8 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20 hover-pop">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-6 h-6 text-primary" />
@@ -326,7 +326,7 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="p-8 rounded-lg bg-gradient-to-br from-chart-2/10 to-primary/10 border border-chart-2/20 hover-elevate">
+            <div className="p-8 rounded-lg bg-gradient-to-br from-chart-2/10 to-primary/10 border border-chart-2/20 hover-pop">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-chart-2/20 flex items-center justify-center flex-shrink-0">
                   <Shield className="w-6 h-6 text-chart-2" />
@@ -345,7 +345,7 @@ export default function Landing() {
 
           {/* Feature Grid 2 */}
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+            <div className="p-8 rounded-lg bg-card border border-border hover-pop">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                   <Zap className="w-6 h-6 text-primary" />
@@ -361,7 +361,7 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+            <div className="p-8 rounded-lg bg-card border border-border hover-pop">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-chart-2/10 flex items-center justify-center flex-shrink-0">
                   <Globe className="w-6 h-6 text-chart-2" />
@@ -380,7 +380,7 @@ export default function Landing() {
 
           {/* Feature Grid 3 */}
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+            <div className="p-8 rounded-lg bg-card border border-border hover-pop">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                   <Heart className="w-6 h-6 text-primary" />
@@ -396,7 +396,7 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="p-8 rounded-lg bg-card border border-border hover-elevate">
+            <div className="p-8 rounded-lg bg-card border border-border hover-pop">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-chart-2/10 flex items-center justify-center flex-shrink-0">
                   <TrendingUp className="w-6 h-6 text-chart-2" />
@@ -415,7 +415,7 @@ export default function Landing() {
 
           {/* Feature Grid 4 */}
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20">
+            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 hover-pop">
               <Clock className="w-8 h-8 text-primary mb-3" />
               <h3 className="text-lg font-semibold text-foreground mb-2">
                 Real-Time Activity
@@ -425,7 +425,7 @@ export default function Landing() {
               </p>
             </div>
 
-            <div className="p-6 rounded-lg bg-gradient-to-br from-chart-2/10 to-transparent border border-chart-2/20">
+            <div className="p-6 rounded-lg bg-gradient-to-br from-chart-2/10 to-transparent border border-chart-2/20 hover-pop">
               <Target className="w-8 h-8 text-chart-2 mb-3" />
               <h3 className="text-lg font-semibold text-foreground mb-2">
                 Customizable Radius
@@ -435,7 +435,7 @@ export default function Landing() {
               </p>
             </div>
 
-            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20">
+            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 hover-pop">
               <Award className="w-8 h-8 text-primary mb-3" />
               <h3 className="text-lg font-semibold text-foreground mb-2">
                 Student Verification
@@ -492,9 +492,9 @@ export default function Landing() {
           </div>
 
           {/* Premium Features Teaser */}
-          <div className="mt-16 p-10 rounded-lg border-2 border-primary">
+          <div className="mt-16 p-10 rounded-lg border-2 border-primary shine-effect">
             <div className="text-center max-w-3xl mx-auto">
-              <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary" />
+              <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary animate-sparkle" />
               <h2 className="text-3xl font-bold mb-4 text-foreground">
                 Premium Features Available
               </h2>
