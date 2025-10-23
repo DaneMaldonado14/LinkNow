@@ -27,6 +27,18 @@ export const faqTopics = [
       {
         q: "Is my location shared with everyone?",
         a: "If location sharing is enabled, people nearby using the app will be able to see your profile within the set distance range. You can disable location sharing at any time in Settings."
+      },
+      {
+        q: "How do I enable location services?",
+        a: "Go to your device Settings > Privacy > Location Services, then find LinkNow and set it to 'While Using' or 'Always'. Within the app, go to Settings > Location and toggle on 'Enable Location Tracking' to start discovering nearby users."
+      },
+      {
+        q: "What age do I need to be to use LinkNow?",
+        a: "You must be at least 18 years old to create a LinkNow account. We require age verification during the sign-up process to ensure a safe community for all users."
+      },
+      {
+        q: "Can I use LinkNow without sharing my location?",
+        a: "While you can browse the app with location disabled, most features like proximity matching and discovering nearby users require location access. You can temporarily disable location in Settings if needed."
       }
     ]
   },
@@ -51,6 +63,18 @@ export const faqTopics = [
       {
         q: "What are engagement scores?",
         a: "Engagement scores reflect your activity and interactions on the platform. You earn points by completing your profile, making connections, and being active. Higher scores can increase your credibility and visibility."
+      },
+      {
+        q: "How do connection requests work?",
+        a: "Tap the 'Connect' button on someone's profile to send a connection request. They'll receive a notification and can accept or decline. Once accepted, both of you gain 10 engagement points and can start messaging each other."
+      },
+      {
+        q: "What's the difference between grid and map view?",
+        a: "Grid view shows nearby users as profile cards in a scrollable list, while map view displays users as pins on an interactive map. You can toggle between views using the button in the top right of the Discover page."
+      },
+      {
+        q: "Can I filter users by interests?",
+        a: "Yes. In the Discover page, use the filter button to adjust distance range, age preferences, and select specific interests. Users matching your criteria will be prioritized in your nearby results."
       }
     ]
   },
@@ -75,6 +99,18 @@ export const faqTopics = [
       {
         q: "What data does LinkNow collect?",
         a: "We collect only the data necessary to provide our services: your profile information, location data (when enabled), messages, and usage analytics. See our Privacy Policy for complete details."
+      },
+      {
+        q: "What happens when I block someone?",
+        a: "Blocking is mutual and permanent. You and the blocked user won't see each other's profiles, can't send messages, and won't appear in each other's discovery results. Previous conversations are hidden but not deleted."
+      },
+      {
+        q: "Can blocked users see my old messages?",
+        a: "No. When you block someone, all previous conversations with them become hidden from both sides. However, the messages are stored in our system for safety purposes in case of investigations."
+      },
+      {
+        q: "How do I control who can message me?",
+        a: "Go to Settings > Privacy > Message Settings. You can choose between 'Anyone' (all users can message you after connecting) or 'Friends' (only accepted connections can message you)."
       }
     ]
   },
@@ -95,6 +131,18 @@ export const faqTopics = [
       {
         q: "How do I find events near me?",
         a: "Events are shown in the Discover page below the proximity map. You can filter events by distance (10-100 miles) and category. Tap any event card to see full details and RSVP."
+      },
+      {
+        q: "Can I edit an event after creating it?",
+        a: "Yes. Open the event details, tap the three dots menu, and select 'Edit Event'. You can update the title, description, time, and location. Attendees will be notified of significant changes."
+      },
+      {
+        q: "How do I invite specific friends to my private event?",
+        a: "When creating a private event, you'll see an 'Invite Friends' option. Select friends from your connections list, and they'll receive a notification. Only invited friends can see and attend private events."
+      },
+      {
+        q: "What categories are available for events?",
+        a: "LinkNow supports various event categories including Social, Professional, Sports, Arts & Culture, Food & Dining, Education, and Networking. Choose the category that best fits your event when creating it."
       }
     ]
   },
@@ -119,6 +167,18 @@ export const faqTopics = [
       {
         q: "I forgot my password. How do I reset it?",
         a: "On the login screen, tap 'Forgot Password'. Enter your email address and we'll send you a password reset link. Check your spam folder if you don't see it within a few minutes."
+      },
+      {
+        q: "Will I be charged if I upgrade to Premium?",
+        a: "Yes. Premium costs $4.99/week and Pro costs $15.99/month. You'll be charged immediately upon upgrade. You can cancel anytime, but no refunds are provided for partial periods."
+      },
+      {
+        q: "How do I change my email address?",
+        a: "Go to Settings > Account Settings > Email Address. Enter your new email and verify it through the confirmation link we send. Your old email will be replaced once verified."
+      },
+      {
+        q: "Can I recover a deleted account?",
+        a: "No. Account deletion is permanent and cannot be undone. All data is erased from our systems within 30 days. You'll need to create a new account if you wish to use LinkNow again."
       }
     ]
   },
@@ -143,6 +203,14 @@ export const faqTopics = [
       {
         q: "How do I update the app?",
         a: "Visit the App Store or Google Play Store, search for LinkNow, and tap 'Update' if an update is available. We recommend enabling automatic updates in your device settings."
+      },
+      {
+        q: "Why is my location showing incorrectly?",
+        a: "GPS accuracy can vary. Make sure you're outdoors or near a window for better signal. Close and reopen the app to refresh your location. If using WiFi, your location may be less accurate than on cellular."
+      },
+      {
+        q: "How much data does LinkNow use?",
+        a: "LinkNow uses minimal data - approximately 5-15MB per hour of active use. Location updates and messaging use very little data. Viewing photos and profiles uses more. You can reduce usage by connecting to WiFi when possible."
       }
     ]
   }
