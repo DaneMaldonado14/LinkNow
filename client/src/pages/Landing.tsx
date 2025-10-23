@@ -299,7 +299,7 @@ export default function Landing() {
           {/* RIGHT: Logo and Tagline */}
           <div className="text-center order-1 md:order-2">
             <div className="logo-container mb-6">
-              <h1 className="text-5xl md:text-7xl font-bold text-primary animate-fade-in-scale">
+              <h1 className="text-5xl md:text-7xl font-bold text-primary md:bg-gradient-to-r md:from-primary md:via-chart-2 md:to-primary md:animate-gradient md:bg-clip-text md:text-transparent animate-fade-in-scale">
                 <span className="logo-letter inline-block" style={{ animationDelay: '0s' }}>L</span>
                 <span className="logo-letter inline-block" style={{ animationDelay: '0.1s' }}>i</span>
                 <span className="logo-letter inline-block" style={{ animationDelay: '0.2s' }}>n</span>
