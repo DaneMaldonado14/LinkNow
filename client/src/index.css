@@ -450,11 +450,11 @@
     0% {
       transform: translateX(-100%) rotate(20deg);
     }
-    12% {
+    9% {
       transform: translateX(300%) rotate(20deg);
     }
-    100% {
-      transform: translateX(300%) rotate(20deg);
+    9.1%, 100% {
+      transform: translateX(-100%) rotate(20deg);
     }
   }
 
@@ -478,7 +478,7 @@
       rgba(255, 255, 255, 0.15),
       transparent
     );
-    animation: shine-sweep 15s ease-in-out infinite;
+    animation: shine-sweep 20s ease-in-out infinite;
     pointer-events: none;
   }
 
