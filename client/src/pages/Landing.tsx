@@ -574,7 +574,13 @@ export default function Landing() {
               <Button
                 size="lg"
                 className="bg-gradient-to-r from-primary to-chart-2 text-white hover:opacity-90"
-                onClick={() => (window.location.href = "/api/login")}
+                onClick={() => {
+                  if (isAuthenticated) {
+                    window.location.href = "/";
+                  } else {
+                    window.location.href = "/api/login";
+                  }
+                }}
                 data-testid="button-get-started-premium"
               >
                 Get Started with Premium
