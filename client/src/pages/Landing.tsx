@@ -548,89 +548,34 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Premium Features Section */}
+          {/* Premium Features Available */}
           <div 
             id="premium-section"
             ref={premiumRef}
             className={`mt-16 p-10 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20 ${shineVisible ? 'shine-effect' : ''}`}
           >
-            <div className="text-center max-w-3xl mx-auto mb-8">
+            <div className="text-center max-w-3xl mx-auto">
               <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary animate-sparkle" />
               <h2 className="text-3xl font-bold mb-4 text-foreground">
-                Premium Features
+                Premium Features Available
               </h2>
               <p className="text-lg mb-6 text-muted-foreground">
-                Unlock exclusive premium features to elevate your visibility, connect with the right people, and make every interaction count.
+                Unlock exclusive premium features like Advanced Analytics, Interest-Based Matching, and Profile Boost to elevate your visibility, connect with the right people, and make every interaction count.
               </p>
-            </div>
-
-            {/* Premium Features Grid */}
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-lg bg-background/50 border border-primary/10">
-                <h3 className="text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-primary" />
-                  Advanced Analytics
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Get deep insights into your connections, engagement patterns, and profile views. Track your networking success over time.
-                </p>
+              <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground mb-6">
+                <span>✓ Unlimited Connections</span>
+                <span>✓ Advanced Analytics</span>
+                <span>✓ Priority Support</span>
+                <span>✓ Profile Boost</span>
               </div>
-              
-              <div className="p-6 rounded-lg bg-background/50 border border-primary/10">
-                <h3 className="text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-primary" />
-                  Profile Boost
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Increase your visibility and appear at the top of discovery results. Get noticed by more people in your area.
-                </p>
-              </div>
-              
-              <div className="p-6 rounded-lg bg-background/50 border border-primary/10">
-                <h3 className="text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-primary" />
-                  Unlimited Connections
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Connect with as many people as you want without limits. Build an expansive network of meaningful connections.
-                </p>
-              </div>
-              
-              <div className="p-6 rounded-lg bg-background/50 border border-primary/10">
-                <h3 className="text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-primary" />
-                  Priority Support
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Get fast-tracked assistance from our support team. Your questions answered within hours, not days.
-                </p>
-              </div>
-              
-              <div className="p-6 rounded-lg bg-background/50 border border-primary/10">
-                <h3 className="text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
-                  <Target className="w-5 h-5 text-primary" />
-                  Advanced Filters
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Filter by specific interests, industries, education level, and more. Find exactly who you're looking for.
-                </p>
-              </div>
-              
-              <div className="p-6 rounded-lg bg-background/50 border border-primary/10">
-                <h3 className="text-lg font-semibold text-foreground mb-2 flex items-center gap-2">
-                  <MessageCircle className="w-5 h-5 text-primary" />
-                  Premium Badge
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Stand out with an exclusive premium badge on your profile. Show you're serious about networking.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-8 text-center">
-              <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">Starting at $4.99/week</strong> · Cancel anytime · No hidden fees
-              </p>
+              <Button
+                size="lg"
+                className="bg-gradient-to-r from-primary to-chart-2 text-white hover:opacity-90"
+                onClick={() => window.open('/premium.html', '_blank')}
+                data-testid="button-learn-more-premium"
+              >
+                Learn More
+              </Button>
             </div>
           </div>
 
