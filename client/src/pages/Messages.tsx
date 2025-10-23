@@ -138,7 +138,10 @@ export default function Messages({ onChatClick }: MessagesProps) {
     <div className="h-screen flex flex-col bg-background">
       <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="absolute inset-0 bg-black/20" />
-        <h1 className="relative text-2xl font-bold text-white text-center">Messages</h1>
+        <div className="relative text-center">
+          <h2 className="text-sm font-semibold text-white/70 drop-shadow mb-1">LinkNow</h2>
+          <h1 className="text-2xl font-bold text-white drop-shadow-lg">Messages</h1>
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
