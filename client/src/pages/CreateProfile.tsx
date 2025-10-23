@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, Plus, X, Check, Loader2, CheckCircle, XCircle, ChevronRight } from "lucide-react";
+import { Camera, Plus, X, Check, Loader2, CheckCircle, XCircle, ChevronRight, FileText, Shield } from "lucide-react";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -73,6 +74,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [distanceStep, setDistanceStep] = useState(distanceToStep(500));
   const [visibilityMode, setVisibilityMode] = useState("Anyone");
   const [language, setLanguage] = useState("en");
+  
+  // Policy acceptance
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   
   // Handler to change language immediately when selected
   const handleLanguageChange = (newLanguage: string) => {
@@ -201,6 +206,15 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
       toast({
         title: "Age Requirement",
         description: "You must be 18 or older to use LinkNow",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!termsAccepted || !privacyAccepted) {
+      toast({
+        title: "Policy Acceptance Required",
+        description: "You must accept both the Terms of Service and Privacy Policy to create an account",
         variant: "destructive",
       });
       return;
@@ -609,13 +623,81 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Policy Acceptance */}
+              <div className="space-y-3 pt-4 border-t border-border">
+                <Label className="text-foreground text-base font-semibold">Legal Agreements</Label>
+                <p className="text-sm text-muted-foreground">You must accept both to create your account</p>
+                
+                <div className="flex items-start space-x-3 p-4 rounded-lg bg-card border border-card-border">
+                  <Checkbox
+                    id="terms"
+                    checked={termsAccepted}
+                    onCheckedChange={(checked) => setTermsAccepted(checked as boolean)}
+                    data-testid="checkbox-terms"
+                    className="mt-1"
+                  />
+                  <div className="flex-1">
+                    <Label
+                      htmlFor="terms"
+                      className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-2"
+                    >
+                      <FileText className="w-4 h-4 text-primary" />
+                      Terms of Service
+                    </Label>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      I have read and agree to the{" "}
+                      <a 
+                        href="/terms.html" 
+                        className="text-primary underline" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Terms of Service
+                      </a>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-3 p-4 rounded-lg bg-card border border-card-border">
+                  <Checkbox
+                    id="privacy"
+                    checked={privacyAccepted}
+                    onCheckedChange={(checked) => setPrivacyAccepted(checked as boolean)}
+                    data-testid="checkbox-privacy"
+                    className="mt-1"
+                  />
+                  <div className="flex-1">
+                    <Label
+                      htmlFor="privacy"
+                      className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-2"
+                    >
+                      <Shield className="w-4 h-4 text-primary" />
+                      Privacy Policy
+                    </Label>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      I understand and accept the{" "}
+                      <a 
+                        href="/privacy.html" 
+                        className="text-primary underline" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Privacy Policy
+                      </a>
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <Button
               size="lg"
               className="w-full rounded-full text-lg py-6"
               onClick={handleSubmit}
-              disabled={createProfileMutation.isPending}
+              disabled={createProfileMutation.isPending || !termsAccepted || !privacyAccepted}
               data-testid="button-complete-profile"
             >
               {createProfileMutation.isPending ? t('onboarding.profile.creating') : t('onboarding.profile.completeProfile')}
