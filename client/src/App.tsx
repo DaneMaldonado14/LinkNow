@@ -73,9 +73,17 @@ function Router() {
   const currentUser = user as any;
 
 
-  // Clear onboarding flags if user doesn't have a profile (new user)
+  // Clear onboarding flags when NOT authenticated OR when user doesn't have a profile
   useEffect(() => {
-    if (isAuthenticated && !currentUser?.profile) {
+    // If NOT authenticated, clear all onboarding flags to show landing page
+    if (!isAuthenticated) {
+      localStorage.removeItem('phoneVerified');
+      localStorage.removeItem('premiumOfferShown');
+      setPhoneVerified(false);
+      setPremiumOfferShown(false);
+    }
+    // If authenticated but no profile (new user), also clear flags
+    else if (isAuthenticated && !currentUser?.profile) {
       localStorage.removeItem('phoneVerified');
       localStorage.removeItem('premiumOfferShown');
       setPhoneVerified(false);
