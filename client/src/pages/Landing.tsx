@@ -298,7 +298,17 @@ export default function Landing() {
 
           {/* RIGHT: Logo and Tagline */}
           <div className="text-center order-1 md:order-2">
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-fade-in-scale logo-container">
+            <h1 
+              className="text-5xl md:text-7xl font-bold mb-6 animate-fade-in-scale logo-container"
+              style={{
+                background: 'linear-gradient(to right, hsl(190 100% 42%), hsl(280 96% 48%), hsl(190 100% 42%))',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                backgroundSize: '200% auto',
+                animation: 'gradient 8s ease infinite'
+              }}
+            >
               <span className="logo-letter" style={{ animationDelay: '0s' }}>L</span>
               <span className="logo-letter" style={{ animationDelay: '0.1s' }}>i</span>
               <span className="logo-letter" style={{ animationDelay: '0.2s' }}>n</span>
