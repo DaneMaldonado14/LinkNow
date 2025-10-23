@@ -574,10 +574,10 @@ export default function Landing() {
               <Button
                 size="lg"
                 className="bg-gradient-to-r from-primary to-chart-2 text-white hover:opacity-90"
-                onClick={() => window.open('/premium.html', '_blank')}
-                data-testid="button-learn-more-premium"
+                onClick={() => (window.location.href = "/api/login")}
+                data-testid="button-get-started-premium"
               >
-                Learn More
+                Get Started with Premium
               </Button>
             </div>
           </div>
