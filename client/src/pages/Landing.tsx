@@ -162,7 +162,7 @@ export default function Landing() {
                 className="md:hidden"
                 data-testid="button-mobile-menu"
               >
-                <Menu className="w-6 h-6" />
+                <Menu className="w-8 h-8" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px]">
@@ -272,7 +272,7 @@ export default function Landing() {
 
           {/* RIGHT: Logo and Tagline */}
           <div className="text-center order-1 md:order-2">
-            <h1 className="text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-fade-in-scale logo-container">
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-fade-in-scale logo-container">
               <span className="logo-letter" style={{ animationDelay: '0s' }}>L</span>
               <span className="logo-letter" style={{ animationDelay: '0.1s' }}>i</span>
               <span className="logo-letter" style={{ animationDelay: '0.2s' }}>n</span>
@@ -297,7 +297,7 @@ export default function Landing() {
               Privacy First
             </h3>
             <p className="text-sm text-muted-foreground">
-              Your exact location is never shared
+              Your exact location is never shared. We only show approximate distance to protect your privacy while keeping you connected.
             </p>
           </div>
 
