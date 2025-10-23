@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { MapPin, Users, MessageCircle, Download, ChevronDown, Sparkles, Shield, Zap, Globe, Heart, TrendingUp, Clock, Target, Award, Briefcase, GraduationCap, Plane, Menu, X, HelpCircle } from "lucide-react";
@@ -21,12 +21,37 @@ export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
   const { t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [shineVisible, setShineVisible] = useState(false);
+  const premiumRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
       window.location.reload();
     }
   }, [isAuthenticated, isLoading]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !shineVisible) {
+            setShineVisible(true);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    if (premiumRef.current) {
+      observer.observe(premiumRef.current);
+    }
+
+    return () => {
+      if (premiumRef.current) {
+        observer.unobserve(premiumRef.current);
+      }
+    };
+  }, [shineVisible]);
 
   if (isLoading) {
     return (
@@ -492,7 +517,10 @@ export default function Landing() {
           </div>
 
           {/* Premium Features Teaser */}
-          <div className="mt-16 p-10 rounded-lg border-2 border-primary shine-effect">
+          <div 
+            ref={premiumRef}
+            className={`mt-16 p-10 rounded-lg border-2 border-primary ${shineVisible ? 'shine-effect' : ''}`}
+          >
             <div className="text-center max-w-3xl mx-auto">
               <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary animate-sparkle" />
               <h2 className="text-3xl font-bold mb-4 text-foreground">
