@@ -72,6 +72,7 @@ function Router() {
 
   const currentUser = user as any;
 
+
   // Clear onboarding flags if user doesn't have a profile (new user)
   useEffect(() => {
     if (isAuthenticated && !currentUser?.profile) {
