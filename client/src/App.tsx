@@ -191,26 +191,29 @@ function Router() {
     return <Landing />;
   }
 
-  // ONBOARDING FLOW (only for new users without profiles)
+  // ONBOARDING FLOW (only for new users without profiles - NEVER on refresh)
   if (!currentUser?.profile) {
     // Show phone verification first (during signup only)
     if (!phoneVerified) {
       return <PhoneVerification onComplete={handlePhoneVerified} />;
     }
     
-    // Then show profile creation
+    // Show premium offer after phone verification but BEFORE profile creation
+    if (!premiumOfferShown) {
+      return (
+        <PremiumOffer 
+          onAccept={handlePremiumAccept}
+          onSkip={handlePremiumSkip}
+        />
+      );
+    }
+    
+    // Finally show profile creation
     return <CreateProfile onComplete={() => window.location.reload()} />;
   }
 
-  // EXISTING USERS (have profile) - Show premium offer ONCE if not shown yet
-  if (!premiumOfferShown && currentUser?.profile) {
-    return (
-      <PremiumOffer 
-        onAccept={handlePremiumAccept}
-        onSkip={handlePremiumSkip}
-      />
-    );
-  }
+  // IF USER HAS A PROFILE: They've completed onboarding - go straight to main app
+  // NEVER show phone verification or premium offer again
 
   // Handle different view states
   if (viewState.type === 'chat') {
