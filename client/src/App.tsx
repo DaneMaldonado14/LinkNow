@@ -152,8 +152,25 @@ function Router() {
     };
   }, [toast]);
 
-  // Show loading state
-  if (isLoading) {
+  // Add timeout for loading state to prevent infinite spinning
+  const [loadingTimeout, setLoadingTimeout] = useState(false);
+  
+  useEffect(() => {
+    if (isLoading) {
+      const timer = setTimeout(() => {
+        setLoadingTimeout(true);
+        // Redirect to landing page after 10 seconds of loading
+        window.location.href = '/';
+      }, 10000);
+      
+      return () => clearTimeout(timer);
+    } else {
+      setLoadingTimeout(false);
+    }
+  }, [isLoading]);
+
+  // Show loading state (with timeout protection)
+  if (isLoading && !loadingTimeout) {
     return (
       <div className="h-screen flex items-center justify-center bg-background">
         <div className="text-center">
