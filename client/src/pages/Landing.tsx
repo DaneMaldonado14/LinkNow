@@ -272,8 +272,14 @@ export default function Landing() {
 
           {/* RIGHT: Logo and Tagline */}
           <div className="text-center order-1 md:order-2">
-            <h1 className="text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-fade-in-scale">
-              LinkNow
+            <h1 className="text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-fade-in-scale logo-container">
+              <span className="logo-letter" style={{ animationDelay: '0s' }}>L</span>
+              <span className="logo-letter" style={{ animationDelay: '0.1s' }}>i</span>
+              <span className="logo-letter" style={{ animationDelay: '0.2s' }}>n</span>
+              <span className="logo-letter" style={{ animationDelay: '0.3s' }}>k</span>
+              <span className="logo-letter" style={{ animationDelay: '0.4s' }}>N</span>
+              <span className="logo-letter" style={{ animationDelay: '0.5s' }}>o</span>
+              <span className="logo-letter" style={{ animationDelay: '0.6s' }}>w</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-md mx-auto">
               {t('onboarding.tagline')}
