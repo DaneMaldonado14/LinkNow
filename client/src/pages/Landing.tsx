@@ -236,7 +236,7 @@ export default function Landing() {
                   onClick={() => (window.location.href = "/api/login")}
                   data-testid="button-login"
                 >
-                  Continue with Replit
+                  Login Now
                 </Button>
                 <p className="text-sm text-muted-foreground text-center">
                   Secure authentication powered by Replit Auth
@@ -247,7 +247,7 @@ export default function Landing() {
 
           {/* RIGHT: Logo and Tagline */}
           <div className="text-center order-1 md:order-2">
-            <h1 className="text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-pulse">
+            <h1 className="text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-fade-in-scale">
               LinkNow
             </h1>
             <p className="text-xl text-muted-foreground max-w-md mx-auto">
@@ -310,7 +310,7 @@ export default function Landing() {
           {/* Feature Grid 1 */}
           <div className="grid md:grid-cols-2 gap-8">
             <div
-              className="p-8 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20">
+              className="p-8 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20 hover-elevate">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-6 h-6 text-primary" />
@@ -326,7 +326,7 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="p-8 rounded-lg bg-gradient-to-br from-chart-2/10 to-primary/10 border border-chart-2/20">
+            <div className="p-8 rounded-lg bg-gradient-to-br from-chart-2/10 to-primary/10 border border-chart-2/20 hover-elevate">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-chart-2/20 flex items-center justify-center flex-shrink-0">
                   <Shield className="w-6 h-6 text-chart-2" />
@@ -355,7 +355,7 @@ export default function Landing() {
                     Instant Messaging
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Start chatting immediately after connecting. Share ideas, coordinate meetups, and build meaningful relationships with real-time messaging.
+                    Start chatting immediately after connecting. Share ideas, coordinate meetups, and build lasting relationships with real-time messaging.
                   </p>
                 </div>
               </div>
@@ -458,7 +458,7 @@ export default function Landing() {
                   <h4 className="font-semibold text-foreground">Conferences & Events</h4>
                 </div>
                 <p className="text-sm leading-relaxed">
-                  Navigate large events with ease. Find speakers, attendees with similar interests, and coordinate meetups in real-time. Never leave a conference without making meaningful connections.
+                  Navigate large events with ease. Find speakers, attendees with similar interests, and coordinate meetups in real-time. Never leave a conference without making valuable connections.
                 </p>
               </div>
               <div>
@@ -492,16 +492,16 @@ export default function Landing() {
           </div>
 
           {/* Premium Features Teaser */}
-          <div className="mt-16 p-10 rounded-lg bg-gradient-to-br from-primary to-chart-2 text-white">
+          <div className="mt-16 p-10 rounded-lg border-2 border-primary">
             <div className="text-center max-w-3xl mx-auto">
-              <Sparkles className="w-12 h-12 mx-auto mb-4" />
-              <h2 className="text-3xl font-bold mb-4">
-                Upgrade to Premium
+              <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary" />
+              <h2 className="text-3xl font-bold mb-4 text-foreground">
+                Premium Features Available
               </h2>
-              <p className="text-lg mb-6 text-white/90">
+              <p className="text-lg mb-6 text-muted-foreground">
                 Unlock exclusive premium features like Advanced Analytics, Interest-Based Matching, and Profile Boost to elevate your visibility, connect with the right people, and make every interaction count.
               </p>
-              <div className="flex flex-wrap justify-center gap-4 text-sm text-white/90">
+              <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
                 <span>✓ Unlimited Connections</span>
                 <span>✓ Advanced Analytics</span>
                 <span>✓ Priority Support</span>
@@ -516,7 +516,7 @@ export default function Landing() {
               Ready to Connect?
             </h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Join thousands of professionals, students, and creators who are building meaningful connections today.
+              Join thousands of professionals, students, and creators who are building real connections today.
             </p>
             <Button
               size="lg"
