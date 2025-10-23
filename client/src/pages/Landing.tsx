@@ -247,12 +247,7 @@ export default function Landing() {
 
           {/* RIGHT: Logo and Tagline */}
           <div className="text-center order-1 md:order-2">
-            <div className="mb-6">
-              <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-gradient mb-4">
-                <MapPin className="w-12 h-12 text-white" />
-              </div>
-            </div>
-            <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent">
+            <h1 className="text-7xl font-bold mb-6 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient bg-clip-text text-transparent animate-pulse">
               LinkNow
             </h1>
             <p className="text-xl text-muted-foreground max-w-md mx-auto">
@@ -325,7 +320,7 @@ export default function Landing() {
                     Discover Nearby Connections
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Whether you're at a conference, event, or just exploring your neighborhood, LinkNow helps you find and connect with people who share your interests in real-time. Our advanced proximity detection ensures you never miss an opportunity to network with someone nearby.
+                    Find and connect with people who share your interests in real-time. Perfect for conferences, events, or exploring your neighborhood.
                   </p>
                 </div>
               </div>
@@ -341,7 +336,7 @@ export default function Landing() {
                     Your Privacy, Protected
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    We take privacy seriously. Your exact location is never shared with other users - only approximate proximity. Control who can see you, who can message you, and manage your visibility with flexible privacy settings. You're always in control of your data.
+                    Your exact location is never shared - only approximate proximity. Control who can see you and message you with flexible privacy settings.
                   </p>
                 </div>
               </div>
@@ -360,7 +355,7 @@ export default function Landing() {
                     Instant Messaging
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Connect instantly with real-time messaging. Once you've made a connection, start chatting immediately. Share ideas, coordinate meetups, and build meaningful relationships with our intuitive messaging system that keeps conversations flowing.
+                    Start chatting immediately after connecting. Share ideas, coordinate meetups, and build meaningful relationships with real-time messaging.
                   </p>
                 </div>
               </div>
@@ -376,7 +371,7 @@ export default function Landing() {
                     Global & Local Search
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Not limited to just nearby users. Search globally for people with specific interests, skills, or backgrounds. Our intelligent search ranks results by proximity and shared interests, helping you find the perfect connections whether they're next door or across the globe.
+                    Search for people with specific interests, skills, or backgrounds anywhere. Results ranked by proximity and shared interests.
                   </p>
                 </div>
               </div>
@@ -395,7 +390,7 @@ export default function Landing() {
                     Interest-Based Matching
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Choose from over 100 interests to personalize your profile. Our smart matching algorithm prioritizes users who share your passions, whether it's technology, arts, sports, or entrepreneurship. Find your tribe with precision matching that goes beyond simple proximity.
+                    Choose from over 100 interests to personalize your profile. Smart matching prioritizes users who share your passions.
                   </p>
                 </div>
               </div>
@@ -411,7 +406,7 @@ export default function Landing() {
                     Events & Gatherings
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Create and discover local events happening around you. From professional networking mixers to casual meetups, coordinate gatherings with your connections. Track attendance, invite friends, and never miss opportunities to meet face-to-face.
+                    Create and discover local events. From networking mixers to casual meetups, coordinate gatherings and track attendance.
                   </p>
                 </div>
               </div>
@@ -447,26 +442,6 @@ export default function Landing() {
               </h3>
               <p className="text-sm text-muted-foreground">
                 Students can verify their .edu email to display a verified badge on their profile, making academic networking seamless.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-lg bg-gradient-to-br from-chart-2/10 to-transparent border border-chart-2/20">
-              <Shield className="w-8 h-8 text-chart-2 mb-3" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Safety & Moderation
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Built-in safety features including user reporting, blocking capabilities, and 24/7 moderation ensure a secure networking environment.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-transparent border border-primary/20">
-              <Users className="w-8 h-8 text-primary mb-3" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                Connection Management
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Build your network with smart connection requests, engagement scoring, and organized relationship management tools.
               </p>
             </div>
           </div>
