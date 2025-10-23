@@ -298,25 +298,17 @@ export default function Landing() {
 
           {/* RIGHT: Logo and Tagline */}
           <div className="text-center order-1 md:order-2">
-            <h1 
-              className="text-5xl md:text-7xl font-bold mb-6 animate-fade-in-scale logo-container"
-              style={{
-                background: 'linear-gradient(to right, hsl(190 100% 42%), hsl(280 96% 48%), hsl(190 100% 42%))',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-                backgroundSize: '200% auto',
-                animation: 'gradient 8s ease infinite'
-              }}
-            >
-              <span className="logo-letter" style={{ animationDelay: '0s' }}>L</span>
-              <span className="logo-letter" style={{ animationDelay: '0.1s' }}>i</span>
-              <span className="logo-letter" style={{ animationDelay: '0.2s' }}>n</span>
-              <span className="logo-letter" style={{ animationDelay: '0.3s' }}>k</span>
-              <span className="logo-letter" style={{ animationDelay: '0.4s' }}>N</span>
-              <span className="logo-letter" style={{ animationDelay: '0.5s' }}>o</span>
-              <span className="logo-letter" style={{ animationDelay: '0.6s' }}>w</span>
-            </h1>
+            <div className="logo-container mb-6">
+              <h1 className="text-5xl md:text-7xl font-bold text-primary animate-fade-in-scale">
+                <span className="logo-letter inline-block" style={{ animationDelay: '0s' }}>L</span>
+                <span className="logo-letter inline-block" style={{ animationDelay: '0.1s' }}>i</span>
+                <span className="logo-letter inline-block" style={{ animationDelay: '0.2s' }}>n</span>
+                <span className="logo-letter inline-block" style={{ animationDelay: '0.3s' }}>k</span>
+                <span className="logo-letter inline-block" style={{ animationDelay: '0.4s' }}>N</span>
+                <span className="logo-letter inline-block" style={{ animationDelay: '0.5s' }}>o</span>
+                <span className="logo-letter inline-block" style={{ animationDelay: '0.6s' }}>w</span>
+              </h1>
+            </div>
             <p className="text-xl text-muted-foreground max-w-md mx-auto">
               {t('onboarding.tagline')}
             </p>
