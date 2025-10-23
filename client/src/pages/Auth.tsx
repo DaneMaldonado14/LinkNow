@@ -28,6 +28,9 @@ export default function Auth({ onSuccess }: AuthProps) {
       });
     },
     onSuccess: () => {
+      // Store phone number for pre-filling in verification step
+      localStorage.setItem('signupPhoneNumber', phoneNumber);
+      
       toast({
         title: "Account created!",
         description: "Please verify your phone number to continue.",

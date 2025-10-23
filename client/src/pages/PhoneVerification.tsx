@@ -12,7 +12,10 @@ interface PhoneVerificationProps {
 }
 
 export default function PhoneVerification({ onComplete }: PhoneVerificationProps) {
-  const [phoneNumber, setPhoneNumber] = useState("");
+  // Pre-fill phone number from signup if available
+  const [phoneNumber, setPhoneNumber] = useState(() => {
+    return localStorage.getItem('signupPhoneNumber') || "";
+  });
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
   const [codeSent, setCodeSent] = useState(false);
@@ -20,6 +23,15 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
   const [verified, setVerified] = useState(false);
   
   const { toast } = useToast();
+
+  // Clear stale signup phone number when user manually edits the field
+  const handlePhoneNumberChange = (value: string) => {
+    setPhoneNumber(value);
+    // If user is manually editing, clear the pre-filled value from localStorage
+    if (localStorage.getItem('signupPhoneNumber')) {
+      localStorage.removeItem('signupPhoneNumber');
+    }
+  };
 
   // Countdown timer for resend
   useEffect(() => {
@@ -70,6 +82,9 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
       if (email.trim()) {
         localStorage.setItem('verifiedEmail', email);
       }
+      
+      // Clean up the signup phone number now that it's verified
+      localStorage.removeItem('signupPhoneNumber');
       
       toast({
         title: "Phone verified!",
@@ -154,7 +169,7 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
                   type="tel"
                   placeholder="+1234567890"
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  onChange={(e) => handlePhoneNumberChange(e.target.value)}
                   className="text-base"
                   required
                   disabled={sendCodeMutation.isPending}
@@ -191,6 +206,8 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
                 variant="outline"
                 size="sm"
                 onClick={() => {
+                  // Clean up stale signup phone number when skipping
+                  localStorage.removeItem('signupPhoneNumber');
                   localStorage.setItem('phoneVerificationSkipped', 'true');
                   toast({
                     title: "Verification skipped",
