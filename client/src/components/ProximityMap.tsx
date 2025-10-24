@@ -37,7 +37,7 @@ export default function ProximityMap({
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
         <Badge className="bg-primary/10 text-primary border-primary/20 backdrop-blur-sm shadow-md">
           <MapPin className="w-3 h-3 mr-1.5" />
-          <span className="font-semibold">{nearbyUsers.length}</span> Nearby Users
+          <span className="font-semibold">{nearbyUsers.length}</span> Nearby User{nearbyUsers.length !== 1 ? 's' : ''}
         </Badge>
       </div>
 
@@ -180,7 +180,7 @@ export default function ProximityMap({
       
       {/* Distance scale indicator with dismiss */}
       {showDistanceScale && (
-        <div className="absolute bottom-20 right-4 z-10 animate-in fade-in duration-300">
+        <div className="absolute bottom-4 left-4 z-10 animate-in fade-in duration-300">
           <div className="bg-card/95 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md border border-border relative">
             <Button
               size="icon"

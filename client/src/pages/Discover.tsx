@@ -1231,7 +1231,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                               </Button>
                               <Button
                                 size="sm"
-                                variant="outline"
+                                variant="destructive"
                                 onClick={() => handleDecline(connection.id)}
                                 className="h-7 px-3"
                                 data-testid={`button-decline-${idx}`}
@@ -1728,7 +1728,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                             </Button>
                             <Button
                               size="sm"
-                              variant="outline"
+                              variant="destructive"
                               onClick={() => handleDecline(connection.id)}
                               className="h-7 px-3"
                               data-testid={`button-decline-map-${idx}`}
