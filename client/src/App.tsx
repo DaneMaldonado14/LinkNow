@@ -484,11 +484,23 @@ function Router() {
         {activeTab === 'messages' && (
           <Messages 
             onChatClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
+            onNavigate={(page) => {
+              if (page === 'discover') handleTabChange('discover');
+              else if (page === 'connections') handleTabChange('connections');
+              else if (page === 'profile') handleTabChange('profile');
+              else if (page === 'settings') setViewState({ type: 'settings' });
+            }}
           />
         )}
         {activeTab === 'connections' && (
           <Connections 
             onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
+            onNavigate={(page) => {
+              if (page === 'discover') handleTabChange('discover');
+              else if (page === 'messages') handleTabChange('messages');
+              else if (page === 'profile') handleTabChange('profile');
+              else if (page === 'settings') setViewState({ type: 'settings' });
+            }}
           />
         )}
         {activeTab === 'profile' && (
@@ -498,6 +510,12 @@ function Router() {
             onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'profile' } })}
             onEditProfile={() => setViewState({ type: 'editProfile' })}
             onConnections={() => handleTabChange('connections')}
+            onNavigate={(page) => {
+              if (page === 'discover') handleTabChange('discover');
+              else if (page === 'messages') handleTabChange('messages');
+              else if (page === 'connections') handleTabChange('connections');
+              else if (page === 'settings') setViewState({ type: 'settings' });
+            }}
           />
         )}
       </PageTransition>

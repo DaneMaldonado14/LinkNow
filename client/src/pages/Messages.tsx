@@ -3,26 +3,31 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ChatPreview from "@/components/ChatPreview";
 import SearchBar from "@/components/SearchBar";
 import { useToast } from "@/hooks/use-toast";
-import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest } from "@/lib/queryClient";
 import type { ConversationPreview, MessageRequestWithUser } from "@shared/schema";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, X } from "lucide-react";
+import { Check, X, Menu } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface MessagesProps {
   onChatClick?: (userId: string, userName: string) => void;
+  onNavigate?: (page: 'discover' | 'connections' | 'profile' | 'settings') => void;
 }
 
-export default function Messages({ onChatClick }: MessagesProps) {
+export default function Messages({ onChatClick, onNavigate }: MessagesProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("messages");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   const { data: conversations = [], isLoading, error } = useQuery<ConversationPreview[]>({
     queryKey: ["/api/conversations"],
@@ -136,11 +141,35 @@ export default function Messages({ onChatClick }: MessagesProps) {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
-        <div className="relative text-center">
-          <h2 className="text-sm font-semibold text-white/70 drop-shadow mb-1">LinkNow</h2>
-          <h1 className="text-2xl font-bold text-white drop-shadow-lg">Messages</h1>
+        <div className="relative flex items-center justify-between">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon" variant="ghost" className="text-white/90" data-testid="button-menu-messages">
+                <Menu className="w-5 h-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" data-testid="menu-messages">
+              <DropdownMenuItem onClick={() => onNavigate?.('discover')} data-testid="menu-item-discover">
+                Discover
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('connections')} data-testid="menu-item-connections">
+                Connections
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('profile')} data-testid="menu-item-profile">
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings">
+                Settings
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <div className="text-center flex-1">
+            <h2 className="text-sm font-semibold text-white/70 drop-shadow mb-1">LinkNow</h2>
+            <h1 className="text-2xl font-bold text-white drop-shadow-lg">Messages</h1>
+          </div>
+          <div className="w-10" />
         </div>
       </div>
 

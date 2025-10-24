@@ -195,6 +195,24 @@ export default function UserProfile({ userId, onBack, onMessage }: UserProfilePr
               )}
             </div>
 
+            {profile.photos && profile.photos.length > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold text-foreground mb-2">Photos</h3>
+                <div className="grid grid-cols-3 gap-3">
+                  {profile.photos.map((photoPath: string, index: number) => (
+                    <div key={index} className="relative aspect-square">
+                      <img
+                        src={photoPath}
+                        alt={`Photo ${index + 1}`}
+                        className="w-full h-full object-cover rounded-md border-2 border-border"
+                        data-testid={`user-photo-${index}`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {profile.interests && profile.interests.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-foreground mb-2">Interests</h3>

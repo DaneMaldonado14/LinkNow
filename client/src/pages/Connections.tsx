@@ -6,7 +6,6 @@ import UserPopup from "@/components/UserPopup";
 import ReportDialog from "@/components/ReportDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { ConnectionWithUser, UserWithProfile } from "@shared/schema";
 import {
@@ -19,20 +18,28 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface ConnectionsProps {
   onUserClick?: (userId: string) => void;
   onMessageClick?: (userId: string, userName: string) => void;
+  onNavigate?: (page: 'discover' | 'messages' | 'profile' | 'settings') => void;
 }
 
-export default function Connections({ onUserClick, onMessageClick }: ConnectionsProps) {
+export default function Connections({ onUserClick, onMessageClick, onNavigate }: ConnectionsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const [unfriendConfirm, setUnfriendConfirm] = useState<{ userId: string; name: string } | null>(null);
   const [reportUser, setReportUser] = useState<{ userId: string; userName: string } | null>(null);
   const { toast } = useToast();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   const { data: acceptedConnections = [], isLoading: isLoadingAccepted } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],
@@ -168,11 +175,35 @@ export default function Connections({ onUserClick, onMessageClick }: Connections
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
-        <div className="relative text-center">
-          <h2 className="text-sm font-semibold text-white/70 drop-shadow mb-1">LinkNow</h2>
-          <h1 className="text-2xl font-bold text-white drop-shadow-lg">Connections</h1>
+        <div className="relative flex items-center justify-between">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon" variant="ghost" className="text-white/90" data-testid="button-menu-connections">
+                <Menu className="w-5 h-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" data-testid="menu-connections">
+              <DropdownMenuItem onClick={() => onNavigate?.('discover')} data-testid="menu-item-discover">
+                Discover
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('messages')} data-testid="menu-item-messages">
+                Messages
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('profile')} data-testid="menu-item-profile">
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings">
+                Settings
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <div className="text-center flex-1">
+            <h2 className="text-sm font-semibold text-white/70 drop-shadow mb-1">LinkNow</h2>
+            <h1 className="text-2xl font-bold text-white drop-shadow-lg">Connections</h1>
+          </div>
+          <div className="w-10" />
         </div>
       </div>
 

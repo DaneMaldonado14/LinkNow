@@ -13,9 +13,10 @@ interface ProfileProps {
   onUpgrade?: () => void;
   onEditProfile?: () => void;
   onConnections?: () => void;
+  onNavigate?: (page: 'discover' | 'messages' | 'connections' | 'settings') => void;
 }
 
-export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProfile, onConnections }: ProfileProps) {
+export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProfile, onConnections, onNavigate }: ProfileProps) {
   const { user } = useAuth();
   
   const { data: connections = [] } = useQuery<ConnectionWithUser[]>({
@@ -57,6 +58,7 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         onSettings={onSettings}
         onAnalytics={onAnalytics}
         onConnectionsClick={onConnections}
+        onNavigate={onNavigate}
         socialLinks={socialLinks}
         photo={profile.photo || undefined}
       />

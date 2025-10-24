@@ -21,7 +21,6 @@ import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, Ma
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import type { UserWithProfile, Profile, EventWithCreator } from "@shared/schema";
@@ -101,9 +100,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
     },
   });
   
-  // Scroll direction detection for header animation
+  // Scroll container ref
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const { isVisible: headerVisible } = useScrollDirection(scrollContainerRef);
 
   // Recently clicked users tracking (persistent with localStorage)
   const [recentlyClickedIds, setRecentlyClickedIds] = useState<string[]>(() => {
@@ -521,7 +519,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className={`sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+      <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient shadow-lg">
         <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
         <div className="relative p-4">
           <div className="flex items-center justify-between mb-3">

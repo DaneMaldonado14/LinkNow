@@ -3,8 +3,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import StudentVerificationDialog from "@/components/StudentVerificationDialog";
-import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck } from "lucide-react";
+import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck, Menu } from "lucide-react";
 import { SiGithub } from "react-icons/si";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface ProfileHeaderProps {
   name: string;
@@ -22,6 +28,7 @@ interface ProfileHeaderProps {
   onSettings?: () => void;
   onAnalytics?: () => void;
   onConnectionsClick?: () => void;
+  onNavigate?: (page: 'discover' | 'messages' | 'connections' | 'settings') => void;
   socialLinks?: {
     instagram?: string;
     linkedin?: string;
@@ -46,6 +53,7 @@ export default function ProfileHeader({
   onSettings,
   onAnalytics,
   onConnectionsClick,
+  onNavigate,
   socialLinks = {}
 }: ProfileHeaderProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -55,6 +63,31 @@ export default function ProfileHeader({
     <div className="relative">
       <div className="h-32 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient relative overflow-hidden">
         <div className="absolute inset-0 bg-black/20" />
+        {isOwnProfile && onNavigate && (
+          <div className="absolute top-4 left-4 z-10">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="icon" variant="secondary" className="backdrop-blur-sm bg-background/80" data-testid="button-menu-profile">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" data-testid="menu-profile">
+                <DropdownMenuItem onClick={() => onNavigate('discover')} data-testid="menu-item-discover">
+                  Discover
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onNavigate('messages')} data-testid="menu-item-messages">
+                  Messages
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onNavigate('connections')} data-testid="menu-item-connections">
+                  Connections
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onNavigate('settings')} data-testid="menu-item-settings">
+                  Settings
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </div>
 
       <div className="px-4 pb-4">
