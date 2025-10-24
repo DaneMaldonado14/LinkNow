@@ -21,6 +21,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+} from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatProximityDistance } from "@/lib/distanceUtils";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -55,6 +59,7 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showStudentDialog, setShowStudentDialog] = useState(false);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
+  const [showPhotoViewer, setShowPhotoViewer] = useState(false);
 
   // Combine main photo with additional photos
   const allPhotos = user.photo 
@@ -378,12 +383,11 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                     {allPhotos.map((photo, idx) => (
                       <div
                         key={idx}
-                        className={`flex-shrink-0 w-28 h-28 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-                          idx === selectedPhotoIndex 
-                            ? 'border-primary shadow-lg' 
-                            : 'border-transparent hover:border-primary/50'
-                        }`}
-                        onClick={() => setSelectedPhotoIndex(idx)}
+                        className="flex-shrink-0 w-28 h-28 rounded-lg overflow-hidden border border-border transition-all cursor-pointer hover-elevate active-elevate-2"
+                        onClick={() => {
+                          setSelectedPhotoIndex(idx);
+                          setShowPhotoViewer(true);
+                        }}
                         data-testid={`photo-thumbnail-${idx}`}
                       >
                         <img 
@@ -464,6 +468,45 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
         onOpenChange={setShowStudentDialog}
         schoolName={user.schoolName}
       />
+
+      {/* Full-Screen Photo Viewer */}
+      <Dialog open={showPhotoViewer} onOpenChange={setShowPhotoViewer}>
+        <DialogContent className="max-w-full h-screen max-h-screen p-0 bg-black/95 border-0">
+          <div className="relative w-full h-full flex items-center justify-center">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setShowPhotoViewer(false)}
+              className="absolute top-4 right-4 z-50 bg-black/50 hover:bg-black/70 text-white"
+              data-testid="button-close-photo-viewer"
+            >
+              <X className="w-6 h-6" />
+            </Button>
+            <img
+              src={allPhotos[selectedPhotoIndex]}
+              alt={`${user.name} photo ${selectedPhotoIndex + 1}`}
+              className="max-w-full max-h-full object-contain"
+              data-testid="full-screen-photo"
+            />
+            {allPhotos.length > 1 && (
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
+                {allPhotos.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setSelectedPhotoIndex(idx)}
+                    className={`w-2.5 h-2.5 rounded-full transition-all ${
+                      idx === selectedPhotoIndex 
+                        ? 'bg-white w-8' 
+                        : 'bg-white/50 hover:bg-white/75'
+                    }`}
+                    data-testid={`photo-viewer-indicator-${idx}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

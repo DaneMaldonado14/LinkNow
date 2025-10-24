@@ -180,7 +180,7 @@ export default function ProximityMap({
       
       {/* Distance scale indicator with dismiss */}
       {showDistanceScale && (
-        <div className="absolute bottom-4 left-4 z-10 animate-in fade-in duration-300">
+        <div className="absolute bottom-20 right-4 z-10 animate-in fade-in duration-300">
           <div className="bg-card/95 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md border border-border relative">
             <Button
               size="icon"
