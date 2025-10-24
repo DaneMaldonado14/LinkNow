@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { queryClient } from "./lib/queryClient";
+import { queryClient, apiRequest } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -156,6 +156,20 @@ function Router() {
     localStorage.setItem('selectedTier', 'basic');
     // Reload to main app after skipping premium offer
     window.location.reload();
+  };
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", {});
+      localStorage.clear();
+      window.location.href = "/";
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to logout. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   // Handle unauthorized errors globally
@@ -479,6 +493,18 @@ function Router() {
             onMessageClick={(userId, userName) => setViewState({ type: 'chat', userId, userName })}
             onSettingsClick={() => setViewState({ type: 'settings' })}
             onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'discover' } })}
+            onNavigate={(page) => {
+              if (page === 'messages') handleTabChange('messages');
+              else if (page === 'connections') handleTabChange('connections');
+              else if (page === 'profile') handleTabChange('profile');
+              else if (page === 'settings') setViewState({ type: 'settings' });
+            }}
+            onAnalytics={() => setViewState({ type: 'analytics' })}
+            onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'discover' } })}
+            onHelp={() => setViewState({ type: 'faq' })}
+            onContactSupport={() => setViewState({ type: 'contactSupport' })}
+            onFriendRequests={() => handleTabChange('connections')}
+            onLogout={handleLogout}
           />
         )}
         {activeTab === 'messages' && (
@@ -490,6 +516,12 @@ function Router() {
               else if (page === 'profile') handleTabChange('profile');
               else if (page === 'settings') setViewState({ type: 'settings' });
             }}
+            onAnalytics={() => setViewState({ type: 'analytics' })}
+            onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'messages' } })}
+            onHelp={() => setViewState({ type: 'faq' })}
+            onContactSupport={() => setViewState({ type: 'contactSupport' })}
+            onFriendRequests={() => handleTabChange('connections')}
+            onLogout={handleLogout}
           />
         )}
         {activeTab === 'connections' && (
@@ -501,6 +533,12 @@ function Router() {
               else if (page === 'profile') handleTabChange('profile');
               else if (page === 'settings') setViewState({ type: 'settings' });
             }}
+            onAnalytics={() => setViewState({ type: 'analytics' })}
+            onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'connections' } })}
+            onHelp={() => setViewState({ type: 'faq' })}
+            onContactSupport={() => setViewState({ type: 'contactSupport' })}
+            onFriendRequests={() => handleTabChange('connections')}
+            onLogout={handleLogout}
           />
         )}
         {activeTab === 'profile' && (
@@ -516,6 +554,11 @@ function Router() {
               else if (page === 'connections') handleTabChange('connections');
               else if (page === 'settings') setViewState({ type: 'settings' });
             }}
+            onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'profile' } })}
+            onHelp={() => setViewState({ type: 'faq' })}
+            onContactSupport={() => setViewState({ type: 'contactSupport' })}
+            onFriendRequests={() => handleTabChange('connections')}
+            onLogout={handleLogout}
           />
         )}
       </PageTransition>

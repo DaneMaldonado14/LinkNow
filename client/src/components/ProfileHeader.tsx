@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import StudentVerificationDialog from "@/components/StudentVerificationDialog";
-import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck, Menu, Home, MessageCircle, Users, Settings as SettingsIcon, BarChart3 } from "lucide-react";
+import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck, Menu, Home, MessageCircle, Users, Settings as SettingsIcon, BarChart3, Crown, HelpCircle, Flag, UserPlus, LogOut } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import {
   DropdownMenu,
@@ -30,6 +30,11 @@ interface ProfileHeaderProps {
   onAnalytics?: () => void;
   onConnectionsClick?: () => void;
   onNavigate?: (page: 'discover' | 'messages' | 'connections' | 'settings') => void;
+  onPremium?: () => void;
+  onHelp?: () => void;
+  onContactSupport?: () => void;
+  onFriendRequests?: () => void;
+  onLogout?: () => void;
   socialLinks?: {
     instagram?: string;
     linkedin?: string;
@@ -55,7 +60,12 @@ export default function ProfileHeader({
   onAnalytics,
   onConnectionsClick,
   onNavigate,
-  socialLinks = {}
+  socialLinks = {},
+  onPremium,
+  onHelp,
+  onContactSupport,
+  onFriendRequests,
+  onLogout
 }: ProfileHeaderProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
   const [showStudentDialog, setShowStudentDialog] = useState(false);
@@ -86,6 +96,23 @@ export default function ProfileHeader({
                   Connections
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
+                  <Crown className="w-4 h-4" />
+                  Premium
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
+                  <HelpCircle className="w-4 h-4" />
+                  Help Center
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
+                  <Flag className="w-4 h-4" />
+                  Report a Problem
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
+                  <UserPlus className="w-4 h-4" />
+                  Friend Requests
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => onNavigate('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
                   <SettingsIcon className="w-4 h-4" />
                   Settings
@@ -93,6 +120,11 @@ export default function ProfileHeader({
                 <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
                   <BarChart3 className="w-4 h-4" />
                   Analytics
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
+                  <LogOut className="w-4 h-4" />
+                  Logout
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -115,7 +147,7 @@ export default function ProfileHeader({
           </div>
 
           {isOwnProfile && (
-            <div className="flex gap-2 mb-2">
+            <div className="mb-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -126,17 +158,6 @@ export default function ProfileHeader({
                 data-testid="button-edit-profile"
               >
                 Edit Profile
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  onSettings?.();
-                  console.log('Settings clicked');
-                }}
-                data-testid="button-settings"
-              >
-                <Settings className="w-5 h-5" />
               </Button>
             </div>
           )}

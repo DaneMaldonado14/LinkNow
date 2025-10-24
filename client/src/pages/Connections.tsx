@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Menu, Home, MessageCircle, User, Settings as SettingsIcon, BarChart3 } from "lucide-react";
+import { Menu, Home, MessageCircle, User, Settings as SettingsIcon, BarChart3, Crown, HelpCircle, Flag, UserPlus, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,9 +33,14 @@ interface ConnectionsProps {
   onMessageClick?: (userId: string, userName: string) => void;
   onNavigate?: (page: 'discover' | 'messages' | 'profile' | 'settings') => void;
   onAnalytics?: () => void;
+  onPremium?: () => void;
+  onHelp?: () => void;
+  onContactSupport?: () => void;
+  onFriendRequests?: () => void;
+  onLogout?: () => void;
 }
 
-export default function Connections({ onUserClick, onMessageClick, onNavigate, onAnalytics }: ConnectionsProps) {
+export default function Connections({ onUserClick, onMessageClick, onNavigate, onAnalytics, onPremium, onHelp, onContactSupport, onFriendRequests, onLogout }: ConnectionsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const [unfriendConfirm, setUnfriendConfirm] = useState<{ userId: string; name: string } | null>(null);
@@ -205,6 +210,23 @@ export default function Connections({ onUserClick, onMessageClick, onNavigate, o
                 Profile
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
+                <Crown className="w-4 h-4" />
+                Premium
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
+                <HelpCircle className="w-4 h-4" />
+                Help Center
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
+                <Flag className="w-4 h-4" />
+                Report a Problem
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
+                <UserPlus className="w-4 h-4" />
+                Friend Requests
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
                 <SettingsIcon className="w-4 h-4" />
                 Settings
@@ -212,6 +234,11 @@ export default function Connections({ onUserClick, onMessageClick, onNavigate, o
               <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
                 <BarChart3 className="w-4 h-4" />
                 Analytics
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
+                <LogOut className="w-4 h-4" />
+                Logout
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

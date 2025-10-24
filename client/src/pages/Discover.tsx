@@ -17,7 +17,14 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles, Menu, Home, MessageCircle, User, Settings as SettingsIcon, BarChart3, HelpCircle, Flag, LogOut } from "lucide-react";
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -41,9 +48,16 @@ interface DiscoverProps {
   onMessageClick?: (userId: string, userName: string) => void;
   onSettingsClick?: () => void;
   onUpgrade?: () => void;
+  onNavigate?: (page: 'messages' | 'connections' | 'profile' | 'settings') => void;
+  onAnalytics?: () => void;
+  onPremium?: () => void;
+  onHelp?: () => void;
+  onContactSupport?: () => void;
+  onFriendRequests?: () => void;
+  onLogout?: () => void;
 }
 
-export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }: DiscoverProps) {
+export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, onNavigate, onAnalytics, onPremium, onHelp, onContactSupport, onFriendRequests, onLogout }: DiscoverProps) {
   const { user } = useAuth();
   const { updateLocation, currentLocation: hookLocation } = useLocation();
   const premiumAnim = useScrollAnimation();
@@ -585,15 +599,58 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
               >
                 <Grid3x3 className="w-5 h-5" />
               </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => onSettingsClick?.()}
-                data-testid="button-settings-discover"
-                className="text-white/90"
-              >
-                <Settings className="w-5 h-5" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="icon" variant="ghost" className="text-white/90" data-testid="button-menu-discover">
+                    <Menu className="w-5 h-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56" data-testid="menu-discover">
+                  <DropdownMenuItem onClick={() => onNavigate?.('messages')} data-testid="menu-item-messages" className="gap-2 cursor-pointer">
+                    <MessageCircle className="w-4 h-4" />
+                    Messages
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onNavigate?.('connections')} data-testid="menu-item-connections" className="gap-2 cursor-pointer">
+                    <Users className="w-4 h-4" />
+                    Connections
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onNavigate?.('profile')} data-testid="menu-item-profile" className="gap-2 cursor-pointer">
+                    <User className="w-4 h-4" />
+                    Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
+                    <Crown className="w-4 h-4" />
+                    Premium
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
+                    <HelpCircle className="w-4 h-4" />
+                    Help Center
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
+                    <Flag className="w-4 h-4" />
+                    Report a Problem
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
+                    <UserPlus className="w-4 h-4" />
+                    Friend Requests
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
+                    <SettingsIcon className="w-4 h-4" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
+                    <BarChart3 className="w-4 h-4" />
+                    Analytics
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>

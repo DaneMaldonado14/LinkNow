@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, X, Menu, Home, Users, User, Settings as SettingsIcon, BarChart3 } from "lucide-react";
+import { Check, X, Menu, Home, Users, User, Settings as SettingsIcon, BarChart3, Crown, HelpCircle, Flag, UserPlus, LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,9 +22,14 @@ interface MessagesProps {
   onChatClick?: (userId: string, userName: string) => void;
   onNavigate?: (page: 'discover' | 'connections' | 'profile' | 'settings') => void;
   onAnalytics?: () => void;
+  onPremium?: () => void;
+  onHelp?: () => void;
+  onContactSupport?: () => void;
+  onFriendRequests?: () => void;
+  onLogout?: () => void;
 }
 
-export default function Messages({ onChatClick, onNavigate, onAnalytics }: MessagesProps) {
+export default function Messages({ onChatClick, onNavigate, onAnalytics, onPremium, onHelp, onContactSupport, onFriendRequests, onLogout }: MessagesProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("messages");
   const { toast } = useToast();
@@ -171,6 +176,23 @@ export default function Messages({ onChatClick, onNavigate, onAnalytics }: Messa
                 Profile
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
+                <Crown className="w-4 h-4" />
+                Premium
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
+                <HelpCircle className="w-4 h-4" />
+                Help Center
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
+                <Flag className="w-4 h-4" />
+                Report a Problem
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
+                <UserPlus className="w-4 h-4" />
+                Friend Requests
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
                 <SettingsIcon className="w-4 h-4" />
                 Settings
@@ -178,6 +200,11 @@ export default function Messages({ onChatClick, onNavigate, onAnalytics }: Messa
               <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
                 <BarChart3 className="w-4 h-4" />
                 Analytics
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
+                <LogOut className="w-4 h-4" />
+                Logout
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

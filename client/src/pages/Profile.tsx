@@ -20,9 +20,14 @@ interface ProfileProps {
   onEditProfile?: () => void;
   onConnections?: () => void;
   onNavigate?: (page: 'discover' | 'messages' | 'connections' | 'settings') => void;
+  onPremium?: () => void;
+  onHelp?: () => void;
+  onContactSupport?: () => void;
+  onFriendRequests?: () => void;
+  onLogout?: () => void;
 }
 
-export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProfile, onConnections, onNavigate }: ProfileProps) {
+export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProfile, onConnections, onNavigate, onPremium, onHelp, onContactSupport, onFriendRequests, onLogout }: ProfileProps) {
   const { user } = useAuth();
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   
@@ -68,6 +73,11 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         onNavigate={onNavigate}
         socialLinks={socialLinks}
         photo={profile.photo || undefined}
+        onPremium={onPremium}
+        onHelp={onHelp}
+        onContactSupport={onContactSupport}
+        onFriendRequests={onFriendRequests}
+        onLogout={onLogout}
       />
 
       <div className="p-4">
