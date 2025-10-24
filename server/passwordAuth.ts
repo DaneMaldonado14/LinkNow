@@ -79,9 +79,9 @@ export async function setupPasswordAuth(app: Express) {
       // Create user WITHOUT creating a session
       // User must complete profile before getting a session
       const user = await storage.createUser({
-        email: email || null,
+        email: email ?? null,
         password: passwordHash,
-      });
+      } as any);
 
       // Return success with user ID but NO session
       // Client should store this temporarily for profile creation
