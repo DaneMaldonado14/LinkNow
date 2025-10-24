@@ -192,6 +192,18 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
           <p>All plans include 24/7 support and regular feature updates</p>
           <p className="mt-2">Cancel anytime • No hidden fees</p>
         </div>
+
+        {/* I'll decide later button */}
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="text-muted-foreground hover:text-foreground"
+            data-testid="button-decide-later"
+          >
+            I'll decide later
+          </Button>
+        </div>
       </div>
     </div>
   );

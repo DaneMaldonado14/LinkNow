@@ -38,9 +38,10 @@ interface ConnectionsProps {
   onContactSupport?: () => void;
   onFriendRequests?: () => void;
   onLogout?: () => void;
+  defaultTab?: 'all' | 'pending' | 'sent';
 }
 
-export default function Connections({ onUserClick, onMessageClick, onNavigate, onAnalytics, onPremium, onHelp, onContactSupport, onFriendRequests, onLogout }: ConnectionsProps) {
+export default function Connections({ onUserClick, onMessageClick, onNavigate, onAnalytics, onPremium, onHelp, onContactSupport, onFriendRequests, onLogout, defaultTab = 'all' }: ConnectionsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const [unfriendConfirm, setUnfriendConfirm] = useState<{ userId: string; name: string } | null>(null);
@@ -257,7 +258,7 @@ export default function Connections({ onUserClick, onMessageClick, onNavigate, o
             <p className="text-muted-foreground">Loading connections...</p>
           </div>
         ) : (
-          <Tabs defaultValue="all" className="w-full">
+          <Tabs defaultValue={defaultTab} className="w-full">
             <div className="sticky top-0 bg-background border-b border-border z-10">
               <TabsList className="w-full grid grid-cols-3 h-12 rounded-none bg-transparent">
                 <TabsTrigger value="all" data-testid="tab-all">

@@ -27,16 +27,19 @@ export default function ProximityMap({
   onRecenter
 }: ProximityMapProps) {
   return (
-    <div className="relative w-full h-full bg-gradient-to-br from-background via-card to-background rounded-2xl overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,217,255,0.1),transparent_50%)]" />
+    <div className="relative w-full h-full bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-2xl overflow-hidden border border-border shadow-lg">
+      {/* Subtle background pattern */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.08),transparent_60%)] dark:bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.12),transparent_60%)]" />
       
+      {/* Top info badge */}
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
-        <Badge variant="secondary" className="bg-card/90 backdrop-blur-sm">
-          <MapPin className="w-3 h-3 mr-1" />
-          {nearbyUsers.length} nearby
+        <Badge className="bg-primary/10 text-primary border-primary/20 backdrop-blur-sm shadow-md">
+          <MapPin className="w-3 h-3 mr-1.5" />
+          <span className="font-semibold">{nearbyUsers.length}</span> nearby
         </Badge>
       </div>
 
+      {/* Recenter button */}
       <div className="absolute bottom-4 right-4 z-10">
         <Button
           size="icon"
@@ -46,24 +49,44 @@ export default function ProximityMap({
             console.log('Recentered map');
           }}
           data-testid="button-recenter-map"
-          className="rounded-full shadow-lg backdrop-blur-sm bg-card/90"
+          className="rounded-full shadow-lg backdrop-blur-sm bg-card/95 hover:bg-card border border-border"
         >
-          <Navigation className="w-5 h-5" />
+          <Navigation className="w-5 h-5 text-primary" />
         </Button>
       </div>
 
+      {/* Map center area */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="relative">
-          <div className="absolute inset-0 bg-primary/20 rounded-full blur-3xl animate-pulse" 
-               style={{ width: '400px', height: '400px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} 
+          {/* Distance rings for visual reference */}
+          <div className="absolute" style={{ transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }}>
+            <div className="absolute rounded-full border border-primary/10" style={{ width: '100px', height: '100px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
+            <div className="absolute rounded-full border border-primary/8" style={{ width: '150px', height: '150px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
+            <div className="absolute rounded-full border border-primary/6" style={{ width: '200px', height: '200px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
+          </div>
+          
+          {/* Pulsing glow around center */}
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/15 via-cyan-500/15 to-primary/15 rounded-full blur-2xl animate-pulse opacity-60" 
+               style={{ width: '200px', height: '200px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} 
           />
           
+          {/* Current location marker */}
           <div 
-            className="absolute w-3 h-3 bg-primary rounded-full shadow-lg"
+            className="absolute w-5 h-5 bg-gradient-to-br from-primary to-cyan-500 rounded-full shadow-xl border-2 border-white dark:border-slate-900 z-20"
             style={{ transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }}
             data-testid="marker-current-location"
           >
-            <div className="absolute inset-0 bg-primary rounded-full animate-ping opacity-75" />
+            <div className="absolute inset-0 bg-primary rounded-full animate-ping opacity-50" />
+          </div>
+          
+          {/* "You" label */}
+          <div 
+            className="absolute -bottom-6 left-1/2 -translate-x-1/2 z-20"
+            style={{ top: '50%', transform: 'translate(-50%, 20px)' }}
+          >
+            <Badge className="bg-primary text-white text-xs font-semibold shadow-md">
+              You
+            </Badge>
           </div>
 
           {(() => {
@@ -116,21 +139,21 @@ export default function ProximityMap({
                         console.log(`Clicked user ${user.name}`);
                       }}
                       data-testid={`marker-user-${user.id}`}
-                      className="w-10 h-10 rounded-full border-2 border-primary bg-card overflow-hidden hover:scale-110 transition-transform shadow-lg"
+                      className="w-12 h-12 rounded-full border-3 border-white dark:border-slate-900 shadow-xl bg-card overflow-hidden hover:scale-125 hover:z-30 transition-all duration-200 hover:shadow-2xl hover:border-primary"
                     >
                       {user.photo ? (
                         <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-xs font-bold">
+                        <div className="w-full h-full bg-gradient-to-br from-cyan-500/80 via-primary/80 to-purple-500/80 flex items-center justify-center text-sm font-bold text-white">
                           {user.name.split(' ').map(n => n[0]).join('')}
                         </div>
                       )}
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>
-                    <div className="text-center">
-                      <p className="font-medium">{user.name}</p>
-                      <p className="text-xs text-muted-foreground">{formatProximityDistance(user.distance)}</p>
+                  <TooltipContent side="top" className="bg-card border-primary/20 shadow-lg">
+                    <div className="text-center px-1">
+                      <p className="font-semibold text-foreground">{user.name}</p>
+                      <p className="text-xs text-primary font-medium">{formatProximityDistance(user.distance)} away</p>
                     </div>
                   </TooltipContent>
                 </Tooltip>
@@ -141,15 +164,33 @@ export default function ProximityMap({
         </div>
       </div>
 
-      <div className="absolute inset-0 pointer-events-none">
-        <svg className="w-full h-full opacity-10">
+      {/* Subtle dot grid pattern */}
+      <div className="absolute inset-0 pointer-events-none opacity-30">
+        <svg className="w-full h-full">
           <defs>
-            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-primary"/>
+            <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="currentColor" className="text-primary/20"/>
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
+          <rect width="100%" height="100%" fill="url(#dots)" />
         </svg>
+      </div>
+      
+      {/* Distance scale indicator */}
+      <div className="absolute bottom-4 left-4 z-10">
+        <div className="bg-card/95 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md border border-border">
+          <div className="text-xs font-medium text-muted-foreground mb-1.5">Distance Scale</div>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-primary/40" />
+              <span className="text-xs text-foreground">Close</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-primary/20" />
+              <span className="text-xs text-foreground">Far</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

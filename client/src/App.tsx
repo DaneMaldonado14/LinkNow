@@ -40,10 +40,10 @@ import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
 
 type ViewState = 
-  | { type: 'main'; tab: 'discover' | 'messages' | 'connections' | 'profile' }
+  | { type: 'main'; tab: 'discover' | 'messages' | 'connections' | 'profile'; connectionsTab?: 'all' | 'pending' | 'sent' }
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'settings' }
-  | { type: 'analytics' }
+  | { type: 'analytics'; returnTo?: ViewState }
   | { type: 'admin' }
   | { type: 'verifiedAccounts' }
   | { type: 'choosePlan'; returnTo?: ViewState }
@@ -51,9 +51,9 @@ type ViewState =
   | { type: 'blockedUsers' }
   | { type: 'deletedChats' }
   | { type: 'editProfile' }
-  | { type: 'faq' }
+  | { type: 'faq'; returnTo?: ViewState }
   | { type: 'faqDetail'; topicId: string }
-  | { type: 'contactSupport' }
+  | { type: 'contactSupport'; returnTo?: ViewState }
   | { type: 'schoolVerification' }
   | { type: 'safetyCenter' }
   | { type: 'termsOfService' }
@@ -333,8 +333,8 @@ function Router() {
     return (
       <PageTransition pageKey="analytics" direction="none">
         <Analytics 
-          onBack={() => handleTabChange('profile')}
-          onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'analytics' } })}
+          onBack={() => setViewState(viewState.returnTo || { type: 'main', tab: 'profile' })}
+          onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'analytics', returnTo: viewState.returnTo } })}
         />
       </PageTransition>
     );
@@ -395,7 +395,7 @@ function Router() {
     return (
       <PageTransition pageKey="faq" direction="none">
         <FAQ 
-          onBack={() => setViewState({ type: 'settings' })}
+          onBack={() => setViewState(viewState.returnTo || { type: 'settings' })}
           onTopicClick={(topicId) => setViewState({ type: 'faqDetail', topicId })}
         />
       </PageTransition>
@@ -417,7 +417,7 @@ function Router() {
     return (
       <PageTransition pageKey="contactSupport" direction="none">
         <ContactSupport 
-          onBack={() => setViewState({ type: 'settings' })}
+          onBack={() => setViewState(viewState.returnTo || { type: 'settings' })}
         />
       </PageTransition>
     );
@@ -499,11 +499,11 @@ function Router() {
               else if (page === 'profile') handleTabChange('profile');
               else if (page === 'settings') setViewState({ type: 'settings' });
             }}
-            onAnalytics={() => setViewState({ type: 'analytics' })}
+            onAnalytics={() => setViewState({ type: 'analytics', returnTo: { type: 'main', tab: 'discover' } })}
             onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'discover' } })}
-            onHelp={() => setViewState({ type: 'faq' })}
-            onContactSupport={() => setViewState({ type: 'contactSupport' })}
-            onFriendRequests={() => handleTabChange('connections')}
+            onHelp={() => setViewState({ type: 'faq', returnTo: { type: 'main', tab: 'discover' } })}
+            onContactSupport={() => setViewState({ type: 'contactSupport', returnTo: { type: 'main', tab: 'discover' } })}
+            onFriendRequests={() => setViewState({ type: 'main', tab: 'connections', connectionsTab: 'pending' })}
             onLogout={handleLogout}
           />
         )}
@@ -516,11 +516,11 @@ function Router() {
               else if (page === 'profile') handleTabChange('profile');
               else if (page === 'settings') setViewState({ type: 'settings' });
             }}
-            onAnalytics={() => setViewState({ type: 'analytics' })}
+            onAnalytics={() => setViewState({ type: 'analytics', returnTo: { type: 'main', tab: 'messages' } })}
             onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'messages' } })}
-            onHelp={() => setViewState({ type: 'faq' })}
-            onContactSupport={() => setViewState({ type: 'contactSupport' })}
-            onFriendRequests={() => handleTabChange('connections')}
+            onHelp={() => setViewState({ type: 'faq', returnTo: { type: 'main', tab: 'messages' } })}
+            onContactSupport={() => setViewState({ type: 'contactSupport', returnTo: { type: 'main', tab: 'messages' } })}
+            onFriendRequests={() => setViewState({ type: 'main', tab: 'connections', connectionsTab: 'pending' })}
             onLogout={handleLogout}
           />
         )}
@@ -533,12 +533,13 @@ function Router() {
               else if (page === 'profile') handleTabChange('profile');
               else if (page === 'settings') setViewState({ type: 'settings' });
             }}
-            onAnalytics={() => setViewState({ type: 'analytics' })}
+            onAnalytics={() => setViewState({ type: 'analytics', returnTo: { type: 'main', tab: 'connections' } })}
             onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'connections' } })}
-            onHelp={() => setViewState({ type: 'faq' })}
-            onContactSupport={() => setViewState({ type: 'contactSupport' })}
-            onFriendRequests={() => handleTabChange('connections')}
+            onHelp={() => setViewState({ type: 'faq', returnTo: { type: 'main', tab: 'connections' } })}
+            onContactSupport={() => setViewState({ type: 'contactSupport', returnTo: { type: 'main', tab: 'connections' } })}
+            onFriendRequests={() => setViewState({ type: 'main', tab: 'connections', connectionsTab: 'pending' })}
             onLogout={handleLogout}
+            defaultTab={viewState.type === 'main' && viewState.tab === 'connections' ? viewState.connectionsTab : undefined}
           />
         )}
         {activeTab === 'profile' && (
@@ -555,9 +556,9 @@ function Router() {
               else if (page === 'settings') setViewState({ type: 'settings' });
             }}
             onPremium={() => setViewState({ type: 'choosePlan', returnTo: { type: 'main', tab: 'profile' } })}
-            onHelp={() => setViewState({ type: 'faq' })}
-            onContactSupport={() => setViewState({ type: 'contactSupport' })}
-            onFriendRequests={() => handleTabChange('connections')}
+            onHelp={() => setViewState({ type: 'faq', returnTo: { type: 'main', tab: 'profile' } })}
+            onContactSupport={() => setViewState({ type: 'contactSupport', returnTo: { type: 'main', tab: 'profile' } })}
+            onFriendRequests={() => setViewState({ type: 'main', tab: 'connections', connectionsTab: 'pending' })}
             onLogout={handleLogout}
           />
         )}

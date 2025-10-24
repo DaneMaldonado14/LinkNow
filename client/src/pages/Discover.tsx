@@ -1195,6 +1195,34 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                 </div>
               </div>
             )}
+
+            {/* Proximity Overview - Grid View */}
+            <div className="px-4 pb-4">
+              <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <Users className="w-4 h-4 text-primary" />
+                  Proximity Overview
+                </h3>
+                
+                <div className={`grid grid-cols-2 gap-3 ${!userProfile?.locationEnabled ? 'blur-md pointer-events-none select-none' : ''}`}>
+                  <div className="bg-secondary/30 rounded-lg p-3">
+                    <p className="text-2xl font-bold text-foreground">
+                      {userProfile?.locationEnabled ? mappedUsers.length : '••'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">Nearby Users</p>
+                  </div>
+                  <div className="bg-secondary/30 rounded-lg p-3">
+                    <p className="text-2xl font-bold text-foreground">
+                      {userProfile?.locationEnabled 
+                        ? (mappedUsers.length > 0 ? formatProximityDistance(Math.min(...mappedUsers.map(u => u.distance))) : '-')
+                        : '•••'
+                      }
+                    </p>
+                    <p className="text-xs text-muted-foreground">Closest User</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="h-full p-4 space-y-4 overflow-y-auto">
