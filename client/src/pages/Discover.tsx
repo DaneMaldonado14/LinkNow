@@ -1386,8 +1386,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                       onClick={() => onUpgrade?.()}
                       data-testid="button-upgrade-premium-promo-map"
                     >
-                      <Zap className="w-4 h-4 mr-1" />
-                      Unlock Premium Features
+                      <Crown className="w-4 h-4 mr-2" />
+                      Upgrade Now
                     </Button>
                   </div>
                 </div>
