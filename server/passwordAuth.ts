@@ -267,12 +267,14 @@ export async function setupPasswordAuth(app: Express) {
     try {
       const userId = req.session.userId;
       
-      // IMMEDIATE REFRESH DETECTION for incomplete sessions
-      // If session is incomplete and has been loaded before, it means user refreshed
-      // Destroy the session immediately and send them back to login
+      // REFRESH DETECTION for incomplete sessions using page session ID
+      // Each page load generates a unique ID, sent in X-Page-Session-Id header
+      // If the ID changes, it means the page was refreshed/reloaded
       if (req.session.isIncomplete) {
-        if (req.session.hasBeenLoaded) {
-          // Session was already loaded once - this is a refresh or new tab
+        const pageSessionId = req.headers['x-page-session-id'];
+        
+        if (req.session.pageSessionId && req.session.pageSessionId !== pageSessionId) {
+          // Page session ID changed - this is a page refresh
           return req.session.destroy((err: any) => {
             if (err) {
               console.error("Error destroying refreshed incomplete session:", err);
@@ -281,13 +283,15 @@ export async function setupPasswordAuth(app: Express) {
           });
         }
         
-        // Mark session as loaded for future requests
-        req.session.hasBeenLoaded = true;
-        req.session.save((err: any) => {
-          if (err) {
-            console.error("Error saving hasBeenLoaded flag:", err);
-          }
-        });
+        // Store page session ID on first request
+        if (!req.session.pageSessionId && pageSessionId) {
+          req.session.pageSessionId = pageSessionId;
+          req.session.save((err: any) => {
+            if (err) {
+              console.error("Error saving page session ID:", err);
+            }
+          });
+        }
       }
       
       const userWithProfile = await storage.getUserWithProfile(userId);
