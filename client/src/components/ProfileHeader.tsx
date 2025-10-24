@@ -164,10 +164,10 @@ export default function ProfileHeader({
                     <DropdownMenuItem 
                       onClick={() => setShowLogoutDialog(true)} 
                       data-testid="menu-item-logout" 
-                      className="gap-2 cursor-pointer text-red-500 focus:text-red-500 focus:bg-red-500/10"
+                      className="gap-2 cursor-pointer !text-red-500 focus:!text-red-500 hover:!text-red-500 focus:bg-red-500/10 hover:bg-red-500/10"
                     >
-                      <LogOut className="w-4 h-4" />
-                      Logout
+                      <LogOut className="w-4 h-4 !text-red-500" />
+                      <span className="!text-red-500">Logout</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
