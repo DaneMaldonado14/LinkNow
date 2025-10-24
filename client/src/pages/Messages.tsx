@@ -212,7 +212,7 @@ export default function Messages({ onChatClick, onNavigate, onAnalytics, onPremi
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-        <TabsList className="grid w-full grid-cols-2 mx-4 mt-2" data-testid="tabs-messages">
+        <TabsList className="grid w-full grid-cols-2 mt-2" data-testid="tabs-messages">
           <TabsTrigger value="messages" data-testid="tab-messages">
             Messages
           </TabsTrigger>
