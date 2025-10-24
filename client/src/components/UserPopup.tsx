@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, MessageCircle, UserPlus, Bookmark, MoreVertical, Shield, Flag, UserMinus, GraduationCap, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -38,6 +38,7 @@ interface UserPopupProps {
     bio: string;
     interests: string[];
     photo?: string;
+    photos?: string[];
     distance?: number;
     mutualConnections?: number;
     engagementScore?: number;
@@ -53,6 +54,17 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
   const [showUnfriendConfirm, setShowUnfriendConfirm] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
   const [showStudentDialog, setShowStudentDialog] = useState(false);
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
+
+  // Combine main photo with additional photos
+  const allPhotos = user.photo 
+    ? [user.photo, ...(user.photos || [])]
+    : (user.photos || []);
+
+  // Reset photo index when user changes
+  useEffect(() => {
+    setSelectedPhotoIndex(0);
+  }, [user.id]);
 
   // Check if profile is saved
   const { data: isSavedData } = useQuery<{ isSaved: boolean }>({
@@ -246,23 +258,61 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
 
             {/* Profile Section */}
             <div className="relative pt-6 pb-4">
-              {/* Avatar with online indicator */}
-              <div className="flex justify-center mb-4">
-                <div className="relative">
-                  <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
-                    <AvatarImage src={user.photo} />
-                    <AvatarFallback className="text-2xl bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
-                      {user.name.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="absolute bottom-2 right-2 w-6 h-6 bg-green-500 border-4 border-background rounded-full" />
+              {/* Photo Gallery */}
+              {allPhotos.length > 0 ? (
+                <div className="mb-6 px-6">
+                  <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-secondary/30">
+                    <img 
+                      src={allPhotos[selectedPhotoIndex]} 
+                      alt={`${user.name} photo ${selectedPhotoIndex + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    {allPhotos.length > 1 && (
+                      <>
+                        {/* Photo navigation dots */}
+                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                          {allPhotos.map((_, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => setSelectedPhotoIndex(idx)}
+                              className={`w-2 h-2 rounded-full transition-all ${
+                                idx === selectedPhotoIndex 
+                                  ? 'bg-white w-6' 
+                                  : 'bg-white/50 hover:bg-white/75'
+                              }`}
+                              data-testid={`photo-indicator-${idx}`}
+                            />
+                          ))}
+                        </div>
+                        {/* Photo counter */}
+                        <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-full">
+                          {selectedPhotoIndex + 1} / {allPhotos.length}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="flex justify-center mb-4">
+                  <div className="relative">
+                    <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
+                      <AvatarImage src={user.photo} />
+                      <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
+                        {user.name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="absolute bottom-2 right-2 w-6 h-6 bg-green-500 border-4 border-background rounded-full" />
+                  </div>
+                </div>
+              )}
 
               {/* Name and Age */}
               <div className="text-center px-6">
-                <div className="flex items-center justify-center gap-2 flex-wrap">
-                  <h2 className="text-2xl font-bold text-foreground">{user.name}</h2>
+                <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                  <h2 className="text-3xl font-extrabold text-foreground tracking-tight">{user.name}</h2>
+                  {user.age && (
+                    <span className="text-2xl font-bold text-muted-foreground">{user.age}</span>
+                  )}
                   {user.isStudentVerified && (
                     <button
                       onClick={() => setShowStudentDialog(true)}
@@ -281,9 +331,8 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                     </button>
                   )}
                 </div>
-                <p className="text-muted-foreground mt-1">@{user.name.toLowerCase().replace(' ', '_')}</p>
                 {user.isStudentVerified && user.schoolName && (
-                  <p className="text-sm text-muted-foreground flex items-center justify-center gap-1 mt-1">
+                  <p className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-1.5 mt-2">
                     <GraduationCap className="w-4 h-4" />
                     {user.schoolName}
                   </p>
@@ -293,12 +342,12 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                 {user.engagementScore !== undefined && (() => {
                   const level = getEngagementLevel(user.engagementScore);
                   return (
-                    <div className="flex items-center justify-center gap-2 mt-2">
-                      <span className="text-lg">{level.icon}</span>
-                      <span className={`text-sm font-semibold bg-gradient-to-r ${level.color} bg-clip-text text-transparent`}>
+                    <div className="flex items-center justify-center gap-2.5 mt-3">
+                      <span className="text-xl">{level.icon}</span>
+                      <span className={`text-base font-bold bg-gradient-to-r ${level.color} bg-clip-text text-transparent`}>
                         {level.name}
                       </span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary font-semibold">
+                      <span className="text-xs px-2.5 py-1 rounded-full bg-primary/20 text-primary font-bold">
                         Lvl {level.level}
                       </span>
                     </div>
@@ -307,69 +356,46 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
               </div>
 
               {/* Stats */}
-              <div className="flex items-center justify-center gap-8 mt-4 px-6">
-                <div className="text-center">
-                  <p className="text-xl font-bold text-foreground">{user.age}</p>
-                  <p className="text-xs text-muted-foreground">years old</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-xl font-bold text-primary">{formatProximityDistance(user.distance || 0)}</p>
-                  <p className="text-xs text-muted-foreground">Away</p>
-                </div>
-                {user.mutualConnections !== undefined && user.mutualConnections > 0 && (
-                  <div className="text-center">
-                    <p className="text-xl font-bold text-foreground">{user.mutualConnections}</p>
-                    <p className="text-xs text-muted-foreground">mutual {user.mutualConnections === 1 ? 'friend' : 'friends'}</p>
+              <div className="flex items-center justify-center gap-6 mt-5 px-6">
+                {user.distance !== undefined && (
+                  <div className="text-center bg-primary/5 px-4 py-2.5 rounded-xl border border-primary/10">
+                    <p className="text-xl font-extrabold text-primary">{formatProximityDistance(user.distance)}</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Away</p>
                   </div>
                 )}
-              </div>
-
-              {/* Member Since */}
-              <div className="flex items-center justify-center gap-2 mt-4">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground bg-background/50 px-3 py-1.5 rounded-full">
-                  <span className="w-1.5 h-1.5 bg-primary rounded-full" />
-                  <span>Member since Jan 2024</span>
-                </div>
+                {user.mutualConnections !== undefined && user.mutualConnections > 0 && (
+                  <div className="text-center bg-secondary/30 px-4 py-2.5 rounded-xl border border-border">
+                    <p className="text-xl font-extrabold text-foreground">{user.mutualConnections}</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      Mutual
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Content Section */}
-            <div className="bg-black/20 px-6 py-6 space-y-4">
-              {/* Interests */}
-              {user.interests && user.interests.length > 0 && (
+            <div className="bg-black/10 px-6 py-6 space-y-5">
+              {/* About */}
+              {user.bio && (
                 <div>
-                  <div className="flex flex-wrap gap-2">
-                    {user.interests.slice(0, 2).map((interest, idx) => (
-                      <Badge
-                        key={idx}
-                        className="bg-primary text-primary-foreground px-3 py-1"
-                        data-testid={`badge-interest-${idx}`}
-                      >
-                        {interest}
-                      </Badge>
-                    ))}
-                  </div>
+                  <h3 className="text-sm font-bold text-foreground mb-2.5 uppercase tracking-wider">About</h3>
+                  <p className="text-base text-foreground leading-relaxed font-medium">
+                    {user.bio}
+                  </p>
                 </div>
               )}
-
-              {/* About */}
-              <div>
-                <h3 className="text-sm font-semibold text-foreground mb-2">About</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {user.bio || "No bio available"}
-                </p>
-              </div>
 
               {/* Interests Section */}
               {user.interests && user.interests.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground mb-2">Interests</h3>
+                  <h3 className="text-sm font-bold text-foreground mb-2.5 uppercase tracking-wider">Interests</h3>
                   <div className="flex flex-wrap gap-2">
                     {user.interests.map((interest, idx) => (
                       <Badge
                         key={idx}
                         variant="secondary"
-                        className="bg-primary/10 text-primary border-primary/20"
+                        className="bg-primary/15 text-primary border-primary/25 font-semibold px-3 py-1.5 text-sm"
                         data-testid={`interest-badge-${idx}`}
                       >
                         {interest}

@@ -1,4 +1,5 @@
-import { MapPin, Navigation } from "lucide-react";
+import { useState } from "react";
+import { MapPin, Navigation, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -26,6 +27,7 @@ export default function ProximityMap({
   onUserClick,
   onRecenter
 }: ProximityMapProps) {
+  const [showDistanceScale, setShowDistanceScale] = useState(true);
   return (
     <div className="relative w-full h-full bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-2xl overflow-hidden border border-border shadow-lg">
       {/* Subtle background pattern */}
@@ -35,7 +37,7 @@ export default function ProximityMap({
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
         <Badge className="bg-primary/10 text-primary border-primary/20 backdrop-blur-sm shadow-md">
           <MapPin className="w-3 h-3 mr-1.5" />
-          <span className="font-semibold">{nearbyUsers.length}</span> nearby
+          <span className="font-semibold">{nearbyUsers.length}</span> Nearby Users
         </Badge>
       </div>
 
@@ -139,12 +141,12 @@ export default function ProximityMap({
                         console.log(`Clicked user ${user.name}`);
                       }}
                       data-testid={`marker-user-${user.id}`}
-                      className="w-12 h-12 rounded-full border-3 border-white dark:border-slate-900 shadow-xl bg-card overflow-hidden hover:scale-125 hover:z-30 transition-all duration-200 hover:shadow-2xl hover:border-primary"
+                      className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 shadow-lg bg-card overflow-hidden hover:scale-125 hover:z-30 transition-all duration-200 hover:shadow-2xl hover:border-primary"
                     >
                       {user.photo ? (
                         <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-cyan-500/80 via-primary/80 to-purple-500/80 flex items-center justify-center text-sm font-bold text-white">
+                        <div className="w-full h-full bg-gradient-to-br from-cyan-500/80 via-primary/80 to-purple-500/80 flex items-center justify-center text-xs font-bold text-white">
                           {user.name.split(' ').map(n => n[0]).join('')}
                         </div>
                       )}
@@ -176,22 +178,33 @@ export default function ProximityMap({
         </svg>
       </div>
       
-      {/* Distance scale indicator */}
-      <div className="absolute bottom-4 left-4 z-10">
-        <div className="bg-card/95 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md border border-border">
-          <div className="text-xs font-medium text-muted-foreground mb-1.5">Distance Scale</div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-primary/40" />
-              <span className="text-xs text-foreground">Close</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-primary/20" />
-              <span className="text-xs text-foreground">Far</span>
+      {/* Distance scale indicator with dismiss */}
+      {showDistanceScale && (
+        <div className="absolute bottom-4 left-4 z-10 animate-in fade-in duration-300">
+          <div className="bg-card/95 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md border border-border relative">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setShowDistanceScale(false)}
+              className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-card hover:bg-destructive hover:text-destructive-foreground border border-border"
+              data-testid="button-dismiss-distance-scale"
+            >
+              <X className="h-3 w-3" />
+            </Button>
+            <div className="text-xs font-medium text-muted-foreground mb-1.5">Distance Scale</div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-primary/40" />
+                <span className="text-xs text-foreground">Close</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-primary/20" />
+                <span className="text-xs text-foreground">Far</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -33,6 +33,11 @@ export default function PhoneVerification({ onComplete }: PhoneVerificationProps
     }
   };
 
+  // Scroll to top on mount
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   // Countdown timer for resend
   useEffect(() => {
     if (countdown > 0) {

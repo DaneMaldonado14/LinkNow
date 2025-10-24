@@ -100,6 +100,11 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const verifiedPhoneNumber = localStorage.getItem('verifiedPhoneNumber');
   const verifiedEmail = localStorage.getItem('verifiedEmail');
 
+  // Scroll to top when step changes or component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
+
   // Username validation with debouncing
   useEffect(() => {
     if (!username) {

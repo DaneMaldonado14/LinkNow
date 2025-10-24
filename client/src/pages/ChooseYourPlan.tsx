@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Check, Crown, Zap } from "lucide-react";
@@ -70,6 +70,11 @@ const PLANS = [
 export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const { toast } = useToast();
+
+  // Scroll to top on mount
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleSelectPlan = (planName: string) => {
     if (planName === "Basic") {
@@ -198,7 +203,7 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
           <Button
             variant="ghost"
             onClick={onBack}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground underline"
             data-testid="button-decide-later"
           >
             I'll decide later
