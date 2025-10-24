@@ -600,23 +600,6 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
             <div className="flex gap-2">
               <Button
                 size="icon"
-                variant={userProfile?.locationEnabled ? 'secondary' : 'ghost'}
-                onClick={() => {
-                  const newState = !userProfile?.locationEnabled;
-                  updateProfileMutation.mutate({ locationEnabled: newState });
-                  toast({
-                    title: newState ? "Location Enabled" : "Location Disabled",
-                    description: newState ? "Your location is now visible to others" : "Your location is now hidden from others",
-                  });
-                }}
-                data-testid="button-toggle-location"
-                className={userProfile?.locationEnabled ? '' : 'text-white/90'}
-                title={userProfile?.locationEnabled ? "Turn off location" : "Turn on location"}
-              >
-                <MapPin className="w-5 h-5" />
-              </Button>
-              <Button
-                size="icon"
                 variant="ghost"
                 onClick={() => queryClient.invalidateQueries({ queryKey: [`/api/nearby?maxDistance=${filters.maxDistance}`] })}
                 data-testid="button-refresh-users"
