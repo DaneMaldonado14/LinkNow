@@ -1342,8 +1342,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
 
             {/* Premium Promo Section - Map View (for basic tier users) */}
             {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
-              <div ref={premiumAnim.ref} className={`px-4 pb-4 scroll-scale ${premiumAnim.isVisible ? 'visible' : ''}`}>
-                <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-3 border border-yellow-500/30 shadow-lg shine-effect">
+              <div ref={premiumAnim.ref} className={`pb-4 scroll-scale ${premiumAnim.isVisible ? 'visible' : ''}`}>
+                <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine-effect">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
