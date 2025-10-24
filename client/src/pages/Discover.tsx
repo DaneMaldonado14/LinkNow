@@ -624,10 +624,12 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
-                    <h4 className="text-sm font-semibold text-foreground mb-1">Location Access Required</h4>
+                    <h4 className="text-sm font-semibold text-foreground mb-1">
+                      {userProfile?.locationEnabled === false ? 'Turn On Location' : 'Location Access Required'}
+                    </h4>
                     <p className="text-xs text-muted-foreground mb-3">
                       {userProfile?.locationEnabled === false 
-                        ? 'Enable location in Settings to discover nearby users and view proximity information.'
+                        ? 'Turn on location in Settings to discover nearby users and view proximity information.'
                         : 'Enable location permissions in your browser to discover nearby users and view proximity information.'}
                     </p>
                     {locationPermissionDenied && (
@@ -1090,7 +1092,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
             {/* Premium Promo Section - Grid View (for basic tier users) */}
             {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
               <div className="px-4 pb-4">
-                <div className="bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg">
+                <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine">
                   <div className="flex items-start gap-3">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
                       <Crown className="w-6 h-6 text-white" />
@@ -1132,11 +1134,13 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
               <div className="h-96 flex items-center justify-center bg-secondary/30 rounded-xl border border-card-border">
                 <div className="text-center p-6 max-w-md">
                   <MapPin className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                  <h3 className="text-lg font-semibold text-foreground mb-2">Location Access Required</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    {userProfile?.locationEnabled === false ? 'Turn On Location' : 'Location Access Required'}
+                  </h3>
                   <p className="text-sm text-muted-foreground mb-4">
                     {userProfile?.locationEnabled === false 
-                      ? 'Please enable location in Settings to view the proximity map and discover nearby users.'
-                      : 'Please enable location permissions in your browser settings to view the proximity map and discover nearby users.'}
+                      ? 'Turn on location in Settings to view the proximity map and discover nearby users.'
+                      : 'Enable location permissions in your browser settings to view the proximity map and discover nearby users.'}
                   </p>
                   {locationPermissionDenied && (
                     <Button
@@ -1183,7 +1187,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
 
             {/* Premium Promo Section - Map View (for basic tier users) */}
             {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
-              <div className="bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg">
+              <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine">
                 <div className="flex items-start gap-3">
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
                     <Crown className="w-6 h-6 text-white" />
