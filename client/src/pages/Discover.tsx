@@ -46,9 +46,8 @@ interface DiscoverProps {
 export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }: DiscoverProps) {
   const { user } = useAuth();
   const { updateLocation, currentLocation: hookLocation } = useLocation();
-  const proximityAnim = useScrollAnimation();
-  const eventsAnim = useScrollAnimation();
   const premiumAnim = useScrollAnimation();
+  const friendRequestsAnim = useScrollAnimation();
   const currentUser = user as any;
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
@@ -1012,7 +1011,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
             )}
 
             {/* Friend Requests Section - Grid View */}
-            <div className="px-4">
+            <div ref={friendRequestsAnim.ref} className={`px-4 scroll-scale ${friendRequestsAnim.isVisible ? 'visible' : ''}`}>
               <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
                 <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
                   <UserPlus className="w-5 h-5 text-primary drop-shadow-sm" />
@@ -1103,7 +1102,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
 
             {/* Premium Promo Section - Grid View (for basic tier users) */}
             {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
-              <div ref={premiumAnim.ref} className={`px-4 pb-4 scroll-fade-in ${premiumAnim.isVisible ? 'visible' : ''}`}>
+              <div ref={premiumAnim.ref} className={`px-4 pb-4 scroll-scale ${premiumAnim.isVisible ? 'visible' : ''}`}>
                 <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine-effect">
                   <div className="flex items-start gap-3">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
@@ -1113,7 +1112,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                           Upgrade to Premium
-                          <Sparkles className="w-4 h-4 text-yellow-500 animate-shimmer" />
+                          <Sparkles className="w-4 h-4 text-yellow-500" />
                         </h3>
                         <Button
                           size="icon"
@@ -1208,7 +1207,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                         Upgrade to Premium
-                        <Sparkles className="w-4 h-4 text-yellow-500 animate-shimmer" />
+                        <Sparkles className="w-4 h-4 text-yellow-500" />
                       </h3>
                       <Button
                         size="icon"
@@ -1235,7 +1234,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
             )}
 
             {/* Proximity Overview with Events */}
-            <div ref={proximityAnim.ref} className={`bg-card rounded-xl p-4 border border-card-border shadow-lg scroll-fade-in ${proximityAnim.isVisible ? 'visible' : ''}`}>
+            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
               <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                 <Users className="w-4 h-4 text-primary" />
                 Proximity Overview

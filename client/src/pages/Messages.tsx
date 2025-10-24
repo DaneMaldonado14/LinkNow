@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, X, Menu, Home, Users, User, Settings as SettingsIcon, HelpCircle, MoreVertical } from "lucide-react";
+import { Check, X, Menu, Home, Users, User, Settings as SettingsIcon, BarChart3 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,9 +21,10 @@ import {
 interface MessagesProps {
   onChatClick?: (userId: string, userName: string) => void;
   onNavigate?: (page: 'discover' | 'connections' | 'profile' | 'settings') => void;
+  onAnalytics?: () => void;
 }
 
-export default function Messages({ onChatClick, onNavigate }: MessagesProps) {
+export default function Messages({ onChatClick, onNavigate, onAnalytics }: MessagesProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("messages");
   const { toast } = useToast();
@@ -153,7 +154,7 @@ export default function Messages({ onChatClick, onNavigate }: MessagesProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="icon" variant="ghost" className="text-white/90" data-testid="button-menu-messages">
-                <MoreVertical className="w-5 h-5" />
+                <Menu className="w-5 h-5" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56" data-testid="menu-messages">
@@ -173,6 +174,10 @@ export default function Messages({ onChatClick, onNavigate }: MessagesProps) {
               <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
                 <SettingsIcon className="w-4 h-4" />
                 Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
+                <BarChart3 className="w-4 h-4" />
+                Analytics
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

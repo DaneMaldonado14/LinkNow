@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import StudentVerificationDialog from "@/components/StudentVerificationDialog";
-import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck, Menu, Home, MessageCircle, Users, Settings as SettingsIcon, HelpCircle, MoreVertical } from "lucide-react";
+import { Settings, MapPin, Instagram, Linkedin, Twitter, GraduationCap, ShieldCheck, Menu, Home, MessageCircle, Users, Settings as SettingsIcon, BarChart3 } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import {
   DropdownMenu,
@@ -69,7 +69,7 @@ export default function ProfileHeader({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="icon" variant="secondary" className="backdrop-blur-sm bg-background/80" data-testid="button-menu-profile">
-                  <MoreVertical className="w-5 h-5" />
+                  <Menu className="w-5 h-5" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56" data-testid="menu-profile">
@@ -89,6 +89,10 @@ export default function ProfileHeader({
                 <DropdownMenuItem onClick={() => onNavigate('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
                   <SettingsIcon className="w-4 h-4" />
                   Settings
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
+                  <BarChart3 className="w-4 h-4" />
+                  Analytics
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -204,6 +208,7 @@ export default function ProfileHeader({
 
           {onAnalytics && isOwnProfile && (
             <Button
+              size="lg"
               className="w-full bg-gradient-to-r from-primary to-chart-2 animate-gradient text-white font-semibold"
               onClick={onAnalytics}
               data-testid="button-view-analytics"

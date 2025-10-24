@@ -10,11 +10,8 @@ export function useScrollAnimation(threshold = 0.1) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          // Once visible, we can optionally stop observing
-          // observer.unobserve(element);
-        }
+        // Toggle visibility based on whether element is in viewport
+        setIsVisible(entry.isIntersecting);
       },
       {
         threshold,

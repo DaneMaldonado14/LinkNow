@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Menu, Home, MessageCircle, User, Settings as SettingsIcon, HelpCircle, MoreVertical } from "lucide-react";
+import { Menu, Home, MessageCircle, User, Settings as SettingsIcon, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,9 +32,10 @@ interface ConnectionsProps {
   onUserClick?: (userId: string) => void;
   onMessageClick?: (userId: string, userName: string) => void;
   onNavigate?: (page: 'discover' | 'messages' | 'profile' | 'settings') => void;
+  onAnalytics?: () => void;
 }
 
-export default function Connections({ onUserClick, onMessageClick, onNavigate }: ConnectionsProps) {
+export default function Connections({ onUserClick, onMessageClick, onNavigate, onAnalytics }: ConnectionsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(null);
   const [unfriendConfirm, setUnfriendConfirm] = useState<{ userId: string; name: string } | null>(null);
@@ -187,7 +188,7 @@ export default function Connections({ onUserClick, onMessageClick, onNavigate }:
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="icon" variant="ghost" className="text-white/90" data-testid="button-menu-connections">
-                <MoreVertical className="w-5 h-5" />
+                <Menu className="w-5 h-5" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56" data-testid="menu-connections">
@@ -207,6 +208,10 @@ export default function Connections({ onUserClick, onMessageClick, onNavigate }:
               <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
                 <SettingsIcon className="w-4 h-4" />
                 Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
+                <BarChart3 className="w-4 h-4" />
+                Analytics
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

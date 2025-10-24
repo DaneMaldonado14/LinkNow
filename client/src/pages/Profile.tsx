@@ -1,10 +1,16 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import ProfileHeader from "@/components/ProfileHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import type { ConnectionWithUser } from "@shared/schema";
 import { Card } from "@/components/ui/card";
-import { Briefcase, GraduationCap, Building2, MapPin, Calendar, CheckCircle2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Briefcase, GraduationCap, Building2, MapPin, Calendar, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 interface ProfileProps {
@@ -18,6 +24,7 @@ interface ProfileProps {
 
 export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProfile, onConnections, onNavigate }: ProfileProps) {
   const { user } = useAuth();
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   
   const { data: connections = [] } = useQuery<ConnectionWithUser[]>({
     queryKey: ["/api/connections"],
@@ -66,15 +73,19 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
       <div className="p-4">
         <div className="space-y-4">
         {profile.photos && profile.photos.length > 0 && (
-          <Card className="p-4 bg-card border-card-border">
-            <h2 className="text-lg font-semibold text-foreground mb-3">Photos</h2>
+          <Card className="p-4 bg-card border-card-border -mt-2">
+            <h2 className="text-lg font-semibold text-foreground mb-3">Profile Photos</h2>
             <div className="grid grid-cols-3 gap-3">
               {profile.photos.map((photoPath: string, index: number) => (
-                <div key={index} className="relative aspect-square">
+                <div 
+                  key={index} 
+                  className="relative aspect-square cursor-pointer hover-elevate active-elevate-2 rounded-md overflow-hidden"
+                  onClick={() => setSelectedPhotoIndex(index)}
+                >
                   <img
                     src={photoPath}
                     alt={`Photo ${index + 1}`}
-                    className="w-full h-full object-cover rounded-md border-2 border-border"
+                    className="w-full h-full object-cover border-2 border-border"
                     data-testid={`own-photo-${index}`}
                   />
                 </div>
@@ -168,6 +179,47 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         </Card>
         </div>
       </div>
+
+      {/* Photo Viewer Dialog */}
+      <Dialog open={selectedPhotoIndex !== null} onOpenChange={() => setSelectedPhotoIndex(null)}>
+        <DialogContent className="max-w-4xl p-0 bg-black/95 border-none">
+          <DialogTitle className="sr-only">Photo Viewer</DialogTitle>
+          {selectedPhotoIndex !== null && profile.photos && (
+            <div className="relative">
+              <img
+                src={profile.photos[selectedPhotoIndex]}
+                alt={`Photo ${selectedPhotoIndex + 1}`}
+                className="w-full h-auto max-h-[80vh] object-contain"
+              />
+              {profile.photos.length > 1 && (
+                <>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white"
+                    onClick={() => setSelectedPhotoIndex((selectedPhotoIndex - 1 + profile.photos.length) % profile.photos.length)}
+                    data-testid="button-photo-prev"
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white"
+                    onClick={() => setSelectedPhotoIndex((selectedPhotoIndex + 1) % profile.photos.length)}
+                    data-testid="button-photo-next"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </Button>
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 px-3 py-1 rounded-full text-white text-sm">
+                    {selectedPhotoIndex + 1} / {profile.photos.length}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
