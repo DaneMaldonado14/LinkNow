@@ -24,7 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles, Menu, Home, MessageCircle, User, Settings as SettingsIcon, BarChart3, HelpCircle, Flag, LogOut } from "lucide-react";
+import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, MapPin, Plus, X, Upload, Loader2, Image as ImageIcon, SlidersHorizontal, Crown, Sparkles, Zap, Menu, Home, MessageCircle, User, Settings as SettingsIcon, BarChart3, HelpCircle, Flag, LogOut } from "lucide-react";
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -208,6 +208,11 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
     queryKey: ["/api/connections"],
   });
 
+  // Fetch incoming friend requests
+  const { data: pendingReceived = [] } = useQuery({
+    queryKey: ["/api/connections/pending-received"],
+  });
+
   // Use search results if searching, otherwise use nearby users
   const displayedUsers = debouncedSearchQuery ? searchResults : nearbyUsers;
   const displayIsLoading = debouncedSearchQuery ? isSearching : isLoading;
@@ -240,6 +245,44 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
       queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
     },
   });
+
+  const updateConnectionMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: number; status: string }) => {
+      await apiRequest("PATCH", `/api/connections/${id}`, { status });
+      return { status };
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/connections"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-received"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/connections/pending-sent"] });
+      
+      if (data.status === "accepted") {
+        toast({
+          title: "Success",
+          description: "Connection accepted",
+        });
+      } else if (data.status === "declined") {
+        toast({
+          title: "Connection declined",
+        });
+      }
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update connection",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAccept = (connectionId: number) => {
+    updateConnectionMutation.mutate({ id: connectionId, status: "accepted" });
+  };
+
+  const handleDecline = (connectionId: number) => {
+    updateConnectionMutation.mutate({ id: connectionId, status: "declined" });
+  };
 
   const addConnectionMutation = useMutation({
     mutationFn: async (receiverId: string) => {
@@ -1147,26 +1190,54 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                   Friend Requests
                 </h3>
                 <div className="space-y-2">
-                  {connectionsData.filter((c: any) => c.status === 'pending').length > 0 ? (
-                    connectionsData
-                      .filter((c: any) => c.status === 'pending')
+                  {(pendingReceived as any[]).length > 0 ? (
+                    (pendingReceived as any[])
                       .slice(0, 3)
                       .map((connection: any, idx: number) => {
-                        const userName = connection.requester?.profile?.name || connection.receiver?.profile?.name || 'Unknown';
+                        const userName = connection.user?.profile?.name || 'Unknown';
+                        const userPhoto = connection.user?.profile?.photo;
                         return (
                           <div
                             key={idx}
-                            className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
+                            className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30"
                             data-testid={`friend-request-${idx}`}
                           >
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
-                              {userName.charAt(0)}
-                            </div>
+                            {userPhoto ? (
+                              <img 
+                                src={userPhoto} 
+                                alt={userName} 
+                                className="w-10 h-10 rounded-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                                {userName.charAt(0)}
+                              </div>
+                            )}
                             <div className="flex-1">
                               <p className="font-medium text-foreground text-sm">
                                 {userName}
                               </p>
                               <p className="text-xs text-muted-foreground">Wants to connect</p>
+                            </div>
+                            <div className="flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="default"
+                                onClick={() => handleAccept(connection.id)}
+                                className="h-7 px-3"
+                                data-testid={`button-accept-${idx}`}
+                              >
+                                Accept
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDecline(connection.id)}
+                                className="h-7 px-3"
+                                data-testid={`button-decline-${idx}`}
+                              >
+                                Decline
+                              </Button>
                             </div>
                           </div>
                         );
@@ -1616,26 +1687,54 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                 Friend Requests
               </h3>
               <div className="space-y-2">
-                {connectionsData.filter((c: any) => c.status === 'pending').length > 0 ? (
-                  connectionsData
-                    .filter((c: any) => c.status === 'pending')
+                {(pendingReceived as any[]).length > 0 ? (
+                  (pendingReceived as any[])
                     .slice(0, 3)
                     .map((connection: any, idx: number) => {
-                      const userName = connection.requester?.profile?.name || connection.receiver?.profile?.name || 'Unknown';
+                      const userName = connection.user?.profile?.name || 'Unknown';
+                      const userPhoto = connection.user?.profile?.photo;
                       return (
                         <div
                           key={idx}
-                          className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 hover-elevate cursor-pointer"
-                          data-testid={`friend-request-${idx}`}
+                          className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30"
+                          data-testid={`friend-request-map-${idx}`}
                         >
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
-                            {userName.charAt(0)}
-                          </div>
+                          {userPhoto ? (
+                            <img 
+                              src={userPhoto} 
+                              alt={userName} 
+                              className="w-10 h-10 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-chart-2/20 flex items-center justify-center text-sm font-bold">
+                              {userName.charAt(0)}
+                            </div>
+                          )}
                           <div className="flex-1">
                             <p className="font-medium text-foreground text-sm">
                               {userName}
                             </p>
                             <p className="text-xs text-muted-foreground">Wants to connect</p>
+                          </div>
+                          <div className="flex gap-1">
+                            <Button
+                              size="sm"
+                              variant="default"
+                              onClick={() => handleAccept(connection.id)}
+                              className="h-7 px-3"
+                              data-testid={`button-accept-map-${idx}`}
+                            >
+                              Accept
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleDecline(connection.id)}
+                              className="h-7 px-3"
+                              data-testid={`button-decline-map-${idx}`}
+                            >
+                              Decline
+                            </Button>
                           </div>
                         </div>
                       );
