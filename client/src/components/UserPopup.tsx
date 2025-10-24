@@ -61,10 +61,11 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
   const [showPhotoViewer, setShowPhotoViewer] = useState(false);
 
-  // Combine main photo with additional photos
-  const allPhotos = user.photo 
+  // Combine main photo with additional photos and filter out empty ones
+  const allPhotos = (user.photo 
     ? [user.photo, ...(user.photos || [])]
-    : (user.photos || []);
+    : (user.photos || [])
+  ).filter(photo => photo && photo.trim() !== '');
 
   // Reset photo index when user changes
   useEffect(() => {

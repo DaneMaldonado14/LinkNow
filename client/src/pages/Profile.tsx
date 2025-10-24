@@ -85,7 +85,9 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
         <Card className="p-4 bg-card border-card-border -mt-2">
           <h2 className="text-lg font-semibold text-foreground mb-3">Profile Photos</h2>
           <div className="grid grid-cols-3 gap-3">
-            {profile.photos && profile.photos.length > 0 && profile.photos.map((photoPath: string, index: number) => (
+            {profile.photos && profile.photos.length > 0 && profile.photos
+              .filter((photoPath: string) => photoPath && photoPath.trim() !== '')
+              .map((photoPath: string, index: number) => (
               <div 
                 key={index} 
                 className="relative aspect-square cursor-pointer hover-elevate active-elevate-2 rounded-md overflow-hidden"
