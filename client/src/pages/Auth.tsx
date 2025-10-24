@@ -74,11 +74,11 @@ export default function Auth({ onSuccess }: AuthProps) {
     e.preventDefault();
 
     if (isSignup) {
-      // Validate signup
-      if (!email || !password || !phoneNumber) {
+      // Validate signup - phone and password required, email optional
+      if (!password || !phoneNumber) {
         toast({
           title: "Missing fields",
-          description: "Please fill in all fields.",
+          description: "Please fill in phone number and password.",
           variant: "destructive",
         });
         return;
@@ -134,68 +134,113 @@ export default function Auth({ onSuccess }: AuthProps) {
 
         <div className="bg-card border border-border rounded-lg p-6 shadow-lg">
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email / Phone input */}
-            <div>
-              <label className="text-sm font-medium text-foreground mb-2 block">
-                {isSignup ? "Email" : "Email or Phone"}
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                <Input
-                  type={isSignup ? "email" : "text"}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={isSignup ? "you@example.com" : "Email or phone number"}
-                  className="pl-10"
-                  data-testid="input-email"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Phone Number (signup only) */}
-            {isSignup && (
-              <div>
-                <label className="text-sm font-medium text-foreground mb-2 block">
-                  Phone Number
-                </label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                  <Input
-                    type="tel"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="+1234567890"
-                    className="pl-10"
-                    data-testid="input-phone"
-                    required
-                  />
+            {isSignup ? (
+              <>
+                {/* Phone Number (first for signup) */}
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">
+                    Phone Number
+                  </label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      type="tel"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder="+1234567890"
+                      className="pl-10"
+                      data-testid="input-phone"
+                      required
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Include country code (e.g., +1 for US)
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Include country code (e.g., +1 for US)
-                </p>
-              </div>
-            )}
 
-            {/* Password input */}
-            <div>
-              <label className="text-sm font-medium text-foreground mb-2 block">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isSignup ? "At least 8 characters" : "Enter your password"}
-                  className="pl-10"
-                  data-testid="input-password"
-                  required
-                  minLength={isSignup ? 8 : undefined}
-                />
-              </div>
-            </div>
+                {/* Password (second for signup) */}
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="At least 8 characters"
+                      className="pl-10"
+                      data-testid="input-password"
+                      required
+                      minLength={8}
+                    />
+                  </div>
+                </div>
+
+                {/* Email (optional, last for signup) */}
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                    Email
+                    <span className="text-xs text-muted-foreground">(Optional)</span>
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com (optional)"
+                      className="pl-10"
+                      data-testid="input-email"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    For account recovery
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Email / Phone input for login */}
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">
+                    Email or Phone
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      type="text"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Email or phone number"
+                      className="pl-10"
+                      data-testid="input-email"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Password input for login */}
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-2 block">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className="pl-10"
+                      data-testid="input-password"
+                      required
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Submit button */}
             <Button
