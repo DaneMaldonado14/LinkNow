@@ -78,16 +78,14 @@ function Router() {
 
   const currentUser = user as any;
 
-
-  // Clear onboarding flags and pending signup data when user logs out
+  // Clear onboarding flags and signup data when user logs out
   useEffect(() => {
-    // If NOT authenticated, clear all onboarding flags and pending signup data
+    // If NOT authenticated, clear all onboarding flags and signup data
     // This ensures if user refreshes during signup, they're sent back to login
     if (!isAuthenticated) {
       localStorage.removeItem('phoneVerified');
       localStorage.removeItem('profileCreated');
       localStorage.removeItem('premiumOfferShown');
-      localStorage.removeItem('pendingUserId');
       localStorage.removeItem('signupPhoneNumber');
       localStorage.removeItem('signupEmail');
       localStorage.removeItem('verifiedPhoneNumber');

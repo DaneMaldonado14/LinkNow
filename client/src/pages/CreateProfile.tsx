@@ -134,21 +134,12 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
 
   const createProfileMutation = useMutation({
     mutationFn: async (profileData: any) => {
-      // Get userId from signup (required for initial profile creation)
-      const userId = localStorage.getItem('pendingUserId');
-      if (!userId) {
-        throw new Error("No pending user ID found. Please sign up again.");
-      }
-      
-      const res = await apiRequest("POST", "/api/profile/complete-signup", {
-        ...profileData,
-        userId,
-      });
+      // userId comes from session (set during signup)
+      const res = await apiRequest("POST", "/api/profile/complete-signup", profileData);
       return await res.json();
     },
     onSuccess: () => {
       // Clear all signup-related data from localStorage after successful profile creation
-      localStorage.removeItem('pendingUserId');
       localStorage.removeItem('signupPhoneNumber');
       localStorage.removeItem('signupEmail');
       localStorage.removeItem('verifiedPhoneNumber');

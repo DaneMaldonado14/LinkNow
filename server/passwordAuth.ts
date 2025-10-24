@@ -51,7 +51,7 @@ export async function setupPasswordAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(getSession());
 
-  // Signup route - creates account but NO session until profile is complete
+  // Signup route - creates account with temporary "incomplete" session
   app.post("/api/auth/signup", async (req, res) => {
     try {
       const data = signupSchema.parse(req.body);
@@ -76,20 +76,32 @@ export async function setupPasswordAuth(app: Express) {
       // Hash password
       const passwordHash = await bcrypt.hash(data.password, SALT_ROUNDS);
 
-      // Create user WITHOUT creating a session
-      // User must complete profile before getting a session
+      // Create user
       const user = await storage.createUser({
         email: email ?? null,
         password: passwordHash,
       } as any);
 
-      // Return success with user ID but NO session
-      // Client should store this temporarily for profile creation
-      res.json({ 
-        success: true, 
-        userId: user.id,
-        phoneNumber: data.phoneNumber, // Return for profile creation
-        email: email || undefined
+      // Create TEMPORARY session marked as incomplete with creation timestamp
+      // This allows access to onboarding endpoints but not full app
+      // Session will be rejected if too old (15 minute window to complete onboarding)
+      (req as any).session.userId = user.id;
+      (req as any).session.isIncomplete = true; // Mark as incomplete
+      (req as any).session.incompleteCreatedAt = Date.now(); // Track creation time
+      (req as any).session.phoneNumber = data.phoneNumber; // Store for profile creation
+      
+      (req as any).session.save((err: any) => {
+        if (err) {
+          console.error("Session save error:", err);
+          return res.status(500).json({ message: "Failed to create session" });
+        }
+        
+        res.json({ 
+          success: true, 
+          userId: user.id,
+          phoneNumber: data.phoneNumber,
+          email: email || undefined
+        });
       });
     } catch (error: any) {
       console.error("Signup error:", error);
@@ -254,16 +266,52 @@ export async function setupPasswordAuth(app: Express) {
   app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.session.userId;
+      
+      // Check if incomplete session is stale (created > 15 minutes ago)
+      // Stale incomplete sessions are destroyed to force re-login
+      if (req.session.isIncomplete && req.session.incompleteCreatedAt) {
+        const INCOMPLETE_SESSION_TTL = 15 * 60 * 1000; // 15 minutes
+        const sessionAge = Date.now() - req.session.incompleteCreatedAt;
+        
+        if (sessionAge > INCOMPLETE_SESSION_TTL) {
+          return req.session.destroy((err: any) => {
+            if (err) {
+              console.error("Error destroying stale incomplete session:", err);
+            }
+            res.status(401).json({ message: "Signup session expired. Please sign up again." });
+          });
+        }
+      }
+      
       const userWithProfile = await storage.getUserWithProfile(userId);
       
       if (!userWithProfile) {
         return res.status(404).json({ message: "User not found" });
       }
       
-      res.json(userWithProfile);
+      // Include incomplete flag in response for frontend to handle
+      res.json({
+        ...userWithProfile,
+        sessionIncomplete: req.session.isIncomplete || false
+      });
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Cancel incomplete signup session (called when user refreshes during onboarding)
+  app.post("/api/auth/cancel-signup", (req: any, res) => {
+    if (req.session && req.session.isIncomplete) {
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error("Error destroying incomplete session:", err);
+          return res.status(500).json({ message: "Failed to cancel signup" });
+        }
+        res.json({ success: true, message: "Signup cancelled" });
+      });
+    } else {
+      res.json({ success: true, message: "No incomplete session to cancel" });
     }
   });
 

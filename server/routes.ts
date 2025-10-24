@@ -101,19 +101,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Initial profile creation after signup - creates session upon completion
-  app.post('/api/profile/complete-signup', async (req: any, res) => {
+  // Initial profile creation after signup - requires incomplete session, upgrades to full session
+  app.post('/api/profile/complete-signup', isAuthenticated, async (req: any, res) => {
     try {
-      const { userId, ...profileData } = req.body;
+      const userId = req.session.userId;
       
-      if (!userId) {
-        return res.status(400).json({ message: "User ID is required" });
-      }
-      
-      // Verify user exists
-      const user = await storage.getUser(userId);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
+      // Security: Verify this is an incomplete session from signup
+      if (!req.session.isIncomplete) {
+        return res.status(403).json({ message: "This endpoint is only for completing signup" });
       }
       
       // Check if user already has a profile (prevent duplicate)
@@ -122,9 +117,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Profile already exists. Please log in instead." });
       }
       
+      // Get phone number from session (stored during signup)
+      const phoneNumber = req.session.phoneNumber || req.body.phoneNumber;
+      
       // Check if phone number is already used by another account
-      if (profileData.phoneNumber) {
-        const isPhoneAvailable = await storage.checkPhoneNumberAvailability(profileData.phoneNumber, userId);
+      if (phoneNumber) {
+        const isPhoneAvailable = await storage.checkPhoneNumberAvailability(phoneNumber, userId);
         if (!isPhoneAvailable) {
           return res.status(400).json({ message: "This phone number is already registered to another account" });
         }
@@ -132,25 +130,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create profile with unverified phone (verification disabled for now)
       const profile = await storage.createProfile({
-        ...profileData,
+        ...req.body,
         userId,
+        phoneNumber,
         phoneVerified: false,
-        email: profileData.email || null,
+        email: req.body.email || null,
       });
       
-      // Create session NOW that profile is complete
-      req.session.userId = userId;
+      // Upgrade session to COMPLETE - remove incomplete flag and timestamp
+      delete req.session.isIncomplete;
+      delete req.session.incompleteCreatedAt;
+      delete req.session.phoneNumber;
+      
       req.session.save((err: any) => {
         if (err) {
           console.error("Session save error:", err);
-          return res.status(500).json({ message: "Profile created but failed to create session" });
+          return res.status(500).json({ message: "Profile created but failed to upgrade session" });
         }
         
-        // Clear pending signup data
         res.json({ 
           success: true, 
           profile,
-          message: "Profile created and session established"
+          message: "Profile created and session upgraded"
         });
       });
     } catch (error) {

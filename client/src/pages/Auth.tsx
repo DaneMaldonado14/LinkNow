@@ -18,7 +18,7 @@ export default function Auth({ onSuccess }: AuthProps) {
   
   const { toast } = useToast();
 
-  // Signup mutation - creates account but does NOT create session
+  // Signup mutation - creates account with temporary incomplete session
   const signupMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/auth/signup", {
@@ -29,8 +29,7 @@ export default function Auth({ onSuccess }: AuthProps) {
       return res.json();
     },
     onSuccess: (data: any) => {
-      // Store signup data for profile creation (NO session created yet)
-      localStorage.setItem('pendingUserId', data.userId);
+      // Store signup data for convenience (session is created on server)
       localStorage.setItem('signupPhoneNumber', data.phoneNumber);
       if (data.email) {
         localStorage.setItem('signupEmail', data.email);
@@ -41,8 +40,8 @@ export default function Auth({ onSuccess }: AuthProps) {
         description: "Please complete your profile to continue.",
       });
       
-      // Proceed to onboarding but WITHOUT a session
-      // If they refresh, they'll be sent back to login
+      // Proceed to onboarding with temporary incomplete session
+      // If they refresh, onboardingActive flag is cleared and session is destroyed
       onSuccess();
     },
     onError: (error: any) => {
