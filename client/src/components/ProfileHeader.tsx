@@ -12,6 +12,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface ProfileHeaderProps {
   name: string;
@@ -69,6 +79,7 @@ export default function ProfileHeader({
 }: ProfileHeaderProps) {
   const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
   const [showStudentDialog, setShowStudentDialog] = useState(false);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   return (
     <div className="relative">
@@ -150,7 +161,11 @@ export default function ProfileHeader({
                       Analytics
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
+                    <DropdownMenuItem 
+                      onClick={() => setShowLogoutDialog(true)} 
+                      data-testid="menu-item-logout" 
+                      className="gap-2 cursor-pointer text-red-500 focus:text-red-500 focus:bg-red-500/10"
+                    >
                       <LogOut className="w-4 h-4" />
                       Logout
                     </DropdownMenuItem>
@@ -292,6 +307,30 @@ export default function ProfileHeader({
         onOpenChange={setShowStudentDialog}
         schoolName={schoolName}
       />
+
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent data-testid="dialog-logout-confirmation">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You will be logged out of your account. You can log back in anytime.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-logout">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setShowLogoutDialog(false);
+                onLogout?.();
+              }}
+              className="bg-red-500 hover:bg-red-600 text-white"
+              data-testid="button-confirm-logout"
+            >
+              Logout
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
