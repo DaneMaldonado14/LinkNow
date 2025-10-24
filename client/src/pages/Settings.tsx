@@ -44,6 +44,7 @@ interface SettingsProps {
   onDeletedChats?: () => void;
   onFAQ?: () => void;
   onContactSupport?: () => void;
+  onSafetyCenter?: () => void;
   onTermsOfService?: () => void;
   onPrivacyPolicy?: () => void;
   onCommunityGuidelines?: () => void;
@@ -51,7 +52,7 @@ interface SettingsProps {
   onAdminPanel?: () => void;
 }
 
-export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification, onAdminPanel }: SettingsProps) {
+export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onSafetyCenter, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification, onAdminPanel }: SettingsProps) {
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
@@ -612,10 +613,9 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
             <Button
               variant="secondary"
               className="w-full justify-start"
-              onClick={() => window.open('/safety.html', '_blank')}
+              onClick={() => handleNavigateAway(onSafetyCenter)}
               data-testid="button-safety-center"
             >
-              <Shield className="w-5 h-5 mr-2" />
               Safety Center
             </Button>
             <Button
@@ -632,7 +632,6 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
               onClick={() => setShowFeedbackDialog(true)}
               data-testid="button-send-feedback"
             >
-              <MessageSquarePlus className="w-5 h-5 mr-2" />
               Send Feedback
             </Button>
           </CardContent>

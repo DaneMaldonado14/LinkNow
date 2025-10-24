@@ -33,6 +33,7 @@ import SchoolVerification from "@/pages/SchoolVerification";
 import TermsOfService from "@/pages/TermsOfService";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import CommunityGuidelines from "@/pages/CommunityGuidelines";
+import SafetyCenter from "@/pages/SafetyCenter";
 import AdminDashboard from "@/pages/AdminDashboard";
 import VerifiedAccounts from "@/pages/VerifiedAccounts";
 import BottomNav from "@/components/BottomNav";
@@ -54,6 +55,7 @@ type ViewState =
   | { type: 'faqDetail'; topicId: string }
   | { type: 'contactSupport' }
   | { type: 'schoolVerification' }
+  | { type: 'safetyCenter' }
   | { type: 'termsOfService' }
   | { type: 'privacyPolicy' }
   | { type: 'communityGuidelines' };
@@ -293,10 +295,21 @@ function Router() {
           onFAQ={() => setViewState({ type: 'faq' })}
           onContactSupport={() => setViewState({ type: 'contactSupport' })}
           onSchoolVerification={() => setViewState({ type: 'schoolVerification' })}
+          onSafetyCenter={() => setViewState({ type: 'safetyCenter' })}
           onTermsOfService={() => setViewState({ type: 'termsOfService' })}
           onPrivacyPolicy={() => setViewState({ type: 'privacyPolicy' })}
           onCommunityGuidelines={() => setViewState({ type: 'communityGuidelines' })}
           onAdminPanel={() => setViewState({ type: 'admin' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'safetyCenter') {
+    return (
+      <PageTransition pageKey="safetyCenter" direction="none">
+        <SafetyCenter 
+          onBack={() => setViewState({ type: 'settings' })}
         />
       </PageTransition>
     );
