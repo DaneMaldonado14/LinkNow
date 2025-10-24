@@ -46,7 +46,7 @@ export default function Auth({ onSuccess }: AuthProps) {
     },
   });
 
-  // Login mutation
+  // Login mutation - simple password authentication (no SMS verification)
   const loginMutation = useMutation({
     mutationFn: async () => {
       return await apiRequest("POST", "/api/auth/login", {
