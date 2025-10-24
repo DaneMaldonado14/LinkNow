@@ -1286,70 +1286,9 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
               </div>
             )}
 
-            {/* Premium Promo Section - Map View (for basic tier users) */}
-            {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
-              <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine-effect">
-                <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
-                    <Crown className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                        Upgrade to Premium
-                        <Sparkles className="w-4 h-4 text-yellow-500" />
-                      </h3>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6 text-muted-foreground hover:text-foreground flex-shrink-0"
-                        onClick={() => dismissPremiumPromoMutation.mutate()}
-                        data-testid="button-dismiss-premium-promo-map"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <Button
-                      size="sm"
-                      className="bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90"
-                      onClick={() => onUpgrade?.()}
-                      data-testid="button-upgrade-premium-promo-map"
-                    >
-                      <Crown className="w-4 h-4 mr-2" />
-                      Upgrade Now
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Proximity Overview with Events */}
+            {/* Nearby Events */}
             <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
-              <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Users className="w-4 h-4 text-primary" />
-                Proximity Overview
-              </h3>
-              
-              <div className={`grid grid-cols-2 gap-3 mb-4 ${!userProfile?.locationEnabled ? 'blur-md pointer-events-none select-none' : ''}`}>
-                <div className="bg-secondary/30 rounded-lg p-3">
-                  <p className="text-2xl font-bold text-foreground">
-                    {userProfile?.locationEnabled ? mappedUsers.length : '••'}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Nearby Users</p>
-                </div>
-                <div className="bg-secondary/30 rounded-lg p-3">
-                  <p className="text-2xl font-bold text-foreground">
-                    {userProfile?.locationEnabled 
-                      ? (mappedUsers.length > 0 ? formatProximityDistance(Math.min(...mappedUsers.map(u => u.distance))) : '-')
-                      : '•••'
-                    }
-                  </p>
-                  <p className="text-xs text-muted-foreground">Closest User</p>
-                </div>
-              </div>
-
-              {/* Nearby Events */}
-              <div className="border-t border-card-border pt-3">
+              <div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">

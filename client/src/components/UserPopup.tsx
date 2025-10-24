@@ -258,60 +258,25 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
 
             {/* Profile Section */}
             <div className="relative pt-6 pb-4">
-              {/* Photo Gallery */}
-              {allPhotos.length > 0 ? (
-                <div className="mb-6 px-6">
-                  <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-secondary/30">
-                    <img 
-                      src={allPhotos[selectedPhotoIndex]} 
-                      alt={`${user.name} photo ${selectedPhotoIndex + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                    {allPhotos.length > 1 && (
-                      <>
-                        {/* Photo navigation dots */}
-                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                          {allPhotos.map((_, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() => setSelectedPhotoIndex(idx)}
-                              className={`w-2 h-2 rounded-full transition-all ${
-                                idx === selectedPhotoIndex 
-                                  ? 'bg-white w-6' 
-                                  : 'bg-white/50 hover:bg-white/75'
-                              }`}
-                              data-testid={`photo-indicator-${idx}`}
-                            />
-                          ))}
-                        </div>
-                        {/* Photo counter */}
-                        <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-sm text-white text-xs font-medium px-2.5 py-1 rounded-full">
-                          {selectedPhotoIndex + 1} / {allPhotos.length}
-                        </div>
-                      </>
-                    )}
-                  </div>
+              {/* Avatar */}
+              <div className="flex justify-center mb-4">
+                <div className="relative">
+                  <Avatar className="w-24 h-24 border-4 border-background shadow-xl">
+                    <AvatarImage src={user.photo} />
+                    <AvatarFallback className="text-2xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
+                      {user.name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-3 border-background rounded-full" />
                 </div>
-              ) : (
-                <div className="flex justify-center mb-4">
-                  <div className="relative">
-                    <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
-                      <AvatarImage src={user.photo} />
-                      <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-primary/20 to-chart-2/20 animate-gradient">
-                        {user.name.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="absolute bottom-2 right-2 w-6 h-6 bg-green-500 border-4 border-background rounded-full" />
-                  </div>
-                </div>
-              )}
+              </div>
 
               {/* Name and Age */}
               <div className="text-center px-6">
-                <div className="flex items-center justify-center gap-2.5 flex-wrap">
-                  <h2 className="text-3xl font-extrabold text-foreground tracking-tight">{user.name}</h2>
+                <div className="flex items-center justify-center gap-2 flex-wrap">
+                  <h2 className="text-xl font-bold text-foreground">{user.name}</h2>
                   {user.age && (
-                    <span className="text-2xl font-bold text-muted-foreground">{user.age}</span>
+                    <span className="text-lg font-semibold text-muted-foreground">{user.age}</span>
                   )}
                   {user.isStudentVerified && (
                     <button
@@ -400,6 +365,33 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                       >
                         {interest}
                       </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Photo Gallery - Horizontal Scroll */}
+              {allPhotos.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-bold text-foreground mb-2.5 uppercase tracking-wider">Photos</h3>
+                  <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+                    {allPhotos.map((photo, idx) => (
+                      <div
+                        key={idx}
+                        className={`flex-shrink-0 w-28 h-28 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
+                          idx === selectedPhotoIndex 
+                            ? 'border-primary shadow-lg' 
+                            : 'border-transparent hover:border-primary/50'
+                        }`}
+                        onClick={() => setSelectedPhotoIndex(idx)}
+                        data-testid={`photo-thumbnail-${idx}`}
+                      >
+                        <img 
+                          src={photo} 
+                          alt={`${user.name} photo ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
