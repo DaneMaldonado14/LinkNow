@@ -30,7 +30,6 @@ import {
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "@/hooks/useLocation";
 import { useTheme } from "@/hooks/useTheme";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import FeedbackDialog from "@/components/FeedbackDialog";

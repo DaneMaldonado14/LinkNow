@@ -28,7 +28,7 @@ import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, Ma
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from "@/hooks/useLocation";
+import { useLocationContext } from "@/contexts/LocationContext";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
@@ -59,7 +59,7 @@ interface DiscoverProps {
 
 export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, onNavigate, onAnalytics, onPremium, onHelp, onContactSupport, onFriendRequests, onLogout }: DiscoverProps) {
   const { user } = useAuth();
-  const { updateLocation, currentLocation: hookLocation } = useLocation();
+  const { updateLocation, currentLocation: hookLocation } = useLocationContext();
   const premiumAnim = useScrollAnimation();
   const friendRequestsAnim = useScrollAnimation();
   const currentUser = user as any;

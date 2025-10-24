@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import { useLocation } from "@/hooks/useLocation";
+import { LocationProvider } from "@/contexts/LocationContext";
 import { useLanguageSync } from "@/hooks/useLanguageSync";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -110,9 +110,6 @@ function Router() {
     }
   }, [isAuthenticated]);
 
-  // Initialize location tracking for authenticated users
-  useLocation();
-  
   // Sync user's language preference with i18n
   useLanguageSync();
 
@@ -578,8 +575,10 @@ export default function App() {
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <Router />
-          <Toaster />
+          <LocationProvider>
+            <Router />
+            <Toaster />
+          </LocationProvider>
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>
