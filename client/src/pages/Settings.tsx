@@ -33,6 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/hooks/useTheme";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import FeedbackDialog from "@/components/FeedbackDialog";
+import type { Profile } from "@shared/schema";
 
 interface SettingsProps {
   onBack: () => void;
@@ -80,7 +81,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
     }
   }, []);
 
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isLoading } = useQuery<Profile>({
     queryKey: ["/api/profile"],
   });
 
@@ -482,8 +483,10 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                   checked={profile?.boostProfile || false}
                   onCheckedChange={async (checked) => {
                     try {
+                      const currentTier = localStorage.getItem('selectedTier') || 'basic';
                       await apiRequest("PATCH", "/api/profile/premium-features", {
-                        boostProfile: checked
+                        boostProfile: checked,
+                        tier: currentTier
                       });
                       queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
                       toast({
@@ -526,8 +529,10 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                   checked={profile?.showPremiumBadge || false}
                   onCheckedChange={async (checked) => {
                     try {
+                      const currentTier = localStorage.getItem('selectedTier') || 'basic';
                       await apiRequest("PATCH", "/api/profile/premium-features", {
-                        showPremiumBadge: checked
+                        showPremiumBadge: checked,
+                        tier: currentTier
                       });
                       queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
                       toast({

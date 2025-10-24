@@ -309,9 +309,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.session.userId;
       const { boostProfile, showPremiumBadge } = req.body;
       
-      // Get current tier from subscriptions or default to basic
-      const subscription = await storage.getSubscriptionByUserId(userId);
-      const tier = subscription?.tier || 'basic';
+      // Get current tier from localStorage (sent from frontend)
+      const tier = req.body.tier || 'basic';
       
       // Check if user has premium access (standard or pro tier)
       if (tier === 'basic' && (boostProfile || showPremiumBadge)) {

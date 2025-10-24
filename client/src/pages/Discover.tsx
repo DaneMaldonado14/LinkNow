@@ -1106,47 +1106,47 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
               </div>
             )}
 
-            {/* Premium Promo Section - Grid View (for basic tier users) */}
-            {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
-              <div ref={premiumAnim.ref} className={`px-4 pb-4 scroll-scale ${premiumAnim.isVisible ? 'visible' : ''}`}>
-                <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-3 border border-yellow-500/30 shadow-lg shine-effect">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
-                        <Crown className="w-5 h-5 text-white" />
-                      </div>
-                      <h3 className="text-base font-bold text-foreground whitespace-nowrap">
-                        Upgrade to Premium
-                      </h3>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        size="sm"
-                        className="relative bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90 overflow-hidden whitespace-nowrap"
-                        onClick={() => onUpgrade?.()}
-                        data-testid="button-upgrade-premium-promo-grid"
-                      >
-                        <Sparkles className="w-4 h-4 mr-1" />
-                        Upgrade
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8 text-muted-foreground hover:text-foreground flex-shrink-0"
-                        onClick={() => dismissPremiumPromoMutation.mutate()}
-                        data-testid="button-dismiss-premium-promo-grid"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* Only show these sections when there are users */}
             {mappedUsers.length > 0 && (
               <>
+                {/* Premium Promo Section - Grid View (for basic tier users) */}
+                {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
+                  <div ref={premiumAnim.ref} className={`px-4 pb-4 scroll-scale ${premiumAnim.isVisible ? 'visible' : ''}`}>
+                    <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-3 border border-yellow-500/30 shadow-lg shine-effect">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
+                            <Crown className="w-5 h-5 text-white" />
+                          </div>
+                          <h3 className="text-base font-bold text-foreground whitespace-nowrap">
+                            Upgrade to Premium
+                          </h3>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            className="relative bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90 overflow-hidden whitespace-nowrap"
+                            onClick={() => onUpgrade?.()}
+                            data-testid="button-upgrade-premium-promo-grid"
+                          >
+                            <Sparkles className="w-4 h-4 mr-1" />
+                            Upgrade
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground flex-shrink-0"
+                            onClick={() => dismissPremiumPromoMutation.mutate()}
+                            data-testid="button-dismiss-premium-promo-grid"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Proximity Overview - Grid View */}
                 <div className="px-4 pb-4">
                   <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
@@ -1390,6 +1390,32 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                 </div>
               </div>
             )}
+
+            {/* Proximity Overview - Map View */}
+            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg mb-4">
+              <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Users className="w-4 h-4 text-primary" />
+                Proximity Overview
+              </h3>
+              
+              <div className={`grid grid-cols-2 gap-3 ${!userProfile?.locationEnabled ? 'blur-md pointer-events-none select-none' : ''}`}>
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-2xl font-bold text-foreground">
+                    {userProfile?.locationEnabled ? mappedUsers.length : '••'}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Nearby Users</p>
+                </div>
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-2xl font-bold text-foreground">
+                    {userProfile?.locationEnabled 
+                      ? (mappedUsers.length > 0 ? formatProximityDistance(Math.min(...mappedUsers.map(u => u.distance))) : '-')
+                      : '•••'
+                    }
+                  </p>
+                  <p className="text-xs text-muted-foreground">Closest User</p>
+                </div>
+              </div>
+            </div>
 
             {/* Nearby Events */}
             <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
