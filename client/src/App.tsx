@@ -206,13 +206,17 @@ function Router() {
         // After successful auth, invalidate user query to trigger refetch
         await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
         setShowAuth(false);
+        // Clear onboarding flags when starting fresh auth
+        setShowPhoneVerification(false);
       }} />;
     }
     return <Landing onShowAuth={() => setShowAuth(true)} />;
   }
 
-  // ONBOARDING FLOW (only for new users without profiles - NEVER on refresh)
-  if (!currentUser?.profile) {
+  // ONBOARDING FLOW - Only show if authenticated AND session is incomplete
+  // If session is destroyed (refresh), isAuthenticated becomes false and user sees login
+  // This prevents showing onboarding pages after refresh
+  if (isAuthenticated && currentUser?.sessionIncomplete && !currentUser?.profile) {
     // Step 1: Show phone verification first (during signup only)
     if (!phoneVerified) {
       return <PhoneVerification onComplete={handlePhoneVerified} />;
