@@ -82,40 +82,42 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
 
       <div className="p-4">
         <div className="space-y-4">
-        <Card className="p-4 bg-card border-card-border -mt-2">
-          <h2 className="text-lg font-semibold text-foreground mb-3">Profile Photos</h2>
-          <div className="grid grid-cols-3 gap-3">
-            {profile.photos && profile.photos.length > 0 && profile.photos
-              .filter((photoPath: string) => photoPath && photoPath.trim() !== '')
-              .map((photoPath: string, index: number) => (
-              <div 
-                key={index} 
-                className="relative aspect-square cursor-pointer hover-elevate active-elevate-2 rounded-md overflow-hidden"
-                onClick={() => setSelectedPhotoIndex(index)}
-              >
-                <img
-                  src={photoPath}
-                  alt={`Photo ${index + 1}`}
-                  className="w-full h-full object-cover border-2 border-border"
-                  data-testid={`own-photo-${index}`}
-                />
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              className="aspect-square w-full h-full flex items-center justify-center border-2 border-dashed hover:border-primary hover:bg-primary/5"
-              onClick={onEditProfile}
-              data-testid="button-add-photo"
-            >
-              <div className="text-center">
-                <div className="w-12 h-12 mx-auto mb-2 rounded-full bg-primary/10 flex items-center justify-center">
-                  <span className="text-2xl text-primary">+</span>
+        {profile.photos && profile.photos.filter((photoPath: string) => photoPath && photoPath.trim() !== '').length > 0 && (
+          <Card className="p-4 bg-card border-card-border -mt-2">
+            <h2 className="text-lg font-semibold text-foreground mb-3">Profile Photos</h2>
+            <div className="grid grid-cols-3 gap-3">
+              {profile.photos
+                .filter((photoPath: string) => photoPath && photoPath.trim() !== '')
+                .map((photoPath: string, index: number) => (
+                <div 
+                  key={index} 
+                  className="relative aspect-square cursor-pointer hover-elevate active-elevate-2 rounded-md overflow-hidden"
+                  onClick={() => setSelectedPhotoIndex(index)}
+                >
+                  <img
+                    src={photoPath}
+                    alt={`Photo ${index + 1}`}
+                    className="w-full h-full object-cover border-2 border-border"
+                    data-testid={`own-photo-${index}`}
+                  />
                 </div>
-                <p className="text-xs text-muted-foreground">Add Photo</p>
-              </div>
-            </Button>
-          </div>
-        </Card>
+              ))}
+              <Button
+                variant="outline"
+                className="aspect-square w-full h-full flex items-center justify-center border-2 border-dashed hover:border-primary hover:bg-primary/5"
+                onClick={onEditProfile}
+                data-testid="button-add-photo"
+              >
+                <div className="text-center">
+                  <div className="w-12 h-12 mx-auto mb-2 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span className="text-2xl text-primary">+</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Add Photo</p>
+                </div>
+              </Button>
+            </div>
+          </Card>
+        )}
         {(profile.occupation || profile.education || profile.company || profile.location) && (
           <Card className="p-4 bg-card border-card-border">
             <h2 className="text-lg font-semibold text-foreground mb-3">Professional Info</h2>
