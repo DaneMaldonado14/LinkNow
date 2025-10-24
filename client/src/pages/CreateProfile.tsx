@@ -79,6 +79,10 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   
+  // Dialog states for TOS and Privacy Policy
+  const [showTOSDialog, setShowTOSDialog] = useState(false);
+  const [showPrivacyDialog, setShowPrivacyDialog] = useState(false);
+  
   // Handler to change language immediately when selected
   const handleLanguageChange = (newLanguage: string) => {
     setLanguage(newLanguage);
@@ -95,11 +99,6 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
   // Get verified phone and email from localStorage (set during phone verification)
   const verifiedPhoneNumber = localStorage.getItem('verifiedPhoneNumber');
   const verifiedEmail = localStorage.getItem('verifiedEmail');
-
-  // Clear premium offer flag when creating profile to ensure it shows after profile creation
-  useEffect(() => {
-    localStorage.removeItem('premiumOfferShown');
-  }, []);
 
   // Username validation with debouncing
   useEffect(() => {
@@ -647,15 +646,17 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                     </Label>
                     <p className="text-xs text-muted-foreground mt-1">
                       I have read and agree to the{" "}
-                      <a 
-                        href="/terms.html" 
-                        className="text-primary underline" 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
+                      <button
+                        type="button"
+                        className="text-primary underline hover:text-primary/80"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowTOSDialog(true);
+                        }}
+                        data-testid="button-open-tos"
                       >
                         Terms of Service
-                      </a>
+                      </button>
                     </p>
                   </div>
                 </div>
@@ -678,15 +679,17 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
                     </Label>
                     <p className="text-xs text-muted-foreground mt-1">
                       I understand and accept the{" "}
-                      <a 
-                        href="/privacy.html" 
-                        className="text-primary underline" 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
+                      <button
+                        type="button"
+                        className="text-primary underline hover:text-primary/80"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowPrivacyDialog(true);
+                        }}
+                        data-testid="button-open-privacy"
                       >
                         Privacy Policy
-                      </a>
+                      </button>
                     </p>
                   </div>
                 </div>
@@ -736,6 +739,60 @@ export default function CreateProfile({ onComplete }: CreateProfileProps) {
               data-testid="button-close-all-interests"
             >
               Done
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Terms of Service Dialog */}
+      <Dialog open={showTOSDialog} onOpenChange={setShowTOSDialog}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold flex items-center gap-2">
+              <FileText className="w-5 h-5 text-primary" />
+              Terms of Service
+            </DialogTitle>
+          </DialogHeader>
+          <div className="prose dark:prose-invert max-w-none p-4 text-sm">
+            <iframe
+              src="/terms.html"
+              className="w-full h-[60vh] border-0"
+              title="Terms of Service"
+            />
+          </div>
+          <div className="flex justify-end gap-3 p-4 border-t">
+            <Button
+              onClick={() => setShowTOSDialog(false)}
+              data-testid="button-close-tos"
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Privacy Policy Dialog */}
+      <Dialog open={showPrivacyDialog} onOpenChange={setShowPrivacyDialog}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold flex items-center gap-2">
+              <Shield className="w-5 h-5 text-primary" />
+              Privacy Policy
+            </DialogTitle>
+          </DialogHeader>
+          <div className="prose dark:prose-invert max-w-none p-4 text-sm">
+            <iframe
+              src="/privacy.html"
+              className="w-full h-[60vh] border-0"
+              title="Privacy Policy"
+            />
+          </div>
+          <div className="flex justify-end gap-3 p-4 border-t">
+            <Button
+              onClick={() => setShowPrivacyDialog(false)}
+              data-testid="button-close-privacy"
+            >
+              Close
             </Button>
           </div>
         </DialogContent>

@@ -114,11 +114,12 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
 
   const deleteAccountMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("DELETE", "/api/user", {});
-      return await res.json();
+      return await apiRequest("DELETE", "/api/user", {});
     },
     onSuccess: () => {
-      // Redirect immediately to prevent auth loop
+      // Clear all local storage
+      localStorage.clear();
+      // Redirect to landing page
       window.location.href = "/";
     },
     onError: (error: Error) => {
@@ -135,8 +136,20 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
     deleteAccountMutation.mutate();
   };
 
-  const handleLogout = () => {
-    window.location.href = "/api/logout";
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", {});
+      // Clear all onboarding flags
+      localStorage.clear();
+      // Redirect to landing page
+      window.location.href = "/";
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to logout. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   if (isLoading) {

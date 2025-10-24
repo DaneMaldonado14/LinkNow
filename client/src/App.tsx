@@ -69,6 +69,9 @@ function Router() {
   const [phoneVerified, setPhoneVerified] = useState(() => {
     return localStorage.getItem('phoneVerified') === 'true';
   });
+  const [profileCreated, setProfileCreated] = useState(() => {
+    return localStorage.getItem('profileCreated') === 'true';
+  });
   const [premiumOfferShown, setPremiumOfferShown] = useState(() => {
     return localStorage.getItem('premiumOfferShown') === 'true';
   });
@@ -81,8 +84,10 @@ function Router() {
     // If NOT authenticated, clear all onboarding flags so they start fresh on next login
     if (!isAuthenticated) {
       localStorage.removeItem('phoneVerified');
+      localStorage.removeItem('profileCreated');
       localStorage.removeItem('premiumOfferShown');
       setPhoneVerified(false);
+      setProfileCreated(false);
       setPremiumOfferShown(false);
       setShowPhoneVerification(false);
     }
@@ -121,18 +126,19 @@ function Router() {
   const handlePremiumAccept = (tier: 'standard' | 'pro') => {
     localStorage.setItem('premiumOfferShown', 'true');
     localStorage.setItem('selectedTier', tier);
-    setPremiumOfferShown(true);
     toast({
       title: `${tier === 'standard' ? 'Standard' : 'Pro'} Plan Activated`,
       description: "Your 7-day free trial has started!",
     });
+    // Reload to main app after premium offer accepted
+    setTimeout(() => window.location.reload(), 1500);
   };
 
   const handlePremiumSkip = () => {
     localStorage.setItem('premiumOfferShown', 'true');
     localStorage.setItem('selectedTier', 'basic');
-    setPremiumOfferShown(true);
-    // Don't reload - just continue to main app
+    // Reload to main app after skipping premium offer
+    window.location.reload();
   };
 
   // Handle unauthorized errors globally
@@ -191,19 +197,33 @@ function Router() {
   // Show auth or landing page if not authenticated
   if (!isAuthenticated) {
     if (showAuth) {
-      return <Auth onSuccess={() => window.location.reload()} />;
+      return <Auth onSuccess={async () => {
+        // After successful auth, invalidate user query to trigger refetch
+        await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+        setShowAuth(false);
+      }} />;
     }
     return <Landing onShowAuth={() => setShowAuth(true)} />;
   }
 
   // ONBOARDING FLOW (only for new users without profiles - NEVER on refresh)
   if (!currentUser?.profile) {
-    // Show phone verification first (during signup only)
+    // Step 1: Show phone verification first (during signup only)
     if (!phoneVerified) {
       return <PhoneVerification onComplete={handlePhoneVerified} />;
     }
     
-    // Show premium offer after phone verification but BEFORE profile creation
+    // Step 2: Show profile creation after phone verification
+    if (!profileCreated) {
+      return <CreateProfile onComplete={() => {
+        // Mark profile as created but don't show premium yet
+        localStorage.setItem('profileCreated', 'true');
+        setProfileCreated(true);
+        // Don't reload - just update state to show premium offer next
+      }} />;
+    }
+    
+    // Step 3: Show premium offer AFTER profile creation (only if not yet shown)
     if (!premiumOfferShown) {
       return (
         <PremiumOffer 
@@ -213,8 +233,16 @@ function Router() {
       );
     }
     
-    // Finally show profile creation
-    return <CreateProfile onComplete={() => window.location.reload()} />;
+    // All onboarding steps complete - show loading while profile is being fetched
+    // Premium handlers will reload the page, which will refetch the user with profile
+    return (
+      <div className="h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-muted-foreground">Loading your profile...</p>
+        </div>
+      </div>
+    );
   }
 
   // IF USER HAS A PROFILE: They've completed onboarding - go straight to main app
