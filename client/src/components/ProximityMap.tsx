@@ -63,8 +63,8 @@ export default function ProximityMap({
           {/* Distance rings for visual reference */}
           <div className="absolute" style={{ transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }}>
             <div className="absolute rounded-full border border-primary/10" style={{ width: '100px', height: '100px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
-            <div className="absolute rounded-full border border-primary/8" style={{ width: '150px', height: '150px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
-            <div className="absolute rounded-full border border-primary/6" style={{ width: '200px', height: '200px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
+            <div className="absolute rounded-full border border-primary/8" style={{ width: '175px', height: '175px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
+            <div className="absolute rounded-full border border-primary/6" style={{ width: '250px', height: '250px', transform: 'translate(-50%, -50%)', top: '50%', left: '50%' }} />
           </div>
           
           {/* Pulsing glow around center */}
@@ -181,25 +181,25 @@ export default function ProximityMap({
       {/* Distance scale indicator with dismiss */}
       {showDistanceScale && (
         <div className="absolute bottom-4 left-4 z-10 animate-in fade-in duration-300">
-          <div className="bg-card/95 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md border border-border relative">
+          <div className="bg-card/95 backdrop-blur-sm rounded-md px-2 py-1.5 shadow-md border border-border relative">
             <Button
               size="icon"
               variant="ghost"
               onClick={() => setShowDistanceScale(false)}
-              className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-card hover:bg-destructive hover:text-destructive-foreground border border-border"
+              className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-card hover:bg-destructive hover:text-destructive-foreground border border-border"
               data-testid="button-dismiss-distance-scale"
             >
-              <X className="h-3 w-3" />
+              <X className="h-2.5 w-2.5" />
             </Button>
-            <div className="text-xs font-medium text-muted-foreground mb-1.5">Distance Scale</div>
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-primary/40" />
-                <span className="text-xs text-foreground">Close</span>
+            <div className="text-[10px] font-medium text-muted-foreground mb-1">Distance Scale</div>
+            <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
+                <span className="text-[10px] text-foreground">Close</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-primary/20" />
-                <span className="text-xs text-foreground">Far</span>
+              <div className="flex items-center gap-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary/20" />
+                <span className="text-[10px] text-foreground">Far</span>
               </div>
             </div>
           </div>
