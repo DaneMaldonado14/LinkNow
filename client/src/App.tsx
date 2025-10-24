@@ -78,11 +78,21 @@ function Router() {
 
   const currentUser = user as any;
 
-  // Clear onboarding flags and signup data when user logs out
+  // Detect if user was in middle of signup and show Auth page directly
   useEffect(() => {
-    // If NOT authenticated, clear all onboarding flags and signup data
-    // This ensures if user refreshes during signup, they're sent back to login
+    // If NOT authenticated, check if user was in middle of signup
     if (!isAuthenticated) {
+      // Check if any onboarding flags exist - this means they were mid-signup
+      const wasInSignup = localStorage.getItem('phoneVerified') === 'false' || 
+                          localStorage.getItem('profileCreated') === 'false' ||
+                          localStorage.getItem('signupPhoneNumber');
+      
+      if (wasInSignup) {
+        // User was in middle of signup - show Auth page directly
+        setShowAuth(true);
+      }
+      
+      // Clear all onboarding flags and signup data
       localStorage.removeItem('phoneVerified');
       localStorage.removeItem('profileCreated');
       localStorage.removeItem('premiumOfferShown');

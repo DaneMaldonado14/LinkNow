@@ -34,6 +34,9 @@ export default function Auth({ onSuccess }: AuthProps) {
       if (data.email) {
         localStorage.setItem('signupEmail', data.email);
       }
+      // Mark that user started signup - used to detect refresh and show Auth page
+      localStorage.setItem('phoneVerified', 'false');
+      localStorage.setItem('profileCreated', 'false');
       
       toast({
         title: "Account created!",
