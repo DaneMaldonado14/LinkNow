@@ -327,10 +327,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Delete user and all associated data (cascade)
       await storage.deleteUser(userId);
       
-      // Logout the user after deletion
-      req.logout((err: any) => {
+      // Destroy session after account deletion
+      req.session.destroy((err: any) => {
         if (err) {
-          console.error("Error logging out after account deletion:", err);
+          console.error("Error destroying session after account deletion:", err);
+          return res.status(500).json({ message: "Account deleted but failed to logout" });
         }
         res.json({ message: "Account deleted successfully" });
       });
