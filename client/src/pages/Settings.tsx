@@ -463,6 +463,106 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
           </CardContent>
         </Card>
 
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Crown className="w-5 h-5 text-yellow-500" />
+              Premium Features
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between p-2 bg-card/30 rounded-lg">
+                <div className="flex-1">
+                  <Label htmlFor="boost-profile" className="text-sm font-medium">Boost Profile</Label>
+                  <p className="text-xs text-muted-foreground">Appear at the top of discovery lists</p>
+                </div>
+                <Switch
+                  id="boost-profile"
+                  checked={profile?.boostProfile || false}
+                  onCheckedChange={async (checked) => {
+                    try {
+                      await apiRequest("PATCH", "/api/profile/premium-features", {
+                        boostProfile: checked
+                      });
+                      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+                      toast({
+                        title: checked ? "Profile Boosted" : "Boost Disabled",
+                        description: checked 
+                          ? "Your profile will now appear at the top of discovery lists" 
+                          : "Your profile boost has been disabled",
+                      });
+                    } catch (error: any) {
+                      if (error.requiresUpgrade) {
+                        toast({
+                          title: "Premium Required",
+                          description: "Upgrade to Standard or Pro to boost your profile",
+                          action: (
+                            <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
+                              Upgrade
+                            </Button>
+                          ),
+                        });
+                      } else {
+                        toast({
+                          title: "Error",
+                          description: "Failed to update boost status",
+                          variant: "destructive",
+                        });
+                      }
+                    }
+                  }}
+                  data-testid="switch-boost-profile"
+                />
+              </div>
+              
+              <div className="flex items-center justify-between p-2 bg-card/30 rounded-lg">
+                <div className="flex-1">
+                  <Label htmlFor="show-premium-badge" className="text-sm font-medium">Show Premium Badge</Label>
+                  <p className="text-xs text-muted-foreground">Display premium badge on your profile</p>
+                </div>
+                <Switch
+                  id="show-premium-badge"
+                  checked={profile?.showPremiumBadge || false}
+                  onCheckedChange={async (checked) => {
+                    try {
+                      await apiRequest("PATCH", "/api/profile/premium-features", {
+                        showPremiumBadge: checked
+                      });
+                      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+                      toast({
+                        title: checked ? "Badge Enabled" : "Badge Disabled",
+                        description: checked 
+                          ? "Your premium badge is now visible to other users" 
+                          : "Your premium badge has been hidden",
+                      });
+                    } catch (error: any) {
+                      if (error.requiresUpgrade) {
+                        toast({
+                          title: "Premium Required",
+                          description: "Upgrade to Standard or Pro to display your premium badge",
+                          action: (
+                            <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
+                              Upgrade
+                            </Button>
+                          ),
+                        });
+                      } else {
+                        toast({
+                          title: "Error",
+                          description: "Failed to update badge status",
+                          variant: "destructive",
+                        });
+                      }
+                    }
+                  }}
+                  data-testid="switch-show-premium-badge"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5 animate-gradient">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -494,99 +594,6 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                         <li>• Rich Media Sharing</li>
                         <li>• Enhanced Insights</li>
                       </ul>
-                    </div>
-                    
-                    <div className="space-y-3 pt-2">
-                      <p className="text-sm font-medium text-foreground">Premium Features:</p>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between p-2 bg-card/30 rounded-lg">
-                          <div className="flex-1">
-                            <Label htmlFor="boost-profile" className="text-sm font-medium">Boost Profile</Label>
-                            <p className="text-xs text-muted-foreground">Appear at the top of discovery lists</p>
-                          </div>
-                          <Switch
-                            id="boost-profile"
-                            checked={profile?.boostProfile || false}
-                            onCheckedChange={async (checked) => {
-                              try {
-                                await apiRequest("PATCH", "/api/profile/premium-features", {
-                                  boostProfile: checked
-                                });
-                                queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-                                toast({
-                                  title: checked ? "Profile Boosted" : "Boost Disabled",
-                                  description: checked 
-                                    ? "Your profile will now appear at the top of discovery lists" 
-                                    : "Your profile boost has been disabled",
-                                });
-                              } catch (error: any) {
-                                if (error.requiresUpgrade) {
-                                  toast({
-                                    title: "Premium Required",
-                                    description: "Upgrade to Standard or Pro to boost your profile",
-                                    action: (
-                                      <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
-                                        Upgrade
-                                      </Button>
-                                    ),
-                                  });
-                                } else {
-                                  toast({
-                                    title: "Error",
-                                    description: "Failed to update boost status",
-                                    variant: "destructive",
-                                  });
-                                }
-                              }
-                            }}
-                            data-testid="switch-boost-profile"
-                          />
-                        </div>
-                        
-                        <div className="flex items-center justify-between p-2 bg-card/30 rounded-lg">
-                          <div className="flex-1">
-                            <Label htmlFor="show-premium-badge" className="text-sm font-medium">Show Premium Badge</Label>
-                            <p className="text-xs text-muted-foreground">Display premium badge on your profile</p>
-                          </div>
-                          <Switch
-                            id="show-premium-badge"
-                            checked={profile?.showPremiumBadge || false}
-                            onCheckedChange={async (checked) => {
-                              try {
-                                await apiRequest("PATCH", "/api/profile/premium-features", {
-                                  showPremiumBadge: checked
-                                });
-                                queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-                                toast({
-                                  title: checked ? "Badge Enabled" : "Badge Disabled",
-                                  description: checked 
-                                    ? "Your premium badge is now visible to other users" 
-                                    : "Your premium badge has been hidden",
-                                });
-                              } catch (error: any) {
-                                if (error.requiresUpgrade) {
-                                  toast({
-                                    title: "Premium Required",
-                                    description: "Upgrade to Standard or Pro to display your premium badge",
-                                    action: (
-                                      <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
-                                        Upgrade
-                                      </Button>
-                                    ),
-                                  });
-                                } else {
-                                  toast({
-                                    title: "Error",
-                                    description: "Failed to update badge status",
-                                    variant: "destructive",
-                                  });
-                                }
-                              }
-                            }}
-                            data-testid="switch-show-premium-badge"
-                          />
-                        </div>
-                      </div>
                     </div>
                     
                     <Button
@@ -634,99 +641,6 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                           <li>✓ Rich Media Sharing</li>
                           <li>✓ Enhanced Insights</li>
                         </ul>
-                      </div>
-                      
-                      <div className="space-y-3 pt-2">
-                        <p className="text-sm font-medium text-foreground">Premium Features:</p>
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between p-2 bg-card/30 rounded-lg">
-                            <div className="flex-1">
-                              <Label htmlFor="boost-profile" className="text-sm font-medium">Boost Profile</Label>
-                              <p className="text-xs text-muted-foreground">Appear at the top of discovery lists</p>
-                            </div>
-                            <Switch
-                              id="boost-profile"
-                              checked={profile?.boostProfile || false}
-                              onCheckedChange={async (checked) => {
-                                try {
-                                  await apiRequest("PATCH", "/api/profile/premium-features", {
-                                    boostProfile: checked
-                                  });
-                                  queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-                                  toast({
-                                    title: checked ? "Profile Boosted" : "Boost Disabled",
-                                    description: checked 
-                                      ? "Your profile will now appear at the top of discovery lists" 
-                                      : "Your profile boost has been disabled",
-                                  });
-                                } catch (error: any) {
-                                  if (error.requiresUpgrade) {
-                                    toast({
-                                      title: "Premium Required",
-                                      description: "Upgrade to Standard or Pro to boost your profile",
-                                      action: (
-                                        <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
-                                          Upgrade
-                                        </Button>
-                                      ),
-                                    });
-                                  } else {
-                                    toast({
-                                      title: "Error",
-                                      description: "Failed to update boost status",
-                                      variant: "destructive",
-                                    });
-                                  }
-                                }
-                              }}
-                              data-testid="switch-boost-profile"
-                            />
-                          </div>
-                          
-                          <div className="flex items-center justify-between p-2 bg-card/30 rounded-lg">
-                            <div className="flex-1">
-                              <Label htmlFor="show-premium-badge" className="text-sm font-medium">Show Premium Badge</Label>
-                              <p className="text-xs text-muted-foreground">Display premium badge on your profile</p>
-                            </div>
-                            <Switch
-                              id="show-premium-badge"
-                              checked={profile?.showPremiumBadge || false}
-                              onCheckedChange={async (checked) => {
-                                try {
-                                  await apiRequest("PATCH", "/api/profile/premium-features", {
-                                    showPremiumBadge: checked
-                                  });
-                                  queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-                                  toast({
-                                    title: checked ? "Badge Enabled" : "Badge Disabled",
-                                    description: checked 
-                                      ? "Your premium badge is now visible to other users" 
-                                      : "Your premium badge has been hidden",
-                                  });
-                                } catch (error: any) {
-                                  if (error.requiresUpgrade) {
-                                    toast({
-                                      title: "Premium Required",
-                                      description: "Upgrade to Standard or Pro to display your premium badge",
-                                      action: (
-                                        <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
-                                          Upgrade
-                                        </Button>
-                                      ),
-                                    });
-                                  } else {
-                                    toast({
-                                      title: "Error",
-                                      description: "Failed to update badge status",
-                                      variant: "destructive",
-                                    });
-                                  }
-                                }
-                              }}
-                              data-testid="switch-show-premium-badge"
-                            />
-                          </div>
-                        </div>
                       </div>
                     </div>
                     
