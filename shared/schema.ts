@@ -297,7 +297,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 // Auth Schemas
 export const signupSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().email("Invalid email address").optional().or(z.literal("")),
   password: z.string().min(8, "Password must be at least 8 characters"),
   phoneNumber: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format"),
 });

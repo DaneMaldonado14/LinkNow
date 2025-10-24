@@ -51,15 +51,20 @@ export async function setupPasswordAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(getSession());
 
-  // Signup route
+  // Signup route - creates account but NO session until profile is complete
   app.post("/api/auth/signup", async (req, res) => {
     try {
       const data = signupSchema.parse(req.body);
       
-      // Check if email already exists
-      const existingUser = await storage.getUserByEmail(data.email);
-      if (existingUser) {
-        return res.status(400).json({ message: "Email already registered" });
+      // Normalize email - treat empty string as undefined
+      const email = data.email && data.email.trim() ? data.email.trim() : undefined;
+      
+      // Check if email already exists (only if email provided)
+      if (email) {
+        const existingUser = await storage.getUserByEmail(email);
+        if (existingUser) {
+          return res.status(400).json({ message: "Email already registered" });
+        }
       }
 
       // Check if phone number already exists
@@ -71,28 +76,20 @@ export async function setupPasswordAuth(app: Express) {
       // Hash password
       const passwordHash = await bcrypt.hash(data.password, SALT_ROUNDS);
 
-      // Create user
+      // Create user WITHOUT creating a session
+      // User must complete profile before getting a session
       const user = await storage.createUser({
-        email: data.email,
+        email: email || null,
         password: passwordHash,
       });
 
-      // Store phone number temporarily for verification
-      // We'll verify it in the next step and link it to the profile
-      (req as any).session.phoneNumber = data.phoneNumber;
-      (req as any).session.userId = user.id;
-      (req as any).session.save((err: any) => {
-        if (err) {
-          console.error("Session save error:", err);
-          return res.status(500).json({ message: "Failed to create session" });
-        }
-        res.json({ 
-          success: true, 
-          user: { 
-            id: user.id, 
-            email: user.email 
-          } 
-        });
+      // Return success with user ID but NO session
+      // Client should store this temporarily for profile creation
+      res.json({ 
+        success: true, 
+        userId: user.id,
+        phoneNumber: data.phoneNumber, // Return for profile creation
+        email: email || undefined
       });
     } catch (error: any) {
       console.error("Signup error:", error);

@@ -18,23 +18,31 @@ export default function Auth({ onSuccess }: AuthProps) {
   
   const { toast } = useToast();
 
-  // Signup mutation
+  // Signup mutation - creates account but does NOT create session
   const signupMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/auth/signup", {
-        email,
+      const res = await apiRequest("POST", "/api/auth/signup", {
+        email: email.trim() || undefined,
         password,
         phoneNumber,
       });
+      return res.json();
     },
-    onSuccess: () => {
-      // Store phone number for pre-filling in verification step
-      localStorage.setItem('signupPhoneNumber', phoneNumber);
+    onSuccess: (data: any) => {
+      // Store signup data for profile creation (NO session created yet)
+      localStorage.setItem('pendingUserId', data.userId);
+      localStorage.setItem('signupPhoneNumber', data.phoneNumber);
+      if (data.email) {
+        localStorage.setItem('signupEmail', data.email);
+      }
       
       toast({
         title: "Account created!",
-        description: "Please verify your phone number to continue.",
+        description: "Please complete your profile to continue.",
       });
+      
+      // Proceed to onboarding but WITHOUT a session
+      // If they refresh, they'll be sent back to login
       onSuccess();
     },
     onError: (error: any) => {

@@ -101,6 +101,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Initial profile creation after signup - creates session upon completion
+  app.post('/api/profile/complete-signup', async (req: any, res) => {
+    try {
+      const { userId, ...profileData } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+      
+      // Verify user exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Check if user already has a profile (prevent duplicate)
+      const existingProfile = await storage.getProfile(userId);
+      if (existingProfile) {
+        return res.status(400).json({ message: "Profile already exists. Please log in instead." });
+      }
+      
+      // Check if phone number is already used by another account
+      if (profileData.phoneNumber) {
+        const isPhoneAvailable = await storage.checkPhoneNumberAvailability(profileData.phoneNumber, userId);
+        if (!isPhoneAvailable) {
+          return res.status(400).json({ message: "This phone number is already registered to another account" });
+        }
+      }
+      
+      // Create profile with unverified phone (verification disabled for now)
+      const profile = await storage.createProfile({
+        ...profileData,
+        userId,
+        phoneVerified: false,
+        email: profileData.email || null,
+      });
+      
+      // Create session NOW that profile is complete
+      req.session.userId = userId;
+      req.session.save((err: any) => {
+        if (err) {
+          console.error("Session save error:", err);
+          return res.status(500).json({ message: "Profile created but failed to create session" });
+        }
+        
+        // Clear pending signup data
+        res.json({ 
+          success: true, 
+          profile,
+          message: "Profile created and session established"
+        });
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid profile data", errors: error.errors });
+      }
+      console.error("Error completing signup:", error);
+      res.status(500).json({ message: "Failed to complete signup" });
+    }
+  });
+
+  // Update existing profile (requires authentication)
   app.post('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.session.userId;
