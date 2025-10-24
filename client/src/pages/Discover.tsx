@@ -21,6 +21,8 @@ import { Map, Grid3x3, RefreshCw, UserPlus, Clock, Settings, Users, Calendar, Ma
 import { formatProximityDistance, calculateDistance } from "@/lib/distanceUtils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "@/hooks/useLocation";
+import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import type { UserWithProfile, Profile, EventWithCreator } from "@shared/schema";
@@ -43,6 +45,10 @@ interface DiscoverProps {
 
 export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }: DiscoverProps) {
   const { user } = useAuth();
+  const { updateLocation, currentLocation: hookLocation } = useLocation();
+  const proximityAnim = useScrollAnimation();
+  const eventsAnim = useScrollAnimation();
+  const premiumAnim = useScrollAnimation();
   const currentUser = user as any;
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
@@ -155,6 +161,14 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
 
   // Check if location is disabled via settings
   const isLocationDisabled = userProfile?.locationEnabled === false || locationPermissionDenied;
+
+  // Sync location from useLocation hook to local state
+  useEffect(() => {
+    if (hookLocation) {
+      setUserLocation(hookLocation);
+      setLocationPermissionDenied(false);
+    }
+  }, [hookLocation]);
 
   // Initialize filters from user's profile when it loads
   useEffect(() => {
@@ -630,19 +644,6 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                         ? 'Turn on location in Settings to discover nearby users and view proximity information.'
                         : 'Enable location permissions in your browser to discover nearby users and view proximity information.'}
                     </p>
-                    {locationPermissionDenied && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => {
-                          setLocationPermissionDenied(false);
-                          setUserLocation(null);
-                        }}
-                        data-testid="button-retry-location-grid"
-                      >
-                        Retry
-                      </Button>
-                    )}
                     <div className="flex gap-2">
                       {userProfile?.locationEnabled === false && (
                         <Button
@@ -652,6 +653,19 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                           data-testid="button-go-to-settings-grid"
                         >
                           Go to Settings
+                        </Button>
+                      )}
+                      {(locationPermissionDenied || userProfile?.locationEnabled !== false) && (
+                        <Button
+                          size="sm"
+                          variant="default"
+                          onClick={() => {
+                            setLocationPermissionDenied(false);
+                            updateLocation();
+                          }}
+                          data-testid="button-enable-location-grid"
+                        >
+                          Enable Location
                         </Button>
                       )}
                       <Button
@@ -1089,8 +1103,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
 
             {/* Premium Promo Section - Grid View (for basic tier users) */}
             {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
-              <div className="px-4 pb-4">
-                <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine">
+              <div ref={premiumAnim.ref} className={`px-4 pb-4 scroll-fade-in ${premiumAnim.isVisible ? 'visible' : ''}`}>
+                <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine-effect">
                   <div className="flex items-start gap-3">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
                       <Crown className="w-6 h-6 text-white" />
@@ -1099,7 +1113,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                           Upgrade to Premium
-                          <Sparkles className="w-4 h-4 text-yellow-500" />
+                          <Sparkles className="w-4 h-4 text-yellow-500 animate-shimmer" />
                         </h3>
                         <Button
                           size="icon"
@@ -1113,7 +1127,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                       </div>
                       <Button
                         size="sm"
-                        className="bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90"
+                        className="relative bg-gradient-to-r from-yellow-500 to-yellow-600 animate-gradient text-black font-semibold hover:opacity-90 overflow-hidden"
                         onClick={() => onUpgrade?.()}
                         data-testid="button-upgrade-premium-promo-grid"
                       >
@@ -1140,18 +1154,6 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                       ? 'Turn on location in Settings to view the proximity map and discover nearby users.'
                       : 'Enable location permissions in your browser settings to view the proximity map and discover nearby users.'}
                   </p>
-                  {locationPermissionDenied && (
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setLocationPermissionDenied(false);
-                        setUserLocation(null);
-                      }}
-                      data-testid="button-retry-location"
-                    >
-                      Retry
-                    </Button>
-                  )}
                   <div className="flex gap-2 justify-center">
                     {userProfile?.locationEnabled === false && (
                       <Button
@@ -1160,6 +1162,18 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                         data-testid="button-go-to-settings-map"
                       >
                         Go to Settings
+                      </Button>
+                    )}
+                    {(locationPermissionDenied || userProfile?.locationEnabled !== false) && (
+                      <Button
+                        variant="default"
+                        onClick={() => {
+                          setLocationPermissionDenied(false);
+                          updateLocation();
+                        }}
+                        data-testid="button-enable-location-map"
+                      >
+                        Enable Location
                       </Button>
                     )}
                     <Button
@@ -1185,7 +1199,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
 
             {/* Premium Promo Section - Map View (for basic tier users) */}
             {currentTier === 'basic' && !userProfile?.premiumPromoDismissed && (
-              <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine">
+              <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-xl p-4 border border-yellow-500/30 shadow-lg shine-effect">
                 <div className="flex items-start gap-3">
                   <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 animate-gradient flex items-center justify-center flex-shrink-0">
                     <Crown className="w-6 h-6 text-white" />
@@ -1194,7 +1208,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                         Upgrade to Premium
-                        <Sparkles className="w-4 h-4 text-yellow-500" />
+                        <Sparkles className="w-4 h-4 text-yellow-500 animate-shimmer" />
                       </h3>
                       <Button
                         size="icon"
@@ -1221,7 +1235,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade }:
             )}
 
             {/* Proximity Overview with Events */}
-            <div className="bg-card rounded-xl p-4 border border-card-border shadow-lg">
+            <div ref={proximityAnim.ref} className={`bg-card rounded-xl p-4 border border-card-border shadow-lg scroll-fade-in ${proximityAnim.isVisible ? 'visible' : ''}`}>
               <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                 <Users className="w-4 h-4 text-primary" />
                 Proximity Overview

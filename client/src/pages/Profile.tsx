@@ -65,6 +65,23 @@ export default function Profile({ onSettings, onAnalytics, onUpgrade, onEditProf
 
       <div className="p-4">
         <div className="space-y-4">
+        {profile.photos && profile.photos.length > 0 && (
+          <Card className="p-4 bg-card border-card-border">
+            <h2 className="text-lg font-semibold text-foreground mb-3">Photos</h2>
+            <div className="grid grid-cols-3 gap-3">
+              {profile.photos.map((photoPath: string, index: number) => (
+                <div key={index} className="relative aspect-square">
+                  <img
+                    src={photoPath}
+                    alt={`Photo ${index + 1}`}
+                    className="w-full h-full object-cover rounded-md border-2 border-border"
+                    data-testid={`own-photo-${index}`}
+                  />
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
         {(profile.occupation || profile.education || profile.company || profile.location) && (
           <Card className="p-4 bg-card border-card-border">
             <h2 className="text-lg font-semibold text-foreground mb-3">Professional Info</h2>

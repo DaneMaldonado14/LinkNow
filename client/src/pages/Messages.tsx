@@ -9,11 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, X, Menu } from "lucide-react";
+import { Check, X, Menu, Home, Users, User, Settings as SettingsIcon, HelpCircle, MoreVertical } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -144,32 +145,37 @@ export default function Messages({ onChatClick, onNavigate }: MessagesProps) {
       <div className="sticky top-0 z-10 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient p-4">
         <div className="absolute inset-0 bg-black/20" />
         <div className="relative flex items-center justify-between">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="ghost" className="text-white/90" data-testid="button-menu-messages">
-                <Menu className="w-5 h-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" data-testid="menu-messages">
-              <DropdownMenuItem onClick={() => onNavigate?.('discover')} data-testid="menu-item-discover">
-                Discover
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onNavigate?.('connections')} data-testid="menu-item-connections">
-                Connections
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onNavigate?.('profile')} data-testid="menu-item-profile">
-                Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings">
-                Settings
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="w-10" />
           <div className="text-center flex-1">
             <h2 className="text-sm font-semibold text-white/70 drop-shadow mb-1">LinkNow</h2>
             <h1 className="text-2xl font-bold text-white drop-shadow-lg">Messages</h1>
           </div>
-          <div className="w-10" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon" variant="ghost" className="text-white/90" data-testid="button-menu-messages">
+                <MoreVertical className="w-5 h-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56" data-testid="menu-messages">
+              <DropdownMenuItem onClick={() => onNavigate?.('discover')} data-testid="menu-item-discover" className="gap-2 cursor-pointer">
+                <Home className="w-4 h-4" />
+                Discover
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('connections')} data-testid="menu-item-connections" className="gap-2 cursor-pointer">
+                <Users className="w-4 h-4" />
+                Connections
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate?.('profile')} data-testid="menu-item-profile" className="gap-2 cursor-pointer">
+                <User className="w-4 h-4" />
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
+                <SettingsIcon className="w-4 h-4" />
+                Settings
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
