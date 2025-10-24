@@ -267,20 +267,27 @@ export async function setupPasswordAuth(app: Express) {
     try {
       const userId = req.session.userId;
       
-      // Check if incomplete session is stale (created > 15 minutes ago)
-      // Stale incomplete sessions are destroyed to force re-login
-      if (req.session.isIncomplete && req.session.incompleteCreatedAt) {
-        const INCOMPLETE_SESSION_TTL = 15 * 60 * 1000; // 15 minutes
-        const sessionAge = Date.now() - req.session.incompleteCreatedAt;
-        
-        if (sessionAge > INCOMPLETE_SESSION_TTL) {
+      // IMMEDIATE REFRESH DETECTION for incomplete sessions
+      // If session is incomplete and has been loaded before, it means user refreshed
+      // Destroy the session immediately and send them back to login
+      if (req.session.isIncomplete) {
+        if (req.session.hasBeenLoaded) {
+          // Session was already loaded once - this is a refresh or new tab
           return req.session.destroy((err: any) => {
             if (err) {
-              console.error("Error destroying stale incomplete session:", err);
+              console.error("Error destroying refreshed incomplete session:", err);
             }
-            res.status(401).json({ message: "Signup session expired. Please sign up again." });
+            res.status(401).json({ message: "Please complete signup without refreshing. Sign up again to continue." });
           });
         }
+        
+        // Mark session as loaded for future requests
+        req.session.hasBeenLoaded = true;
+        req.session.save((err: any) => {
+          if (err) {
+            console.error("Error saving hasBeenLoaded flag:", err);
+          }
+        });
       }
       
       const userWithProfile = await storage.getUserWithProfile(userId);

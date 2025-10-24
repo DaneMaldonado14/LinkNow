@@ -137,8 +137,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email: req.body.email || null,
       });
       
-      // Upgrade session to COMPLETE - remove incomplete flag and timestamp
+      // Upgrade session to COMPLETE - remove all incomplete flags
       delete req.session.isIncomplete;
+      delete req.session.hasBeenLoaded;
       delete req.session.incompleteCreatedAt;
       delete req.session.phoneNumber;
       
