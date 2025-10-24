@@ -74,62 +74,6 @@ export default function ProfileHeader({
     <div className="relative">
       <div className="h-32 bg-gradient-to-r from-primary via-chart-2 to-primary animate-gradient relative overflow-hidden">
         <div className="absolute inset-0 bg-black/20" />
-        {isOwnProfile && onNavigate && (
-          <div className="absolute top-4 right-4 z-10">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="icon" variant="secondary" className="backdrop-blur-sm bg-background/80" data-testid="button-menu-profile">
-                  <Menu className="w-5 h-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56" data-testid="menu-profile">
-                <DropdownMenuItem onClick={() => onNavigate('discover')} data-testid="menu-item-discover" className="gap-2 cursor-pointer">
-                  <Home className="w-4 h-4" />
-                  Discover
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onNavigate('messages')} data-testid="menu-item-messages" className="gap-2 cursor-pointer">
-                  <MessageCircle className="w-4 h-4" />
-                  Messages
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onNavigate('connections')} data-testid="menu-item-connections" className="gap-2 cursor-pointer">
-                  <Users className="w-4 h-4" />
-                  Connections
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
-                  <Crown className="w-4 h-4" />
-                  Premium
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
-                  <HelpCircle className="w-4 h-4" />
-                  Help Center
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
-                  <Flag className="w-4 h-4" />
-                  Report a Problem
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
-                  <UserPlus className="w-4 h-4" />
-                  Friend Requests
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onNavigate('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
-                  <SettingsIcon className="w-4 h-4" />
-                  Settings
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
-                  <BarChart3 className="w-4 h-4" />
-                  Analytics
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
-                  <LogOut className="w-4 h-4" />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
       </div>
 
       <div className="px-4 pb-4">
@@ -147,7 +91,7 @@ export default function ProfileHeader({
           </div>
 
           {isOwnProfile && (
-            <div className="mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -159,6 +103,60 @@ export default function ProfileHeader({
               >
                 Edit Profile
               </Button>
+              {onNavigate && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button size="icon" variant="secondary" data-testid="button-menu-profile">
+                      <Menu className="w-5 h-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56" data-testid="menu-profile">
+                    <DropdownMenuItem onClick={() => onNavigate('discover')} data-testid="menu-item-discover" className="gap-2 cursor-pointer">
+                      <Home className="w-4 h-4" />
+                      Discover
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onNavigate('messages')} data-testid="menu-item-messages" className="gap-2 cursor-pointer">
+                      <MessageCircle className="w-4 h-4" />
+                      Messages
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onNavigate('connections')} data-testid="menu-item-connections" className="gap-2 cursor-pointer">
+                      <Users className="w-4 h-4" />
+                      Connections
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
+                      <Crown className="w-4 h-4" />
+                      Premium
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
+                      <HelpCircle className="w-4 h-4" />
+                      Help Center
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
+                      <Flag className="w-4 h-4" />
+                      Report a Problem
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
+                      <UserPlus className="w-4 h-4" />
+                      Friend Requests
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => onNavigate('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
+                      <SettingsIcon className="w-4 h-4" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
+                      <BarChart3 className="w-4 h-4" />
+                      Analytics
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
+                      <LogOut className="w-4 h-4" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
           )}
         </div>
