@@ -37,7 +37,7 @@ export default function ProximityMap({
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
         <Badge className="bg-primary/10 text-primary border-primary/20 backdrop-blur-sm shadow-md">
           <MapPin className="w-3 h-3 mr-1.5" />
-          <span className="font-semibold">{nearbyUsers.length}</span>{' '}Nearby User{nearbyUsers.length !== 1 ? 's' : ''}
+          Nearby Users
         </Badge>
       </div>
 
@@ -181,27 +181,27 @@ export default function ProximityMap({
       {/* Distance scale indicator with dismiss */}
       {showDistanceScale && (
         <div className="absolute bottom-4 left-4 z-10 animate-in fade-in duration-300">
-          <div className="bg-card/95 backdrop-blur-sm rounded-md px-2 py-1.5 shadow-md border border-border relative">
+          <div className="bg-card/95 backdrop-blur-sm rounded-lg px-3 py-2 shadow-md border border-border flex items-center gap-3">
+            <div className="text-xs font-medium text-muted-foreground">Distance Scale</div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-primary/40" />
+                <span className="text-xs text-foreground">Close</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-primary/20" />
+                <span className="text-xs text-foreground">Far</span>
+              </div>
+            </div>
             <Button
               size="icon"
               variant="ghost"
               onClick={() => setShowDistanceScale(false)}
-              className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-card hover:bg-destructive hover:text-destructive-foreground border border-border"
+              className="h-5 w-5 rounded-full bg-card hover:bg-destructive hover:text-destructive-foreground border border-border ml-1"
               data-testid="button-dismiss-distance-scale"
             >
-              <X className="h-2.5 w-2.5" />
+              <X className="h-3 w-3" />
             </Button>
-            <div className="text-[10px] font-medium text-muted-foreground mb-1">Distance Scale</div>
-            <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
-                <span className="text-[10px] text-foreground">Close</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary/20" />
-                <span className="text-[10px] text-foreground">Far</span>
-              </div>
-            </div>
           </div>
         </div>
       )}
