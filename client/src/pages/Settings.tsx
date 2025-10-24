@@ -482,8 +482,16 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                   id="boost-profile"
                   checked={profile?.boostProfile || false}
                   onCheckedChange={async (checked) => {
+                    const currentTier = localStorage.getItem('selectedTier') || 'basic';
+                    
+                    // If basic tier and trying to enable, redirect to upgrade
+                    if (currentTier === 'basic' && checked) {
+                      handleNavigateAway(onUpgrade);
+                      return;
+                    }
+                    
+                    // Otherwise proceed with the toggle
                     try {
-                      const currentTier = localStorage.getItem('selectedTier') || 'basic';
                       await apiRequest("PATCH", "/api/profile/premium-features", {
                         boostProfile: checked,
                         tier: currentTier
@@ -496,23 +504,11 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                           : "Your profile boost has been disabled",
                       });
                     } catch (error: any) {
-                      if (error.requiresUpgrade) {
-                        toast({
-                          title: "Premium Required",
-                          description: "Upgrade to Standard or Pro to boost your profile",
-                          action: (
-                            <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
-                              Upgrade
-                            </Button>
-                          ),
-                        });
-                      } else {
-                        toast({
-                          title: "Error",
-                          description: "Failed to update boost status",
-                          variant: "destructive",
-                        });
-                      }
+                      toast({
+                        title: "Error",
+                        description: "Failed to update boost status",
+                        variant: "destructive",
+                      });
                     }
                   }}
                   data-testid="switch-boost-profile"
@@ -528,8 +524,16 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                   id="show-premium-badge"
                   checked={profile?.showPremiumBadge || false}
                   onCheckedChange={async (checked) => {
+                    const currentTier = localStorage.getItem('selectedTier') || 'basic';
+                    
+                    // If basic tier and trying to enable, redirect to upgrade
+                    if (currentTier === 'basic' && checked) {
+                      handleNavigateAway(onUpgrade);
+                      return;
+                    }
+                    
+                    // Otherwise proceed with the toggle
                     try {
-                      const currentTier = localStorage.getItem('selectedTier') || 'basic';
                       await apiRequest("PATCH", "/api/profile/premium-features", {
                         showPremiumBadge: checked,
                         tier: currentTier
@@ -542,23 +546,11 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                           : "Your premium badge has been hidden",
                       });
                     } catch (error: any) {
-                      if (error.requiresUpgrade) {
-                        toast({
-                          title: "Premium Required",
-                          description: "Upgrade to Standard or Pro to display your premium badge",
-                          action: (
-                            <Button size="sm" onClick={() => handleNavigateAway(onUpgrade)}>
-                              Upgrade
-                            </Button>
-                          ),
-                        });
-                      } else {
-                        toast({
-                          title: "Error",
-                          description: "Failed to update badge status",
-                          variant: "destructive",
-                        });
-                      }
+                      toast({
+                        title: "Error",
+                        description: "Failed to update badge status",
+                        variant: "destructive",
+                      });
                     }
                   }}
                   data-testid="switch-show-premium-badge"
