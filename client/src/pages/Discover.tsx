@@ -1181,7 +1181,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                         return (
                           <div
                             key={idx}
-                            className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30"
+                            className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 cursor-pointer hover-elevate active-elevate-2"
+                            onClick={() => setSelectedUser(connection.user)}
                             data-testid={`friend-request-${idx}`}
                           >
                             {userPhoto ? (
@@ -1201,7 +1202,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                               </p>
                               <p className="text-xs text-muted-foreground">Wants to connect</p>
                             </div>
-                            <div className="flex gap-1">
+                            <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                               <Button
                                 size="sm"
                                 variant="default"
@@ -1679,7 +1680,8 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
                       return (
                         <div
                           key={idx}
-                          className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30"
+                          className="flex items-center gap-3 p-2 rounded-lg bg-secondary/30 cursor-pointer hover-elevate active-elevate-2"
+                          onClick={() => setSelectedUser(connection.user)}
                           data-testid={`friend-request-map-${idx}`}
                         >
                           {userPhoto ? (
