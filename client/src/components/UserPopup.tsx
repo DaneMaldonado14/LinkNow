@@ -48,6 +48,7 @@ interface UserPopupProps {
     engagementScore?: number;
     isStudentVerified?: boolean;
     schoolName?: string;
+    showPremiumBadge?: boolean;
   };
   onMessage: () => void;
   onAddFriend: () => void;
@@ -300,6 +301,16 @@ export default function UserPopup({ isOpen, onClose, user, onMessage, onAddFrien
                         <ShieldCheck className="w-3 h-3" />
                       </Badge>
                     </button>
+                  )}
+                  {user.showPremiumBadge && (
+                    <Badge 
+                      variant="secondary" 
+                      className="text-xs flex items-center gap-1 bg-yellow-500/20 text-yellow-600 dark:text-yellow-500 border-yellow-500/30"
+                      data-testid="badge-premium-popup"
+                    >
+                      <Crown className="w-3 h-3" />
+                      Premium
+                    </Badge>
                   )}
                 </div>
                 {user.isStudentVerified && user.schoolName && (

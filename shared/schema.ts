@@ -80,6 +80,10 @@ export const profiles = pgTable("profiles", {
   tutorialCompleted: boolean("tutorial_completed").notNull().default(false),
   premiumPromoDismissed: boolean("premium_promo_dismissed").notNull().default(false),
   
+  // Premium features
+  boostProfile: boolean("boost_profile").notNull().default(false),
+  showPremiumBadge: boolean("show_premium_badge").notNull().default(false),
+  
   // Username change tracking
   lastUsernameChange: timestamp("last_username_change"),
   

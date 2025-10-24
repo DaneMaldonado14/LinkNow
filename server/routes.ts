@@ -304,6 +304,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/profile/premium-features', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { boostProfile, showPremiumBadge } = req.body;
+      
+      // Get current tier from subscriptions or default to basic
+      const subscription = await storage.getSubscriptionByUserId(userId);
+      const tier = subscription?.tier || 'basic';
+      
+      // Check if user has premium access (standard or pro tier)
+      if (tier === 'basic' && (boostProfile || showPremiumBadge)) {
+        return res.status(403).json({ 
+          message: "Premium subscription required",
+          requiresUpgrade: true 
+        });
+      }
+      
+      const updateData: any = { userId };
+      if (typeof boostProfile === 'boolean') updateData.boostProfile = boostProfile;
+      if (typeof showPremiumBadge === 'boolean') updateData.showPremiumBadge = showPremiumBadge;
+      
+      const profile = await storage.updateProfile(updateData);
+      
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      res.json(profile);
+    } catch (error) {
+      console.error("Error updating premium features:", error);
+      res.status(500).json({ message: "Failed to update premium features" });
+    }
+  });
+
   app.get('/api/profile/username-available', isAuthenticated, async (req: any, res) => {
     try {
       const { username } = req.query;

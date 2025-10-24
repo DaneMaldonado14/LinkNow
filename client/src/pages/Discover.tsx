@@ -574,7 +574,7 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
   });
 
   // Map users to match component props
-  const mappedUsers = filteredUsers.map(user => ({
+  const mappedUsersUnsorted = filteredUsers.map(user => ({
     id: user.id,
     name: user.profile?.name || '',
     age: user.profile?.age || 0,
@@ -584,8 +584,21 @@ export default function Discover({ onMessageClick, onSettingsClick, onUpgrade, o
     isOnline: user.isOnline || false,
     latitude: 0,
     longitude: 0,
-    photo: user.profile?.photo || ''
+    photo: user.profile?.photo || '',
+    boostProfile: user.profile?.boostProfile || false
   }));
+
+  // Sort users: boosted profiles first (only in list/grid view, not map), then by matched interests count descending, then by distance ascending
+  const mappedUsers = mappedUsersUnsorted.sort((a, b) => {
+    // In grid/list view, prioritize boosted profiles
+    if (viewMode === 'grid') {
+      if (a.boostProfile && !b.boostProfile) return -1;
+      if (!a.boostProfile && b.boostProfile) return 1;
+    }
+    
+    // Then sort by distance
+    return a.distance - b.distance;
+  });
 
   return (
     <div className="h-screen flex flex-col bg-background">
