@@ -24,6 +24,8 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
   const { toast } = useToast();
   const [showPhoneDialog, setShowPhoneDialog] = useState(false);
   const [showEmailDialog, setShowEmailDialog] = useState(false);
+  const [phoneStep, setPhoneStep] = useState(1); // 1: enter phone, 2: enter password
+  const [emailStep, setEmailStep] = useState(1); // 1: enter email, 2: enter password
   const [newPhone, setNewPhone] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,6 +55,7 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
       setNewPhone("");
       setPassword("");
       setPhoneError("");
+      setPhoneStep(1);
       queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
     },
     onError: (error: any) => {
@@ -74,6 +77,7 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
       setNewEmail("");
       setPassword("");
       setEmailError("");
+      setEmailStep(1);
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
     },
     onError: (error: any) => {
@@ -81,17 +85,59 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
     },
   });
 
+  const handlePhoneNext = async () => {
+    if (!newPhone) {
+      setPhoneError("Phone number is required");
+      return;
+    }
+    
+    // Check if phone number is already in use
+    try {
+      const response = await apiRequest("POST", "/api/profile/check-phone", { phoneNumber: newPhone });
+      if (!response.available) {
+        setPhoneError("This phone number is already being used");
+        return;
+      }
+      // Move to password step
+      setPhoneError("");
+      setPhoneStep(2);
+    } catch (error: any) {
+      setPhoneError(error.message || "Failed to validate phone number");
+    }
+  };
+
   const handlePhoneSubmit = () => {
-    if (!newPhone || !password) {
-      setPhoneError("Phone number and password are required");
+    if (!password) {
+      setPhoneError("Password is required");
       return;
     }
     updatePhoneMutation.mutate({ phoneNumber: newPhone, password });
   };
 
+  const handleEmailNext = async () => {
+    if (!newEmail) {
+      setEmailError("Email is required");
+      return;
+    }
+    
+    // Check if email is already in use
+    try {
+      const response = await apiRequest("POST", "/api/profile/check-email", { email: newEmail });
+      if (!response.available) {
+        setEmailError("This email is already being used");
+        return;
+      }
+      // Move to password step
+      setEmailError("");
+      setEmailStep(2);
+    } catch (error: any) {
+      setEmailError(error.message || "Failed to validate email");
+    }
+  };
+
   const handleEmailSubmit = () => {
-    if (!newEmail || !password) {
-      setEmailError("Email and password are required");
+    if (!password) {
+      setEmailError("Password is required");
       return;
     }
     updateEmailMutation.mutate({ email: newEmail, password });
@@ -198,45 +244,55 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
       </div>
 
       {/* Phone Update Dialog */}
-      <Dialog open={showPhoneDialog} onOpenChange={setShowPhoneDialog}>
+      <Dialog open={showPhoneDialog} onOpenChange={(open) => {
+        setShowPhoneDialog(open);
+        if (!open) {
+          setPhoneStep(1);
+          setNewPhone("");
+          setPassword("");
+          setPhoneError("");
+        }
+      }}>
         <DialogContent className="max-w-md" data-testid="dialog-update-phone">
           <DialogHeader>
             <DialogTitle>Update Phone Number</DialogTitle>
             <DialogDescription>
-              Enter your new phone number and password to confirm the change.
+              {phoneStep === 1 ? "Enter your new phone number" : "Verify with your account password"}
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="phone">Phone Number</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="+1234567890"
-                value={newPhone}
-                onChange={(e) => {
-                  setNewPhone(e.target.value);
-                  setPhoneError("");
-                }}
-                data-testid="input-new-phone"
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="password-phone">Password (for verification)</Label>
-              <Input
-                id="password-phone"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setPhoneError("");
-                }}
-                data-testid="input-password-phone"
-              />
-            </div>
+            {phoneStep === 1 ? (
+              <div>
+                <Label htmlFor="phone">Phone Number</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="+1234567890"
+                  value={newPhone}
+                  onChange={(e) => {
+                    setNewPhone(e.target.value);
+                    setPhoneError("");
+                  }}
+                  data-testid="input-new-phone"
+                />
+              </div>
+            ) : (
+              <div>
+                <Label htmlFor="password-phone">Account Password</Label>
+                <Input
+                  id="password-phone"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPhoneError("");
+                  }}
+                  data-testid="input-password-phone"
+                />
+              </div>
+            )}
 
             {phoneError && (
               <p className="text-sm text-destructive" data-testid="error-phone">{phoneError}</p>
@@ -244,10 +300,25 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
           </div>
 
           <DialogFooter>
+            {phoneStep === 2 && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setPhoneStep(1);
+                  setPassword("");
+                  setPhoneError("");
+                }}
+                data-testid="button-back-phone"
+              >
+                Back
+              </Button>
+            )}
             <Button
               variant="outline"
               onClick={() => {
                 setShowPhoneDialog(false);
+                setPhoneStep(1);
+                setNewPhone("");
                 setPassword("");
                 setPhoneError("");
               }}
@@ -256,56 +327,66 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
               Cancel
             </Button>
             <Button
-              onClick={handlePhoneSubmit}
+              onClick={phoneStep === 1 ? handlePhoneNext : handlePhoneSubmit}
               disabled={updatePhoneMutation.isPending}
               data-testid="button-save-phone"
             >
-              {updatePhoneMutation.isPending ? "Updating..." : "Update Phone"}
+              {updatePhoneMutation.isPending ? "Updating..." : phoneStep === 1 ? "Next" : "Update Phone"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Email Update Dialog */}
-      <Dialog open={showEmailDialog} onOpenChange={setShowEmailDialog}>
+      <Dialog open={showEmailDialog} onOpenChange={(open) => {
+        setShowEmailDialog(open);
+        if (!open) {
+          setEmailStep(1);
+          setNewEmail("");
+          setPassword("");
+          setEmailError("");
+        }
+      }}>
         <DialogContent className="max-w-md" data-testid="dialog-update-email">
           <DialogHeader>
             <DialogTitle>{user?.email ? "Update Email" : "Add Email"}</DialogTitle>
             <DialogDescription>
-              Enter your {user?.email ? "new" : ""} email and password to confirm the change.
+              {emailStep === 1 ? `Enter your ${user?.email ? "new" : ""} email address` : "Verify with your account password"}
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="email">Email Address</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="your@email.com"
-                value={newEmail}
-                onChange={(e) => {
-                  setNewEmail(e.target.value);
-                  setEmailError("");
-                }}
-                data-testid="input-new-email"
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="password-email">Password (for verification)</Label>
-              <Input
-                id="password-email"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setEmailError("");
-                }}
-                data-testid="input-password-email"
-              />
-            </div>
+            {emailStep === 1 ? (
+              <div>
+                <Label htmlFor="email">Email Address</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="your@email.com"
+                  value={newEmail}
+                  onChange={(e) => {
+                    setNewEmail(e.target.value);
+                    setEmailError("");
+                  }}
+                  data-testid="input-new-email"
+                />
+              </div>
+            ) : (
+              <div>
+                <Label htmlFor="password-email">Account Password</Label>
+                <Input
+                  id="password-email"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setEmailError("");
+                  }}
+                  data-testid="input-password-email"
+                />
+              </div>
+            )}
 
             {emailError && (
               <p className="text-sm text-destructive" data-testid="error-email">{emailError}</p>
@@ -313,10 +394,25 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
           </div>
 
           <DialogFooter>
+            {emailStep === 2 && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setEmailStep(1);
+                  setPassword("");
+                  setEmailError("");
+                }}
+                data-testid="button-back-email"
+              >
+                Back
+              </Button>
+            )}
             <Button
               variant="outline"
               onClick={() => {
                 setShowEmailDialog(false);
+                setEmailStep(1);
+                setNewEmail("");
                 setPassword("");
                 setEmailError("");
               }}
@@ -325,11 +421,11 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
               Cancel
             </Button>
             <Button
-              onClick={handleEmailSubmit}
+              onClick={emailStep === 1 ? handleEmailNext : handleEmailSubmit}
               disabled={updateEmailMutation.isPending}
               data-testid="button-save-email"
             >
-              {updateEmailMutation.isPending ? "Updating..." : user?.email ? "Update Email" : "Add Email"}
+              {updateEmailMutation.isPending ? "Updating..." : emailStep === 1 ? "Next" : (user?.email ? "Update Email" : "Add Email")}
             </Button>
           </DialogFooter>
         </DialogContent>
