@@ -100,7 +100,8 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
     // Check if phone number is already in use
     try {
       const response = await apiRequest("POST", "/api/profile/check-phone", { phoneNumber: newPhone });
-      if (!response.available) {
+      const data = await response.json();
+      if (!data.available) {
         setPhoneError("This phone number is already being used");
         return;
       }
@@ -129,7 +130,8 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
     // Check if email is already in use
     try {
       const response = await apiRequest("POST", "/api/profile/check-email", { email: newEmail });
-      if (!response.available) {
+      const data = await response.json();
+      if (!data.available) {
         setEmailError("This email is already being used");
         return;
       }
