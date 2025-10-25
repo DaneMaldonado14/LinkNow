@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Phone, Mail, Lock } from "lucide-react";
+import { ArrowLeft, Phone, Mail, Lock, Calendar, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +31,12 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
   const [password, setPassword] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [showBirthdayDialog, setShowBirthdayDialog] = useState(false);
+  const [newBirthday, setNewBirthday] = useState("");
+  const [birthdayError, setBirthdayError] = useState("");
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
 
   // Get user and profile data
   const { data: user } = useQuery({
@@ -143,6 +149,88 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
     updateEmailMutation.mutate({ email: newEmail, password });
   };
 
+  // Update birthday mutation
+  const updateBirthdayMutation = useMutation({
+    mutationFn: async (data: { dateOfBirth: string }) => {
+      return await apiRequest("PATCH", "/api/profile/birthday", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Birthday updated",
+        description: "Your birthday has been updated successfully",
+      });
+      setShowBirthdayDialog(false);
+      setNewBirthday("");
+      setBirthdayError("");
+      queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
+    },
+    onError: (error: any) => {
+      setBirthdayError(error.message || "Failed to update birthday");
+    },
+  });
+
+  const handleBirthdaySubmit = () => {
+    if (!newBirthday) {
+      setBirthdayError("Birthday is required");
+      return;
+    }
+    
+    // Validate date format
+    const birthDate = new Date(newBirthday);
+    if (isNaN(birthDate.getTime())) {
+      setBirthdayError("Invalid date format");
+      return;
+    }
+    
+    // Check if date is in the future
+    const today = new Date();
+    if (birthDate > today) {
+      setBirthdayError("Birthday cannot be in the future");
+      return;
+    }
+    
+    // Check if user is 18+
+    const age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    let actualAge = age;
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      actualAge = age - 1;
+    }
+    
+    if (actualAge < 18) {
+      setBirthdayError("You must be at least 18 years old");
+      return;
+    }
+    
+    updateBirthdayMutation.mutate({ dateOfBirth: newBirthday });
+  };
+
+  // Delete account mutation
+  const deleteAccountMutation = useMutation({
+    mutationFn: async (data: { password: string }) => {
+      return await apiRequest("DELETE", "/api/profile/delete", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Account deleted",
+        description: "Your account has been deleted successfully",
+      });
+      window.location.href = '/';
+    },
+    onError: (error: any) => {
+      setDeleteError(error.message || "Failed to delete account");
+    },
+  });
+
+  const handleDeleteAccount = () => {
+    if (!deletePassword) {
+      setDeleteError("Password is required");
+      return;
+    }
+    deleteAccountMutation.mutate({ password: deletePassword });
+  };
+
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
@@ -220,6 +308,33 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
           </div>
         </div>
 
+        {/* Birthday */}
+        <div 
+          className="bg-card p-4 rounded-lg border border-border cursor-pointer hover-elevate active-elevate-2"
+          onClick={() => {
+            setShowBirthdayDialog(true);
+            setNewBirthday(profile?.dateOfBirth || "");
+          }}
+          data-testid="card-birthday"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <Calendar className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">Birthday</p>
+                <p className="text-base font-semibold text-foreground">
+                  {profile?.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : "Not set"}
+                </p>
+              </div>
+            </div>
+            <Button size="sm" variant="ghost" data-testid="button-edit-birthday">
+              {profile?.dateOfBirth ? "Edit" : "Add"}
+            </Button>
+          </div>
+        </div>
+
         {/* Password & Security */}
         <div 
           className="bg-card p-4 rounded-lg border border-border cursor-pointer hover-elevate active-elevate-2"
@@ -238,6 +353,28 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
             </div>
             <Button size="sm" variant="ghost" data-testid="button-view-security">
               View
+            </Button>
+          </div>
+        </div>
+
+        {/* Delete Account */}
+        <div 
+          className="bg-destructive/10 p-4 rounded-lg border border-destructive/20 cursor-pointer hover-elevate active-elevate-2"
+          onClick={() => setShowDeleteDialog(true)}
+          data-testid="card-delete-account"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-destructive/20 rounded-lg">
+                <Trash2 className="w-5 h-5 text-destructive" />
+              </div>
+              <div>
+                <p className="text-base font-semibold text-destructive">Delete Account</p>
+                <p className="text-sm text-muted-foreground">Permanently delete your account and data</p>
+              </div>
+            </div>
+            <Button size="sm" variant="ghost" className="text-destructive" data-testid="button-delete-account">
+              Delete
             </Button>
           </div>
         </div>
@@ -426,6 +563,126 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
               data-testid="button-save-email"
             >
               {updateEmailMutation.isPending ? "Updating..." : emailStep === 1 ? "Next" : (user?.email ? "Update Email" : "Add Email")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Birthday Update Dialog */}
+      <Dialog open={showBirthdayDialog} onOpenChange={(open) => {
+        setShowBirthdayDialog(open);
+        if (!open) {
+          setNewBirthday("");
+          setBirthdayError("");
+        }
+      }}>
+        <DialogContent className="max-w-md" data-testid="dialog-update-birthday">
+          <DialogHeader>
+            <DialogTitle>{profile?.dateOfBirth ? "Update Birthday" : "Add Birthday"}</DialogTitle>
+            <DialogDescription>
+              You must be at least 18 years old to use LinkNow.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="birthday">Date of Birth</Label>
+              <Input
+                id="birthday"
+                type="date"
+                value={newBirthday}
+                onChange={(e) => {
+                  setNewBirthday(e.target.value);
+                  setBirthdayError("");
+                }}
+                data-testid="input-birthday"
+              />
+            </div>
+
+            {birthdayError && (
+              <p className="text-sm text-destructive" data-testid="error-birthday">{birthdayError}</p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowBirthdayDialog(false);
+                setNewBirthday("");
+                setBirthdayError("");
+              }}
+              data-testid="button-cancel-birthday"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleBirthdaySubmit}
+              disabled={updateBirthdayMutation.isPending}
+              data-testid="button-save-birthday"
+            >
+              {updateBirthdayMutation.isPending ? "Updating..." : (profile?.dateOfBirth ? "Update Birthday" : "Add Birthday")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Account Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={(open) => {
+        setShowDeleteDialog(open);
+        if (!open) {
+          setDeletePassword("");
+          setDeleteError("");
+        }
+      }}>
+        <DialogContent className="max-w-md" data-testid="dialog-delete-account">
+          <DialogHeader>
+            <DialogTitle className="text-destructive">Delete Account</DialogTitle>
+            <DialogDescription>
+              This action cannot be undone. This will permanently delete your account and all associated data.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="delete-password">Confirm Password</Label>
+              <Input
+                id="delete-password"
+                type="password"
+                placeholder="Enter your password to confirm"
+                value={deletePassword}
+                onChange={(e) => {
+                  setDeletePassword(e.target.value);
+                  setDeleteError("");
+                }}
+                data-testid="input-delete-password"
+              />
+            </div>
+
+            {deleteError && (
+              <p className="text-sm text-destructive" data-testid="error-delete">{deleteError}</p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowDeleteDialog(false);
+                setDeletePassword("");
+                setDeleteError("");
+              }}
+              data-testid="button-cancel-delete"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteAccount}
+              disabled={deleteAccountMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteAccountMutation.isPending ? "Deleting..." : "Delete Account"}
             </Button>
           </DialogFooter>
         </DialogContent>

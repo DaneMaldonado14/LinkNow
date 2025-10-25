@@ -553,6 +553,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update birthday endpoint
+  app.patch('/api/profile/birthday', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { dateOfBirth } = req.body;
+      
+      if (!dateOfBirth) {
+        return res.status(400).json({ message: "Date of birth is required" });
+      }
+
+      // Validate date format
+      const birthDate = new Date(dateOfBirth);
+      if (isNaN(birthDate.getTime())) {
+        return res.status(400).json({ message: "Invalid date format" });
+      }
+      
+      // Check if date is in the future
+      const today = new Date();
+      if (birthDate > today) {
+        return res.status(400).json({ message: "Birthday cannot be in the future" });
+      }
+      
+      // Validate age (must be 18+)
+      const age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      
+      let actualAge = age;
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        actualAge = age - 1;
+      }
+      
+      if (actualAge < 18) {
+        return res.status(400).json({ message: "You must be at least 18 years old" });
+      }
+
+      const profile = await storage.getProfileByUserId(userId);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+
+      // Update birthday in profile
+      await storage.updateProfile(profile.id, { dateOfBirth });
+      
+      res.json({ message: "Birthday updated successfully" });
+    } catch (error: any) {
+      console.error("Error updating birthday:", error);
+      res.status(500).json({ message: error.message || "Failed to update birthday" });
+    }
+  });
+
+  // Delete account endpoint
+  app.delete('/api/profile/delete', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { password } = req.body;
+      
+      if (!password) {
+        return res.status(400).json({ message: "Password is required" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user || !user.password) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify password
+      const passwordValid = await bcrypt.compare(password, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ message: "Incorrect password" });
+      }
+
+      // Delete user (this will cascade and delete profile, connections, messages, etc.)
+      await storage.deleteUser(userId);
+      
+      // Destroy session
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error("Error destroying session:", err);
+        }
+      });
+      
+      res.json({ message: "Account deleted successfully" });
+    } catch (error: any) {
+      console.error("Error deleting account:", error);
+      res.status(500).json({ message: error.message || "Failed to delete account" });
+    }
+  });
+
   // Password & Security - Change password
   app.patch('/api/auth/change-password', isAuthenticated, async (req: any, res) => {
     try {

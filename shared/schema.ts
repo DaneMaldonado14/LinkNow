@@ -1,4 +1,4 @@
-import { pgTable, text, integer, serial, timestamp, boolean, doublePrecision, pgEnum, varchar, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, serial, timestamp, boolean, doublePrecision, pgEnum, varchar, jsonb, index, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { sql } from 'drizzle-orm';
@@ -49,6 +49,7 @@ export const profiles = pgTable("profiles", {
   isStudentVerified: boolean("is_student_verified").default(false),
   schoolName: varchar("school_name"),
   age: integer("age").notNull(),
+  dateOfBirth: date("date_of_birth"),
   bio: text("bio").notNull().default(""),
   photo: text("photo").default(""),
   photos: text("photos").array().notNull().default([]), // Additional public photos
