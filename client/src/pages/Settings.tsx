@@ -25,7 +25,7 @@ import {
 import { 
   ArrowLeft, User, Bell, MapPin, Shield, LogOut, 
   Palette, Globe, Crown, HelpCircle, FileText, Trash2, Bookmark, MessageCircleOff, MessageSquarePlus,
-  GraduationCap, ShieldCheck, Settings as SettingsIcon, Send
+  GraduationCap, ShieldCheck, Settings as SettingsIcon, Send, UserCog
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -38,6 +38,7 @@ import type { Profile } from "@shared/schema";
 interface SettingsProps {
   onBack: () => void;
   onEditProfile?: () => void;
+  onPersonalDetails?: () => void;
   onUpgrade?: () => void;
   onSavedProfiles?: () => void;
   onBlockedUsers?: () => void;
@@ -52,7 +53,7 @@ interface SettingsProps {
   onAdminPanel?: () => void;
 }
 
-export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onSafetyCenter, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification, onAdminPanel }: SettingsProps) {
+export default function Settings({ onBack, onEditProfile, onPersonalDetails, onUpgrade, onSavedProfiles, onBlockedUsers, onDeletedChats, onFAQ, onContactSupport, onSafetyCenter, onTermsOfService, onPrivacyPolicy, onCommunityGuidelines, onSchoolVerification, onAdminPanel }: SettingsProps) {
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
@@ -211,6 +212,15 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
               data-testid="button-edit-profile-settings"
             >
               Edit Profile
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full justify-start"
+              onClick={() => handleNavigateAway(onPersonalDetails)}
+              data-testid="button-personal-details"
+            >
+              <UserCog className="w-5 h-5 mr-2" />
+              Personal Details
             </Button>
             <Button
               variant="secondary"

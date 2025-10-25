@@ -26,6 +26,8 @@ import SavedProfiles from "@/pages/SavedProfiles";
 import BlockedUsers from "@/pages/BlockedUsers";
 import DeletedChats from "@/pages/DeletedChats";
 import EditProfile from "@/components/EditProfile";
+import PersonalDetails from "@/pages/PersonalDetails";
+import PasswordSecurity from "@/pages/PasswordSecurity";
 import FAQ from "@/pages/FAQ";
 import FAQDetail from "@/pages/FAQDetail";
 import ContactSupport from "@/pages/ContactSupport";
@@ -43,6 +45,8 @@ type ViewState =
   | { type: 'main'; tab: 'discover' | 'messages' | 'connections' | 'profile'; connectionsTab?: 'all' | 'pending' | 'sent' }
   | { type: 'chat'; userId: string; userName: string }
   | { type: 'settings' }
+  | { type: 'personalDetails' }
+  | { type: 'passwordSecurity' }
   | { type: 'analytics'; returnTo?: ViewState }
   | { type: 'admin' }
   | { type: 'verifiedAccounts' }
@@ -310,6 +314,7 @@ function Router() {
         <Settings 
           onBack={() => handleTabChange('discover')}
           onEditProfile={() => setViewState({ type: 'editProfile' })}
+          onPersonalDetails={() => setViewState({ type: 'personalDetails' })}
           onUpgrade={() => setViewState({ type: 'choosePlan', returnTo: { type: 'settings' } })}
           onSavedProfiles={() => setViewState({ type: 'savedProfiles' })}
           onBlockedUsers={() => setViewState({ type: 'blockedUsers' })}
@@ -322,6 +327,27 @@ function Router() {
           onPrivacyPolicy={() => setViewState({ type: 'privacyPolicy' })}
           onCommunityGuidelines={() => setViewState({ type: 'communityGuidelines' })}
           onAdminPanel={() => setViewState({ type: 'admin' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'personalDetails') {
+    return (
+      <PageTransition pageKey="personalDetails" direction="none">
+        <PersonalDetails 
+          onBack={() => setViewState({ type: 'settings' })}
+          onPasswordSecurity={() => setViewState({ type: 'passwordSecurity' })}
+        />
+      </PageTransition>
+    );
+  }
+
+  if (viewState.type === 'passwordSecurity') {
+    return (
+      <PageTransition pageKey="passwordSecurity" direction="none">
+        <PasswordSecurity 
+          onBack={() => setViewState({ type: 'personalDetails' })}
         />
       </PageTransition>
     );

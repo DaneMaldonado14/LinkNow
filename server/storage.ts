@@ -66,6 +66,7 @@ export interface IStorage {
   getUserByPhoneNumber(phoneNumber: string): Promise<User | undefined>;
   createUser(user: { email: string; password: string }): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUser(user: { id: string; email?: string | null; password?: string | null; twoFactorEnabled?: boolean; twoFactorSecret?: string | null; twoFactorMethod?: string | null }): Promise<User | undefined>;
   deleteUser(userId: string): Promise<void>;
   getVerifiedPhoneAndEmail(userId: string): Promise<{ phoneNumber: string; email: string | null } | undefined>;
   
@@ -292,6 +293,24 @@ export class DatabaseStorage implements IStorage {
         password: userData.password,
       })
       .returning();
+    return user;
+  }
+
+  async updateUser(userData: { id: string; email?: string | null; password?: string | null; twoFactorEnabled?: boolean; twoFactorSecret?: string | null; twoFactorMethod?: string | null }): Promise<User | undefined> {
+    const updateData: any = { updatedAt: new Date() };
+    
+    if (userData.email !== undefined) updateData.email = userData.email;
+    if (userData.password !== undefined) updateData.password = userData.password;
+    if (userData.twoFactorEnabled !== undefined) updateData.twoFactorEnabled = userData.twoFactorEnabled;
+    if (userData.twoFactorSecret !== undefined) updateData.twoFactorSecret = userData.twoFactorSecret;
+    if (userData.twoFactorMethod !== undefined) updateData.twoFactorMethod = userData.twoFactorMethod;
+    
+    const [user] = await db
+      .update(users)
+      .set(updateData)
+      .where(eq(users.id, userData.id))
+      .returning();
+    
     return user;
   }
 
