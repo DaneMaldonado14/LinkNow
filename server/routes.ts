@@ -588,13 +588,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "You must be at least 18 years old" });
       }
 
-      const profile = await storage.getProfileByUserId(userId);
+      const profile = await storage.getProfile(userId);
       if (!profile) {
         return res.status(404).json({ message: "Profile not found" });
       }
 
       // Update birthday in profile
-      await storage.updateProfile(profile.id, { dateOfBirth });
+      await storage.updateProfile({ userId, dateOfBirth });
       
       res.json({ message: "Birthday updated successfully" });
     } catch (error: any) {
