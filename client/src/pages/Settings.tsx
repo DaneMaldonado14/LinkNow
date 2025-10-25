@@ -578,7 +578,7 @@ export default function Settings({ onBack, onEditProfile, onPersonalDetails, onU
               <Crown className="w-5 h-5 text-yellow-500" />
               {(() => {
                 const tier = localStorage.getItem('selectedTier') || 'basic';
-                return tier === 'basic' ? 'Premium Plans' : 'Subscription';
+                return tier === 'basic' ? 'Premium Plans' : 'Manage Subscription';
               })()}
             </CardTitle>
           </CardHeader>
