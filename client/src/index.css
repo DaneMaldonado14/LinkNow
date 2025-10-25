@@ -16,7 +16,7 @@
 
   --background: 0 0% 98%;
 
-  --foreground: 240 10% 8%;
+  --foreground: 240 15% 5%;
 
   --border: 240 8% 82%;
 
@@ -58,7 +58,7 @@
 
   --muted: 240 8% 90%;
 
-  --muted-foreground: 240 8% 32%;
+  --muted-foreground: 240 10% 25%;
 
   --accent: 240 10% 88%;
 
@@ -496,6 +496,30 @@
       rgba(255, 255, 255, 0.15),
       rgba(255, 255, 255, 0.3),
       rgba(255, 255, 255, 0.15),
+      transparent
+    );
+    animation: shine-sweep 20s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .shine-effect-text {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shine-effect-text::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 215, 0, 0.3),
+      rgba(255, 215, 0, 0.5),
+      rgba(255, 215, 0, 0.3),
       transparent
     );
     animation: shine-sweep 20s ease-in-out infinite;

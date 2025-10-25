@@ -122,43 +122,47 @@ export default function ProfileHeader({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56" data-testid="menu-profile">
+                    <DropdownMenuItem onClick={() => onNavigate('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
+                      <SettingsIcon className="w-4 h-4" />
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => onNavigate('discover')} data-testid="menu-item-discover" className="gap-2 cursor-pointer">
                       <Home className="w-4 h-4" />
                       Discover
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onNavigate('messages')} data-testid="menu-item-messages" className="gap-2 cursor-pointer">
-                      <MessageCircle className="w-4 h-4" />
-                      Messages
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onNavigate('connections')} data-testid="menu-item-connections" className="gap-2 cursor-pointer">
                       <Users className="w-4 h-4" />
                       Connections
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
-                      <Crown className="w-4 h-4" />
-                      Premium
+                    <DropdownMenuItem onClick={() => onNavigate('messages')} data-testid="menu-item-messages" className="gap-2 cursor-pointer">
+                      <MessageCircle className="w-4 h-4" />
+                      Messages
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
-                      <HelpCircle className="w-4 h-4" />
-                      Help Center
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
-                      <Flag className="w-4 h-4" />
-                      Report a Problem
+                    <DropdownMenuItem disabled className="gap-2 cursor-default opacity-50">
+                      <Users className="w-4 h-4" />
+                      Profile
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
                       <UserPlus className="w-4 h-4" />
                       Friend Requests
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => onNavigate('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
-                      <SettingsIcon className="w-4 h-4" />
-                      Settings
-                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
                       <BarChart3 className="w-4 h-4" />
                       Analytics
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
+                      <HelpCircle className="w-4 h-4" />
+                      Help Center
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer shine-effect-text">
+                      <Crown className="w-4 h-4 text-yellow-500" />
+                      <span className="text-yellow-500">Premium</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
+                      <Flag className="w-4 h-4" />
+                      Report a Problem
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 

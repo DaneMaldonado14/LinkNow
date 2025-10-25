@@ -232,18 +232,18 @@ export default function Connections({ onUserClick, onMessageClick, onNavigate, o
                 <HelpCircle className="w-4 h-4" />
                 Help Center
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer text-yellow-500">
+              <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer shine-effect-text">
                 <Crown className="w-4 h-4 text-yellow-500" />
-                Premium
+                <span className="text-yellow-500">Premium</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
                 <Flag className="w-4 h-4" />
                 Report a Problem
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
-                <LogOut className="w-4 h-4" />
-                Logout
+              <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer !text-red-500 focus:!text-red-500 hover:!text-red-500 focus:bg-red-500/10 hover:bg-red-500/10">
+                <LogOut className="w-4 h-4 !text-red-500" />
+                <span className="!text-red-500">Logout</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

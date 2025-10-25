@@ -560,9 +560,9 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5 animate-gradient">
+        <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5 animate-gradient shine-effect">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2 text-lg text-yellow-500">
               <Crown className="w-5 h-5 text-yellow-500" />
               {(() => {
                 const tier = localStorage.getItem('selectedTier') || 'basic';
@@ -828,7 +828,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
 
         <div className="text-center text-sm text-muted-foreground pt-4 pb-8 space-y-1">
           <p>LinkNow v1.0.0 Beta</p>
-          <p>Made with ❤️ for meaningful connections</p>
+          <p>Connecting people through proximity, powered by real-time GPS technology.</p>
         </div>
       </div>
 
