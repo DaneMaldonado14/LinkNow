@@ -76,18 +76,49 @@ export default function ChooseYourPlan({ onBack }: ChooseYourPlanProps) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleSelectPlan = (planName: string) => {
-    if (planName === "Basic") {
+  const handleSelectPlan = async (planName: string) => {
+    const tierMap: Record<string, string> = {
+      'Basic': 'basic',
+      'Standard': 'standard',
+      'Pro': 'pro'
+    };
+    
+    const tier = tierMap[planName];
+    const currentTier = localStorage.getItem('selectedTier') || 'basic';
+    
+    if (tier === currentTier) {
       toast({
         title: "Current Plan",
-        description: "You're already on the Basic plan",
+        description: `You're already on the ${planName} plan`,
       });
-    } else {
-      toast({
-        title: "Coming Soon",
-        description: `${planName} plan will be available soon - Free during beta!`,
-      });
+      return;
     }
+    
+    // Update tier in localStorage
+    localStorage.setItem('selectedTier', tier);
+    
+    // If upgrading to premium, automatically enable Boost Profile
+    if (tier !== 'basic') {
+      try {
+        const { apiRequest } = await import('@/lib/queryClient');
+        await apiRequest("PATCH", "/api/profile/premium-features", {
+          boostProfile: true,
+          tier: tier
+        });
+      } catch (error) {
+        console.error("Failed to enable boost profile:", error);
+      }
+    }
+    
+    toast({
+      title: `${planName} Plan Activated`,
+      description: tier === 'basic' 
+        ? "You've switched to the Basic plan" 
+        : "Your premium features are now active!",
+    });
+    
+    // Reload to apply changes
+    setTimeout(() => window.location.reload(), 1500);
   };
 
   return (

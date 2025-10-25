@@ -481,6 +481,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 <Switch
                   id="boost-profile"
                   checked={profile?.boostProfile || false}
+                  className={profile?.boostProfile ? "data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-yellow-500 data-[state=checked]:to-yellow-600" : ""}
                   onCheckedChange={async (checked) => {
                     const currentTier = localStorage.getItem('selectedTier') || 'basic';
                     
@@ -523,6 +524,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 <Switch
                   id="show-premium-badge"
                   checked={profile?.showPremiumBadge || false}
+                  className={profile?.showPremiumBadge ? "data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-yellow-500 data-[state=checked]:to-yellow-600" : ""}
                   onCheckedChange={async (checked) => {
                     const currentTier = localStorage.getItem('selectedTier') || 'basic';
                     
@@ -578,7 +580,7 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 return (
                   <>
                     <div className="space-y-3">
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-white">
                         Unlock advanced features and enhanced connectivity:
                       </p>
                       <ul className="text-sm text-muted-foreground space-y-1 pl-4">

@@ -137,9 +137,20 @@ function Router() {
     // Don't redirect - just move to next step (profile creation)
   };
 
-  const handlePremiumAccept = (tier: 'standard' | 'pro') => {
+  const handlePremiumAccept = async (tier: 'standard' | 'pro') => {
     localStorage.setItem('premiumOfferShown', 'true');
     localStorage.setItem('selectedTier', tier);
+    
+    // Automatically enable Boost Profile for premium users
+    try {
+      await apiRequest("PATCH", "/api/profile/premium-features", {
+        boostProfile: true,
+        tier: tier
+      });
+    } catch (error) {
+      console.error("Failed to enable boost profile:", error);
+    }
+    
     toast({
       title: `${tier === 'standard' ? 'Standard' : 'Pro'} Plan Activated`,
       description: "Your 7-day free trial has started!",
