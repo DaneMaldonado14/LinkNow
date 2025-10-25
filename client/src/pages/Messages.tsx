@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Check, X, Menu, Home, Users, User, Settings as SettingsIcon, BarChart3, Crown, HelpCircle, Flag, UserPlus, LogOut } from "lucide-react";
+import { Check, X, Menu, Home, Users, User, Settings as SettingsIcon, BarChart3, Crown, HelpCircle, Flag, UserPlus, LogOut, MessageCircle } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -163,6 +163,11 @@ export default function Messages({ onChatClick, onNavigate, onAnalytics, onPremi
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56" data-testid="menu-messages">
+              <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
+                <SettingsIcon className="w-4 h-4" />
+                Settings
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => onNavigate?.('discover')} data-testid="menu-item-discover" className="gap-2 cursor-pointer">
                 <Home className="w-4 h-4" />
                 Discover
@@ -171,35 +176,34 @@ export default function Messages({ onChatClick, onNavigate, onAnalytics, onPremi
                 <Users className="w-4 h-4" />
                 Connections
               </DropdownMenuItem>
+              <DropdownMenuItem disabled className="gap-2 cursor-default opacity-50">
+                <MessageCircle className="w-4 h-4" />
+                Messages
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onNavigate?.('profile')} data-testid="menu-item-profile" className="gap-2 cursor-pointer">
                 <User className="w-4 h-4" />
                 Profile
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer">
-                <Crown className="w-4 h-4" />
-                Premium
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
-                <HelpCircle className="w-4 h-4" />
-                Help Center
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
-                <Flag className="w-4 h-4" />
-                Report a Problem
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onFriendRequests?.()} data-testid="menu-item-friend-requests" className="gap-2 cursor-pointer">
                 <UserPlus className="w-4 h-4" />
                 Friend Requests
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onNavigate?.('settings')} data-testid="menu-item-settings" className="gap-2 cursor-pointer">
-                <SettingsIcon className="w-4 h-4" />
-                Settings
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onAnalytics?.()} data-testid="menu-item-analytics" className="gap-2 cursor-pointer">
                 <BarChart3 className="w-4 h-4" />
                 Analytics
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onHelp?.()} data-testid="menu-item-help" className="gap-2 cursor-pointer">
+                <HelpCircle className="w-4 h-4" />
+                Help Center
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onPremium?.()} data-testid="menu-item-premium" className="gap-2 cursor-pointer text-yellow-500">
+                <Crown className="w-4 h-4 text-yellow-500" />
+                Premium
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onContactSupport?.()} data-testid="menu-item-report" className="gap-2 cursor-pointer">
+                <Flag className="w-4 h-4" />
+                Report a Problem
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => onLogout?.()} data-testid="menu-item-logout" className="gap-2 cursor-pointer">
