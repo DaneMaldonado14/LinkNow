@@ -11,6 +11,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -35,8 +45,6 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
   const [newBirthday, setNewBirthday] = useState("");
   const [birthdayError, setBirthdayError] = useState("");
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [deletePassword, setDeletePassword] = useState("");
-  const [deleteError, setDeleteError] = useState("");
 
   // Get user and profile data
   const { data: user } = useQuery({
@@ -210,27 +218,27 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
 
   // Delete account mutation
   const deleteAccountMutation = useMutation({
-    mutationFn: async (data: { password: string }) => {
-      return await apiRequest("DELETE", "/api/profile/delete", data);
+    mutationFn: async () => {
+      return await apiRequest("DELETE", "/api/user", {});
     },
     onSuccess: () => {
-      toast({
-        title: "Account deleted",
-        description: "Your account has been deleted successfully",
-      });
-      window.location.href = '/';
+      // Clear all local storage
+      localStorage.clear();
+      // Redirect to landing page
+      window.location.href = "/";
     },
-    onError: (error: any) => {
-      setDeleteError(error.message || "Failed to delete account");
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete account",
+        variant: "destructive",
+      });
     },
   });
 
   const handleDeleteAccount = () => {
-    if (!deletePassword) {
-      setDeleteError("Password is required");
-      return;
-    }
-    deleteAccountMutation.mutate({ password: deletePassword });
+    setShowDeleteDialog(false);
+    deleteAccountMutation.mutate();
   };
 
   return (
@@ -327,7 +335,11 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
               <div>
                 <p className="text-sm text-muted-foreground font-medium">Birthday</p>
                 <p className="text-base font-semibold text-foreground">
-                  {profile?.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : "Not set"}
+                  {profile?.dateOfBirth 
+                    ? new Date(profile.dateOfBirth).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+                    : profile?.age 
+                      ? `Age ${profile.age} (Add exact birthday)`
+                      : "Not set"}
                 </p>
               </div>
             </div>
@@ -630,65 +642,27 @@ export default function PersonalDetails({ onBack, onPasswordSecurity }: Personal
       </Dialog>
 
       {/* Delete Account Dialog */}
-      <Dialog open={showDeleteDialog} onOpenChange={(open) => {
-        setShowDeleteDialog(open);
-        if (!open) {
-          setDeletePassword("");
-          setDeleteError("");
-        }
-      }}>
-        <DialogContent className="max-w-md" data-testid="dialog-delete-account">
-          <DialogHeader>
-            <DialogTitle className="text-destructive">Delete Account</DialogTitle>
-            <DialogDescription>
-              This action cannot be undone. This will permanently delete your account and all associated data.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="delete-password">Confirm Password</Label>
-              <Input
-                id="delete-password"
-                type="password"
-                placeholder="Enter your password to confirm"
-                value={deletePassword}
-                onChange={(e) => {
-                  setDeletePassword(e.target.value);
-                  setDeleteError("");
-                }}
-                data-testid="input-delete-password"
-              />
-            </div>
-
-            {deleteError && (
-              <p className="text-sm text-destructive" data-testid="error-delete">{deleteError}</p>
-            )}
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setShowDeleteDialog(false);
-                setDeletePassword("");
-                setDeleteError("");
-              }}
-              data-testid="button-cancel-delete"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete your account
+              and remove all your data including your profile, connections, messages, and location history.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
               onClick={handleDeleteAccount}
-              disabled={deleteAccountMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               data-testid="button-confirm-delete"
             >
-              {deleteAccountMutation.isPending ? "Deleting..." : "Delete Account"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              Delete Account
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

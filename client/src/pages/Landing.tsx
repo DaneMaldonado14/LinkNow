@@ -1,7 +1,28 @@
 import { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { MapPin, Users, MessageCircle, Download, ChevronDown, Sparkles, Shield, Zap, Globe, Heart, TrendingUp, Clock, Target, Award, Briefcase, GraduationCap, Plane, Menu, X, HelpCircle } from "lucide-react";
+import {
+  MapPin,
+  Users,
+  MessageCircle,
+  Download,
+  ChevronDown,
+  Sparkles,
+  Shield,
+  Zap,
+  Globe,
+  Heart,
+  TrendingUp,
+  Clock,
+  Target,
+  Award,
+  Briefcase,
+  GraduationCap,
+  Plane,
+  Menu,
+  X,
+  HelpCircle,
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import {
   DropdownMenu,
@@ -43,7 +64,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     if (premiumRef.current) {
@@ -64,7 +85,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
           <div className="inline-block p-4 rounded-full bg-gradient-to-r from-primary to-chart-2 animate-spin mb-4">
             <MapPin className="w-12 h-12 text-white" />
           </div>
-          <p className="text-muted-foreground">{t('common.loading')}</p>
+          <p className="text-muted-foreground">{t("common.loading")}</p>
         </div>
       </div>
     );
@@ -82,7 +103,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
               size="sm"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('about-section')?.scrollIntoView({ behavior: 'smooth' });
+                document
+                  .getElementById("about-section")
+                  ?.scrollIntoView({ behavior: "smooth" });
               }}
               className="text-sm"
               data-testid="link-about"
@@ -94,7 +117,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
               size="sm"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById('premium-section')?.scrollIntoView({ behavior: 'smooth' });
+                document
+                  .getElementById("premium-section")
+                  ?.scrollIntoView({ behavior: "smooth" });
               }}
               className="text-sm"
               data-testid="link-premium"
@@ -133,25 +158,25 @@ export default function Landing({ onShowAuth }: LandingProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem
-                  onClick={() => window.open('/terms.html', '_blank')}
+                  onClick={() => window.open("/terms.html", "_blank")}
                   data-testid="dropdown-item-terms"
                 >
                   Terms of Service
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => window.open('/privacy.html', '_blank')}
+                  onClick={() => window.open("/privacy.html", "_blank")}
                   data-testid="dropdown-item-privacy"
                 >
                   Privacy Policy
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => window.open('/guidelines.html', '_blank')}
+                  onClick={() => window.open("/guidelines.html", "_blank")}
                   data-testid="dropdown-item-guidelines"
                 >
                   Community Guidelines
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => window.open('/safety.html', '_blank')}
+                  onClick={() => window.open("/safety.html", "_blank")}
                   data-testid="dropdown-item-safety"
                 >
                   Safety Center
@@ -193,7 +218,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     e.preventDefault();
                     setMobileMenuOpen(false);
                     setTimeout(() => {
-                      document.getElementById('about-section')?.scrollIntoView({ behavior: 'smooth' });
+                      document
+                        .getElementById("about-section")
+                        ?.scrollIntoView({ behavior: "smooth" });
                     }, 300);
                   }}
                   data-testid="mobile-link-about"
@@ -207,7 +234,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     e.preventDefault();
                     setMobileMenuOpen(false);
                     setTimeout(() => {
-                      document.getElementById('premium-section')?.scrollIntoView({ behavior: 'smooth' });
+                      document
+                        .getElementById("premium-section")
+                        ?.scrollIntoView({ behavior: "smooth" });
                     }, 300);
                   }}
                   data-testid="mobile-link-premium"
@@ -231,11 +260,13 @@ export default function Landing({ onShowAuth }: LandingProps) {
                   <a href="/help.html">Help Center</a>
                 </Button>
                 <div className="border-t border-border pt-4 mt-2">
-                  <p className="text-sm font-semibold text-muted-foreground mb-2 px-3">Policies</p>
+                  <p className="text-sm font-semibold text-muted-foreground mb-2 px-3">
+                    Policies
+                  </p>
                   <Button
                     variant="ghost"
                     className="justify-start w-full"
-                    onClick={() => window.open('/terms.html', '_blank')}
+                    onClick={() => window.open("/terms.html", "_blank")}
                     data-testid="mobile-link-terms"
                   >
                     Terms of Service
@@ -243,7 +274,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                   <Button
                     variant="ghost"
                     className="justify-start w-full"
-                    onClick={() => window.open('/privacy.html', '_blank')}
+                    onClick={() => window.open("/privacy.html", "_blank")}
                     data-testid="mobile-link-privacy"
                   >
                     Privacy Policy
@@ -251,7 +282,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                   <Button
                     variant="ghost"
                     className="justify-start w-full"
-                    onClick={() => window.open('/guidelines.html', '_blank')}
+                    onClick={() => window.open("/guidelines.html", "_blank")}
                     data-testid="mobile-link-guidelines"
                   >
                     Community Guidelines
@@ -259,7 +290,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                   <Button
                     variant="ghost"
                     className="justify-start w-full"
-                    onClick={() => window.open('/safety.html', '_blank')}
+                    onClick={() => window.open("/safety.html", "_blank")}
                     data-testid="mobile-link-safety"
                   >
                     Safety Center
@@ -283,7 +314,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
           {/* LEFT: Login Section */}
           <div className="order-2 md:order-1">
             <div className="max-w-md mx-auto md:mx-0">
-              <h2 className="text-2xl font-bold mb-6 text-foreground text-center">Log In to LinkNow</h2>
+              <h2 className="text-2xl font-bold mb-6 text-foreground text-center">
+                Log In to LinkNow
+              </h2>
               <div className="space-y-4 flex flex-col items-center">
                 <Button
                   size="lg"
@@ -304,17 +337,52 @@ export default function Landing({ onShowAuth }: LandingProps) {
           <div className="text-center order-1 md:order-2">
             <div className="logo-container mb-6">
               <h1 className="text-5xl md:text-7xl font-bold text-primary md:bg-gradient-to-r md:from-primary md:via-chart-2 md:to-primary md:animate-gradient md:bg-clip-text md:text-transparent animate-fade-in-scale">
-                <span className="logo-letter inline-block" style={{ animationDelay: '0s' }}>L</span>
-                <span className="logo-letter inline-block" style={{ animationDelay: '0.1s' }}>i</span>
-                <span className="logo-letter inline-block" style={{ animationDelay: '0.2s' }}>n</span>
-                <span className="logo-letter inline-block" style={{ animationDelay: '0.3s' }}>k</span>
-                <span className="logo-letter inline-block" style={{ animationDelay: '0.4s' }}>N</span>
-                <span className="logo-letter inline-block" style={{ animationDelay: '0.5s' }}>o</span>
-                <span className="logo-letter inline-block" style={{ animationDelay: '0.6s' }}>w</span>
+                <span
+                  className="logo-letter inline-block"
+                  style={{ animationDelay: "0s" }}
+                >
+                  L
+                </span>
+                <span
+                  className="logo-letter inline-block"
+                  style={{ animationDelay: "0.1s" }}
+                >
+                  i
+                </span>
+                <span
+                  className="logo-letter inline-block"
+                  style={{ animationDelay: "0.2s" }}
+                >
+                  n
+                </span>
+                <span
+                  className="logo-letter inline-block"
+                  style={{ animationDelay: "0.3s" }}
+                >
+                  k
+                </span>
+                <span
+                  className="logo-letter inline-block"
+                  style={{ animationDelay: "0.4s" }}
+                >
+                  N
+                </span>
+                <span
+                  className="logo-letter inline-block"
+                  style={{ animationDelay: "0.5s" }}
+                >
+                  o
+                </span>
+                <span
+                  className="logo-letter inline-block"
+                  style={{ animationDelay: "0.6s" }}
+                >
+                  w
+                </span>
               </h1>
             </div>
             <p className="text-xl text-muted-foreground max-w-md mx-auto">
-              {t('onboarding.tagline')}
+              {t("onboarding.tagline")}
             </p>
           </div>
         </div>
@@ -329,7 +397,8 @@ export default function Landing({ onShowAuth }: LandingProps) {
               Privacy First
             </h3>
             <p className="text-sm text-muted-foreground">
-              Your exact location is never shared. We only show approximate distance to protect your privacy while keeping you connected
+              Your exact location is never shared. We only show approximate
+              distance to protect your privacy while keeping you connected
             </p>
           </div>
 
@@ -366,14 +435,14 @@ export default function Landing({ onShowAuth }: LandingProps) {
               Why LinkNow?
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              The future of proximity-based networking is here. Connect with the right people at the right time, right where you are.
+              The future of proximity-based networking is here. Connect with the
+              right people at the right time, right where you are.
             </p>
           </div>
 
           {/* Feature Grid 1 */}
           <div className="grid md:grid-cols-2 gap-8">
-            <div
-              className="p-8 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20 hover-pop">
+            <div className="p-8 rounded-lg bg-gradient-to-br from-primary/10 to-chart-2/10 border border-primary/20 hover-pop">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-6 h-6 text-primary" />
@@ -383,7 +452,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Discover Nearby Connections
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Find and connect with others who share your interests in real-time. Perfect for conferences, events, or exploring your surroundings.
+                    Find and connect with others who share your interests in
+                    real-time. Perfect for conferences, events, or exploring
+                    your surroundings.
                   </p>
                 </div>
               </div>
@@ -399,7 +470,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Your Privacy, Protected
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Your exact location is never shared—only your approximate proximity. Control who can see you and message you with flexible privacy settings.
+                    Your exact location is never shared—only your approximate
+                    proximity. Control who can see you and message you with
+                    flexible privacy settings.
                   </p>
                 </div>
               </div>
@@ -418,7 +491,8 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Instant Messaging
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Start chatting immediately after connecting. Share ideas, coordinate meetups, and build lasting relationships.
+                    Start chatting immediately after connecting. Share ideas,
+                    coordinate meetups, and build lasting relationships.
                   </p>
                 </div>
               </div>
@@ -434,7 +508,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Smart Search & Filtering
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Search for people with specific interests, skills, or backgrounds. Results ranked by proximity and shared interests.
+                    Search for people with specific interests, skills, or
+                    backgrounds. Results ranked by proximity and shared
+                    interests.
                   </p>
                 </div>
               </div>
@@ -453,7 +529,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Interest-Based Matching
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Choose from a variety of interests to personalize your profile. Smart matching connects you with users who share your passions.
+                    Choose from a variety of interests to personalize your
+                    profile. Smart matching connects you with users who share
+                    your passions.
                   </p>
                 </div>
               </div>
@@ -469,7 +547,8 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Events & Gatherings
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Create and discover local events. From networking events to casual meetups, coordinate gatherings and track attendance.
+                    Create and discover local events. From networking events to
+                    casual meetups, coordinate gatherings and track attendance.
                   </p>
                 </div>
               </div>
@@ -484,7 +563,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                 Real-Time Activity
               </h3>
               <p className="text-sm text-muted-foreground">
-                Discover when others are active and ready to connect. Our activity indicators help show you the best times to reach out and start a conversation.
+                Discover when others are active and ready to connect. Our
+                activity indicators help show you the best times to reach out
+                and start a conversation.
               </p>
             </div>
 
@@ -494,7 +575,9 @@ export default function Landing({ onShowAuth }: LandingProps) {
                 Customizable Radius
               </h3>
               <p className="text-sm text-muted-foreground">
-                Adjust your discovery radius from 50 feet to 100 miles. Perfect for both intimate local networking and broader regional connections.
+                Adjust your discovery radius from 50 feet to 100 miles. Perfect
+                for both intimate local networking and broader regional
+                connections.
               </p>
             </div>
 
@@ -504,7 +587,8 @@ export default function Landing({ onShowAuth }: LandingProps) {
                 Student Verification
               </h3>
               <p className="text-sm text-muted-foreground">
-                Students can verify their .edu email to display a verified badge on their profile, making academic networking seamless.
+                Students can verify their .edu email to display a verified badge
+                on their profile, making academic networking seamless.
               </p>
             </div>
           </div>
@@ -518,48 +602,67 @@ export default function Landing({ onShowAuth }: LandingProps) {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Target className="w-5 h-5 text-primary" />
-                  <h4 className="font-semibold text-foreground">Conferences & Events</h4>
+                  <h4 className="font-semibold text-foreground">
+                    Conferences & Events
+                  </h4>
                 </div>
                 <p className="text-sm leading-relaxed">
-                  Navigate large events with ease. Find speakers, attendees with similar interests, and coordinate meetups in real-time. Never leave a conference without making valuable connections.
+                  Navigate large events with ease. Find speakers, attendees with
+                  similar interests, and coordinate meetups in real-time. Never
+                  leave a conference without making valuable connections.
                 </p>
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Briefcase className="w-5 h-5 text-chart-2" />
-                  <h4 className="font-semibold text-foreground">Professional Networking</h4>
+                  <h4 className="font-semibold text-foreground">
+                    Professional Networking
+                  </h4>
                 </div>
                 <p className="text-sm leading-relaxed">
-                  Expand your professional network locally. Connect with entrepreneurs, investors, and industry professionals in your area. Build valuable business relationships that matter.
+                  Expand your professional network locally. Connect with
+                  entrepreneurs, investors, and industry professionals in your
+                  area. Build valuable business relationships that matter.
                 </p>
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <GraduationCap className="w-5 h-5 text-primary" />
-                  <h4 className="font-semibold text-foreground">Campus Connections</h4>
+                  <h4 className="font-semibold text-foreground">
+                    Campus Connections
+                  </h4>
                 </div>
                 <p className="text-sm leading-relaxed">
-                  Students can discover classmates, study groups, and campus organizations. Verify your student status and connect with verified peers across your university.
+                  Students can discover classmates, study groups, and campus
+                  organizations. Verify your student status and connect with
+                  verified peers across your university.
                 </p>
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Plane className="w-5 h-5 text-chart-2" />
-                  <h4 className="font-semibold text-foreground">Travel & Exploration</h4>
+                  <h4 className="font-semibold text-foreground">
+                    Travel & Exploration
+                  </h4>
                 </div>
                 <p className="text-sm leading-relaxed">
-                  Exploring a new city? Find locals and fellow travelers who share your interests. Get insider tips, discover hidden gems, and make friends wherever you go.
+                  Exploring a new city? Find locals and fellow travelers who
+                  share your interests. Get insider tips, discover hidden gems,
+                  and make friends wherever you go.
                 </p>
               </div>
             </div>
           </div>
 
           {/* Premium Features Available */}
-          <div 
+          <div
             id="premium-section"
             ref={premiumRef}
-            className={`mt-16 p-10 rounded-lg border border-primary/20 ${shineVisible ? 'shine-effect' : ''}`}
-            style={{ background: 'linear-gradient(135deg, #000000 0%, #0a0015 50%, #000000 100%)' }}
+            className={`mt-16 p-10 rounded-lg border border-primary/20 ${shineVisible ? "shine-effect" : ""}`}
+            style={{
+              background:
+                "linear-gradient(135deg, #000000 0%, #0a0015 50%, #000000 100%)",
+            }}
           >
             <div className="text-center max-w-3xl mx-auto">
               <Sparkles className="w-12 h-12 mx-auto mb-4 text-primary animate-sparkle" />
@@ -568,7 +671,10 @@ export default function Landing({ onShowAuth }: LandingProps) {
               </h2>
               {/* Desktop description */}
               <p className="hidden md:block text-lg mb-6 text-muted-foreground">
-                Unlock exclusive premium features like Advanced Analytics, Interest-Based Matching, and Profile Boost to elevate your visibility, connect with the right people, and make every interaction count.
+                Unlock exclusive premium features like Advanced Analytics,
+                Interest-Based Matching, and Profile Boost to elevate your
+                visibility, connect with the right people, and make every
+                interaction count.
               </p>
               {/* Desktop horizontal list */}
               <div className="hidden md:flex flex-wrap justify-center gap-4 text-sm text-muted-foreground mb-6">
@@ -625,20 +731,47 @@ export default function Landing({ onShowAuth }: LandingProps) {
             <div className="flex flex-col md:flex-row justify-between items-center gap-4">
               <div className="text-center md:text-left">
                 <p className="text-sm text-muted-foreground">
-                  <strong className="text-foreground">LinkNow</strong> - Proximity-Based Social Networking
+                  <strong className="text-foreground">LinkNow</strong> -
+                  Proximity-Based Social Networking
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Email: <a href="mailto:support@linknowapp.com" className="text-primary hover:underline">support@linknowapp.com</a>
+                  Email:{" "}
+                  <a
+                    href="mailto:support@linknowapp.com"
+                    className="text-primary hover:underline"
+                  >
+                    support@linknowapp.com
+                  </a>
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Secure and encrypted authentication
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
-                <a href="/terms.html" className="hover:text-primary transition-colors">Terms</a>
-                <a href="/privacy.html" className="hover:text-primary transition-colors">Privacy</a>
-                <a href="/help.html" className="hover:text-primary transition-colors">Help</a>
-                <a href="/contact.html" className="hover:text-primary transition-colors">Contact</a>
+                <a
+                  href="/terms.html"
+                  className="hover:text-primary transition-colors"
+                >
+                  Terms
+                </a>
+                <a
+                  href="/privacy.html"
+                  className="hover:text-primary transition-colors"
+                >
+                  Privacy
+                </a>
+                <a
+                  href="/help.html"
+                  className="hover:text-primary transition-colors"
+                >
+                  Help
+                </a>
+                <a
+                  href="/contact.html"
+                  className="hover:text-primary transition-colors"
+                >
+                  Contact
+                </a>
               </div>
             </div>
           </div>
