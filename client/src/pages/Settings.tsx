@@ -466,8 +466,8 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
 
         <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5 animate-gradient shine-effect">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg text-white">
-              <Crown className="w-5 h-5 text-white" />
+            <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+              <Crown className="w-5 h-5 text-yellow-500" />
               Premium Features
             </CardTitle>
           </CardHeader>
@@ -562,8 +562,8 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
 
         <Card className="border-2 border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-yellow-600/5 animate-gradient shine-effect">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg text-white">
-              <Crown className="w-5 h-5 text-white" />
+            <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+              <Crown className="w-5 h-5 text-yellow-500" />
               {(() => {
                 const tier = localStorage.getItem('selectedTier') || 'basic';
                 return tier === 'basic' ? 'Premium Plans' : 'Subscription';
@@ -578,10 +578,10 @@ export default function Settings({ onBack, onEditProfile, onUpgrade, onSavedProf
                 return (
                   <>
                     <div className="space-y-3">
-                      <p className="text-sm text-white">
+                      <p className="text-sm text-muted-foreground">
                         Unlock advanced features and enhanced connectivity:
                       </p>
-                      <ul className="text-sm text-white space-y-1 pl-4">
+                      <ul className="text-sm text-muted-foreground space-y-1 pl-4">
                         <li>• Unlimited Discovery</li>
                         <li>• Advanced Analytics</li>
                         <li>• Interest-Based Filtering</li>
