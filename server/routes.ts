@@ -9,6 +9,9 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { sendVerificationCode, verifyCode } from "./twilio";
 import { sendSupportEmail, sendSchoolVerificationEmail } from "./email";
 import { storeSchoolVerificationCode, verifySchoolCode } from "./schoolVerification";
+import bcrypt from "bcrypt";
+import { authenticator } from "otplib";
+import QRCode from "qrcode";
 
 // WebSocket connection tracking
 const userSockets = new Map<string, WebSocket>();
@@ -414,6 +417,294 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating username:", error);
       res.status(500).json({ message: "Failed to update username" });
+    }
+  });
+
+  // Personal Details Management - Check phone number availability
+  app.post('/api/profile/check-phone', isAuthenticated, async (req: any, res) => {
+    try {
+      const { phoneNumber } = req.body;
+      const userId = req.session.userId;
+      
+      if (!phoneNumber) {
+        return res.status(400).json({ message: "Phone number is required" });
+      }
+      
+      // Check if phone is available (excluding current user)
+      const currentProfile = await storage.getProfile(userId);
+      const isAvailable = phoneNumber === currentProfile?.phoneNumber || 
+                         await storage.checkPhoneNumberAvailability(phoneNumber);
+      
+      res.json({ available: isAvailable });
+    } catch (error) {
+      console.error("Error checking phone availability:", error);
+      res.status(500).json({ message: "Failed to check phone availability" });
+    }
+  });
+
+  // Personal Details Management - Check email availability
+  app.post('/api/profile/check-email', isAuthenticated, async (req: any, res) => {
+    try {
+      const { email } = req.body;
+      const userId = req.session.userId;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      // Get current user's email
+      const currentUser = await storage.getUser(userId);
+      const isAvailable = email === currentUser?.email || 
+                         !(await storage.getUserByEmail(email));
+      
+      res.json({ available: isAvailable });
+    } catch (error) {
+      console.error("Error checking email availability:", error);
+      res.status(500).json({ message: "Failed to check email availability" });
+    }
+  });
+
+  // Personal Details Management - Update phone number with password verification
+  app.patch('/api/profile/phone', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { phoneNumber, password } = req.body;
+      
+      if (!phoneNumber || !password) {
+        return res.status(400).json({ message: "Phone number and password are required" });
+      }
+      
+      // Verify password
+      const user = await storage.getUser(userId);
+      if (!user || !user.password) {
+        return res.status(400).json({ message: "Invalid account state" });
+      }
+      
+      const passwordValid = await bcrypt.compare(password, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ message: "Incorrect password" });
+      }
+      
+      // Check if phone is already taken
+      const isAvailable = await storage.checkPhoneNumberAvailability(phoneNumber);
+      if (!isAvailable) {
+        return res.status(400).json({ message: "This phone number is already registered to another account" });
+      }
+      
+      // Update phone number
+      const profile = await storage.updateProfile({
+        userId,
+        phoneNumber,
+        phoneVerified: false, // Reset verification status
+      });
+      
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      
+      res.json({ success: true, profile });
+    } catch (error) {
+      console.error("Error updating phone:", error);
+      res.status(500).json({ message: "Failed to update phone number" });
+    }
+  });
+
+  // Personal Details Management - Update email with password verification
+  app.patch('/api/profile/email', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+      
+      // Verify password
+      const user = await storage.getUser(userId);
+      if (!user || !user.password) {
+        return res.status(400).json({ message: "Invalid account state" });
+      }
+      
+      const passwordValid = await bcrypt.compare(password, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ message: "Incorrect password" });
+      }
+      
+      // Check if email is already taken
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser && existingUser.id !== userId) {
+        return res.status(400).json({ message: "This email is already registered to another account" });
+      }
+      
+      // Update email
+      const updatedUser = await storage.updateUser({
+        id: userId,
+        email,
+      });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json({ success: true, user: { ...updatedUser, password: undefined } });
+    } catch (error) {
+      console.error("Error updating email:", error);
+      res.status(500).json({ message: "Failed to update email" });
+    }
+  });
+
+  // Password & Security - Change password
+  app.patch('/api/auth/change-password', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { currentPassword, newPassword, confirmPassword } = req.body;
+      
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        return res.status(400).json({ message: "All password fields are required" });
+      }
+      
+      if (newPassword !== confirmPassword) {
+        return res.status(400).json({ message: "New passwords do not match" });
+      }
+      
+      if (newPassword.length < 8) {
+        return res.status(400).json({ message: "New password must be at least 8 characters long" });
+      }
+      
+      // Get user and verify current password
+      const user = await storage.getUser(userId);
+      if (!user || !user.password) {
+        return res.status(400).json({ message: "Invalid account state" });
+      }
+      
+      const passwordValid = await bcrypt.compare(currentPassword, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ message: "Current password is incorrect" });
+      }
+      
+      // Hash new password and update
+      const newPasswordHash = await bcrypt.hash(newPassword, 10);
+      await storage.updateUser({
+        id: userId,
+        password: newPasswordHash,
+      });
+      
+      res.json({ success: true, message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Failed to change password" });
+    }
+  });
+
+  // Two-Factor Authentication - Generate secret and QR code
+  app.post('/api/auth/2fa/setup', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      
+      // Generate secret
+      const secret = authenticator.generateSecret();
+      
+      // Get user email for QR code label
+      const user = await storage.getUser(userId);
+      const profile = await storage.getProfile(userId);
+      
+      const email = user?.email || profile?.username || 'LinkNow User';
+      const otpauth = authenticator.keyuri(email, 'LinkNow', secret);
+      
+      // Generate QR code
+      const qrCode = await QRCode.toDataURL(otpauth);
+      
+      res.json({ secret, qrCode });
+    } catch (error) {
+      console.error("Error setting up 2FA:", error);
+      res.status(500).json({ message: "Failed to setup 2FA" });
+    }
+  });
+
+  // Two-Factor Authentication - Enable 2FA with verification
+  app.post('/api/auth/2fa/enable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { secret, token, method } = req.body; // method: "app" or "sms"
+      
+      if (!secret || !token || !method) {
+        return res.status(400).json({ message: "Secret, token, and method are required" });
+      }
+      
+      if (method !== 'app' && method !== 'sms') {
+        return res.status(400).json({ message: "Invalid 2FA method" });
+      }
+      
+      // Verify token
+      const isValid = authenticator.verify({ token, secret });
+      if (!isValid) {
+        return res.status(400).json({ message: "Invalid verification code" });
+      }
+      
+      // Enable 2FA
+      await storage.updateUser({
+        id: userId,
+        twoFactorEnabled: true,
+        twoFactorSecret: secret,
+        twoFactorMethod: method,
+      });
+      
+      res.json({ success: true, message: "Two-factor authentication enabled" });
+    } catch (error) {
+      console.error("Error enabling 2FA:", error);
+      res.status(500).json({ message: "Failed to enable 2FA" });
+    }
+  });
+
+  // Two-Factor Authentication - Disable 2FA
+  app.post('/api/auth/2fa/disable', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const { password } = req.body;
+      
+      if (!password) {
+        return res.status(400).json({ message: "Password is required" });
+      }
+      
+      // Verify password
+      const user = await storage.getUser(userId);
+      if (!user || !user.password) {
+        return res.status(400).json({ message: "Invalid account state" });
+      }
+      
+      const passwordValid = await bcrypt.compare(password, user.password);
+      if (!passwordValid) {
+        return res.status(401).json({ message: "Incorrect password" });
+      }
+      
+      // Disable 2FA
+      await storage.updateUser({
+        id: userId,
+        twoFactorEnabled: false,
+        twoFactorSecret: null,
+        twoFactorMethod: null,
+      });
+      
+      res.json({ success: true, message: "Two-factor authentication disabled" });
+    } catch (error) {
+      console.error("Error disabling 2FA:", error);
+      res.status(500).json({ message: "Failed to disable 2FA" });
+    }
+  });
+
+  // Two-Factor Authentication - Get status
+  app.get('/api/auth/2fa/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session.userId;
+      const user = await storage.getUser(userId);
+      
+      res.json({
+        enabled: user?.twoFactorEnabled || false,
+        method: user?.twoFactorMethod || null,
+      });
+    } catch (error) {
+      console.error("Error getting 2FA status:", error);
+      res.status(500).json({ message: "Failed to get 2FA status" });
     }
   });
 
