@@ -329,7 +329,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
               Privacy First
             </h3>
             <p className="text-sm text-muted-foreground">
-              Your exact location is never shared. We only show approximate distance to protect your privacy while keeping you connected.
+              Your exact location is never shared. We only show approximate distance to protect your privacy while keeping you connected
             </p>
           </div>
 
@@ -383,7 +383,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Discover Nearby Connections
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Find and connect with people who share your interests in real-time. Perfect for conferences, events, or exploring your neighborhood.
+                    Find and connect with others who share your interests in real-time. Perfect for conferences, events, or exploring your surroundings.
                   </p>
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Your Privacy, Protected
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Your exact location is never shared - only approximate proximity. Control who can see you and message you with flexible privacy settings.
+                    Your exact location is never shared—only your approximate proximity. Control who can see you and message you with flexible privacy settings.
                   </p>
                 </div>
               </div>
@@ -418,7 +418,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Instant Messaging
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Start chatting immediately after connecting. Share ideas, coordinate meetups, and build lasting relationships with real-time messaging.
+                    Start chatting immediately after connecting. Share ideas, coordinate meetups, and build lasting relationships.
                   </p>
                 </div>
               </div>
@@ -431,10 +431,10 @@ export default function Landing({ onShowAuth }: LandingProps) {
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold text-foreground mb-2">
-                    Global & Local Search
+                    Smart Search & Filtering
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Search for people with specific interests, skills, or backgrounds anywhere. Results ranked by proximity and shared interests.
+                    Search for people with specific interests, skills, or backgrounds. Results ranked by proximity and shared interests.
                   </p>
                 </div>
               </div>
@@ -453,7 +453,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Interest-Based Matching
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Choose from over 100 interests to personalize your profile. Smart matching prioritizes users who share your passions.
+                    Choose from a variety of interests to personalize your profile. Smart matching connects you with users who share your passions.
                   </p>
                 </div>
               </div>
@@ -469,7 +469,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                     Events & Gatherings
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Create and discover local events. From networking mixers to casual meetups, coordinate gatherings and track attendance.
+                    Create and discover local events. From networking events to casual meetups, coordinate gatherings and track attendance.
                   </p>
                 </div>
               </div>
@@ -484,7 +484,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
                 Real-Time Activity
               </h3>
               <p className="text-sm text-muted-foreground">
-                See who's active and online near you right now. Our activity status shows you the best times to reach out and connect.
+                Discover when others are active and ready to connect. Our activity indicators help show you the best times to reach out and start a conversation.
               </p>
             </div>
 
@@ -605,7 +605,7 @@ export default function Landing({ onShowAuth }: LandingProps) {
               Ready to Connect?
             </h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Join thousands of professionals, students, and creators who are building real connections today.
+              Join thousands of professionals, students, and creators today.
             </p>
             <Button
               size="lg"
